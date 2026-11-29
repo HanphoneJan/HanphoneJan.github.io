@@ -50,6 +50,7 @@ import React, {
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -131,26 +132,61 @@ export default function SnippetBar({
   const inline = emphasis === 'inline';
   const barRef = useRef<HTMLDivElement>(null);
   /**
-   * inline 版那个 ▶ 图标要塞进**上面那个代码块**的右上角（复制按钮左边）。
+   * 上面那个代码块（`.react-mount` 的前一个兄弟）。
    *
-   * 运行条本身是代码块的**兄弟**节点（`.react-mount` 紧跟在
-   * `div.language-*` 后面），CSS 没办法跨节点定位，所以用 portal 把按钮
-   * 渲染进前一个兄弟元素。找不到（结构变了、被别的容器包了一层）就退回
-   * 条子内的普通按钮 —— 宁可难看，不能把「跑一下」弄丢。
+   * 两处要用它：inline 版的 ▶ portal 进去；编辑态把 CodeMirror portal 进去，
+   * 让代码块**本身**变成可编辑的。找不到（结构变了、被别的容器包了一层）就
+   * 退回条子里的普通摆放 —— 宁可难看，不能把功能弄丢。
    */
-  const [chipHost, setChipHost] = useState<HTMLElement | null>(null);
+  const [codeBlock, setCodeBlock] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    if (!inline) {
-      setChipHost(null);
-      return;
-    }
     const host = barRef.current?.closest('.react-mount')?.previousElementSibling;
-    setChipHost(
+    setCodeBlock(
       host instanceof HTMLElement && /(^|\s)language-/.test(host.className)
         ? host
         : null,
     );
-  }, [inline]);
+  }, []);
+
+  /** 改过的代码（与源码不同）—— 改过就不再提供「完成」，只留「还原」 */
+  const modified = edited !== null && edited !== code;
+  const editorOn = editing;
+  /**
+   * 编辑器挂载必须排在「藏 pre」之后。
+   *
+   * CM 在挂载那一刻量一次视口；如果先挂编辑器、再把父容器里 1248px 的 `<pre>`
+   * 藏掉，它会停在旧视口上 —— 表现是只渲染前 20 来行、中间整段空白。
+   * 所以：layout effect 先打标记（pre 立刻消失，且赶在本帧绘制前），
+   * 下一帧的 effect 再把编辑器挂上去。
+   */
+  const [editorReady, setEditorReady] = useState(false);
+  /**
+   * 进编辑态前量到的代码块高度，交给 CodeEditor 当初始高度。
+   *
+   * CM 在一个高度为 0 的容器里初始化时，会把「未被渲染的行」按默认 14px 估，
+   * 于是整块比静态版本矮、中间还空一段（`.cm-gap`）。先给它一个真实高度的
+   * 盒子，量完再放开成 auto，就回到正常了。
+   */
+  const [startHeight, setStartHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!codeBlock) {
+      return;
+    }
+    if (editorOn) {
+      setStartHeight(Math.round(codeBlock.getBoundingClientRect().height));
+      codeBlock.setAttribute('data-snippet-editing', '');
+    } else {
+      setStartHeight(null);
+      codeBlock.removeAttribute('data-snippet-editing');
+    }
+    return () => {
+      codeBlock.removeAttribute('data-snippet-editing');
+    };
+  }, [codeBlock, editorOn]);
+
+  useEffect(() => {
+    setEditorReady(editorOn);
+  }, [editorOn]);
 
   const analysis = useMemo(
     () => analyzeSnippet(code, entryName),
@@ -330,7 +366,6 @@ export default function SnippetBar({
   }
 
   const busy = phase !== 'idle';
-  const modified = edited !== null && edited !== code;
   // 这两个依赖 entry，必须放在上面的守卫之后 —— 片段的 entry 是 null
   const showCustomInput = entry.paramNames.length > 0 || canRunStdin;
   /**
@@ -391,9 +426,23 @@ export default function SnippetBar({
         : '跑样例';
 
   /** 图标确实进了代码块：静态时整条运行条可以一个像素都不占 */
-  const chipReady = inline && sampleMode !== null && chipHost !== null;
+  const chipReady = inline && sampleMode !== null && codeBlock !== null;
   /** inline 版的动作行只在「跑过」或「正在改代码」时出现 */
   const showActions = !inline || !chipReady || result !== null || editing;
+
+  /** 收起编辑器（只在没改动时可用；改过就只能「还原」） */
+  const closeEditor = useCallback(() => {
+    if (modified) {
+      return;
+    }
+    setEditing(false);
+  }, [modified]);
+
+  /** 还原：丢弃修改，连同编辑器一起收回去，代码块回到高亮版本 */
+  const restoreCode = useCallback(() => {
+    setEdited(null);
+    setEditing(false);
+  }, []);
 
   return (
     <div
@@ -421,7 +470,7 @@ export default function SnippetBar({
               {chipState === 'busy' ? '' : chipGlyph}
             </span>
           </button>,
-          chipHost,
+          codeBlock,
         )}
 
       {showActions && (
@@ -468,17 +517,20 @@ export default function SnippetBar({
             <button
               type="button"
               className={styles.ghost}
-              onClick={() => setEdited(null)}>
+              onClick={restoreCode}>
               还原
             </button>
           )}
-          <button
-            type="button"
-            className={styles.ghost}
-            onClick={() => setEditing((v) => !v)}
-            aria-expanded={editing}>
-            {editing ? '收起代码' : '改代码'}
-          </button>
+          {/* 改过之后没有「完成」：编辑器就是显示态，只有「还原」能回去 */}
+          {!modified && (
+            <button
+              type="button"
+              className={styles.ghost}
+              onClick={() => setEditing((v) => !v)}
+              aria-expanded={editorOn}>
+              {editorOn ? '完成' : '改代码'}
+            </button>
+          )}
 
           {/* 右侧一组：把代码送到评测机，和「浏览器里跑」分开 */}
           {!inline && judgeReady && (
@@ -550,24 +602,65 @@ export default function SnippetBar({
         </div>
       )}
 
-      {editing && (
-        <Suspense fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
-          <CodeEditor
-            value={edited ?? code}
-            errorLines={result?.errorLines ?? []}
-            onChange={setEdited}
-            // 编辑器里的 Cmd+Enter 跑「跑样例」；没有样例时退到自定义输入
-            onRun={
-              busy
-                ? undefined
-                : sampleMode
-                  ? () => void doRun(sampleMode)
-                  : needCustom
+      {/*
+        编辑态：编辑器直接长在代码块里（portal），代码块自己的 `<pre>` 被
+        CSS 藏掉 —— 「改代码」= 这段代码变成可编辑，而不是下面多出一个卡片。
+        找不到代码块节点时退回条子内（很少见，但功能不能丢）。
+      */}
+      {editorOn &&
+        (codeBlock ? (
+          editorReady &&
+          createPortal(
+            <Suspense
+              fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
+              <CodeEditor
+                inPlace
+                startHeight={startHeight}
+                value={edited ?? code}
+                errorLines={result?.errorLines ?? []}
+                onChange={setEdited}
+                onClose={closeEditor}
+                // 编辑器里的 Cmd+Enter 跑「跑样例」；没有样例时退到自定义输入
+                onRun={
+                  busy
                     ? undefined
-                    : () => void doRun(customMode)
-            }
-          />
-        </Suspense>
+                    : sampleMode
+                      ? () => void doRun(sampleMode)
+                      : needCustom
+                        ? undefined
+                        : () => void doRun(customMode)
+                }
+              />
+            </Suspense>,
+            codeBlock,
+          )
+        ) : (
+          <Suspense
+            fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
+            <CodeEditor
+              startHeight={startHeight}
+              value={edited ?? code}
+              errorLines={result?.errorLines ?? []}
+              onChange={setEdited}
+              onClose={closeEditor}
+              onRun={
+                busy
+                  ? undefined
+                  : sampleMode
+                    ? () => void doRun(sampleMode)
+                    : needCustom
+                      ? undefined
+                      : () => void doRun(customMode)
+              }
+            />
+          </Suspense>
+        ))}
+
+      {editorOn && (
+        <p className={styles.editorHint}>
+          Cmd/Ctrl + Enter 运行
+          {modified ? ' · 改过之后只能「还原」' : ' · Esc 收起'}
+        </p>
       )}
 
       {result !== null && result.rows.length > 0 && (

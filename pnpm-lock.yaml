@@ -26,6 +26,9 @@ importers:
       '@codemirror/view':
         specifier: ^6.43.13
         version: 6.43.13
+      '@lezer/highlight':
+        specifier: ^1.2.5
+        version: 1.2.5
       '@vuepress/bundler-vite':
         specifier: 2.0.0-rc.31
         version: 2.0.0-rc.31(@types/node@25.6.0)(@vue/compiler-sfc@3.5.44)(esbuild@0.27.7)(jiti@1.21.7)(rollup@4.63.1)(sass-embedded@1.106.0)(sass@1.106.0)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.6.3)(webpack@5.105.1(esbuild@0.27.7))

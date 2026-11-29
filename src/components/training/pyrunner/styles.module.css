@@ -451,6 +451,61 @@
 }
 
 /* ---------- 编辑器 ---------- */
+/*
+ * 点「改代码」时 SnippetBar 给代码块打上 data-snippet-editing，
+ * 这三条把块里的静态版本藏起来，只留 portal 进来的 CodeMirror。
+ * 复制按钮必须藏：它复制的是被藏掉的 `<pre>` 里的旧文本。
+ */
+:global(div[class*='language-'][data-snippet-editing] > pre),
+:global(div[class*='language-'][data-snippet-editing] > .line-numbers),
+:global(div[class*='language-'][data-snippet-editing] > .vp-copy-code-button) {
+  display: none;
+}
+
+/*
+ * 编辑态长在代码块**里面**，所以这里不画边框、不留边距、不封高度 ——
+ * 盒子就是原来那个盒子。字号按 `--code-font-size`（代码块父级是正文 17px，
+ * 算出来正好是代码的 14.875px；放在运行条里会再乘一次 0.875，变成 13px，
+ * 那正是旧版编辑器看着比代码小一圈的原因）。
+ */
+.editorInPlace {
+  font-size: var(--code-font-size, 0.875rem);
+
+  /* 语法色：逐项取 shiki one-light 在页面上算出来的值 */
+  --sx-keyword: #a626a4;
+  --sx-string: #50a14f;
+  --sx-comment: #a0a1a7;
+  --sx-number: #986801;
+  --sx-function: #4078f2;
+  --sx-class: #c18401;
+  --sx-builtin: #0184bc;
+  --sx-special: #e45649;
+  --sx-red: #ca1243;
+}
+
+:global([data-theme='dark']) .editorInPlace {
+  --sx-keyword: #c678dd;
+  --sx-string: #98c379;
+  --sx-comment: #7f848e;
+  --sx-number: #d19a66;
+  --sx-function: #61afef;
+  --sx-class: #e5c07b;
+  --sx-builtin: #56b6c2;
+  --sx-special: #e06c75;
+  --sx-red: #e06c75;
+}
+
+/*
+ * 编辑器的高度就是静态代码块的高度（由 SnippetBar 量好内联写在外层 div 上），
+ * 这样第一次测量拿到的盒子是真的；铺完一帧后那行内高度会被摘掉，交还给内容
+ * （CM 会多显示最后那个空行，所以正好高出一行）。
+ */
+.editorInPlace :global(.cm-editor) {
+  height: 100%;
+  outline: none;
+}
+
+/* 兜底：万一找不到上面那个代码块，退回条子里，保留旧的高度上限 */
 .editorHost {
   margin-top: 0.45rem;
   border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);

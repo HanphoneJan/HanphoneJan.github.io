@@ -49,6 +49,7 @@
     "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
+    "@lezer/highlight": "^1.2.5",
     "@vuepress/bundler-vite": "2.0.0-rc.31",
     "@vuepress/core": "2.0.0-rc.31",
     "@vuepress/plugin-pwa": "2.0.0-rc.137",
