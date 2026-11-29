@@ -160,23 +160,13 @@ export default function SnippetBar({
    * 下一帧的 effect 再把编辑器挂上去。
    */
   const [editorReady, setEditorReady] = useState(false);
-  /**
-   * 进编辑态前量到的代码块高度，交给 CodeEditor 当初始高度。
-   *
-   * CM 在一个高度为 0 的容器里初始化时，会把「未被渲染的行」按默认 14px 估，
-   * 于是整块比静态版本矮、中间还空一段（`.cm-gap`）。先给它一个真实高度的
-   * 盒子，量完再放开成 auto，就回到正常了。
-   */
-  const [startHeight, setStartHeight] = useState<number | null>(null);
   useLayoutEffect(() => {
     if (!codeBlock) {
       return;
     }
     if (editorOn) {
-      setStartHeight(Math.round(codeBlock.getBoundingClientRect().height));
       codeBlock.setAttribute('data-snippet-editing', '');
     } else {
-      setStartHeight(null);
       codeBlock.removeAttribute('data-snippet-editing');
     }
     return () => {
@@ -615,7 +605,6 @@ export default function SnippetBar({
               fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
               <CodeEditor
                 inPlace
-                startHeight={startHeight}
                 value={edited ?? code}
                 errorLines={result?.errorLines ?? []}
                 onChange={setEdited}
@@ -638,7 +627,6 @@ export default function SnippetBar({
           <Suspense
             fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
             <CodeEditor
-              startHeight={startHeight}
               value={edited ?? code}
               errorLines={result?.errorLines ?? []}
               onChange={setEdited}

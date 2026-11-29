@@ -905,22 +905,24 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
 触摸设备没有 hover：`@media (hover: none)` 里常显 0.75。
 
 **「改代码」= 代码块本身变成编辑器**，不是下面再挂一个编辑器：
-`SnippetBar` 把 `CodeEditor` portal 进上面那个 `div.language-*`，同时给块打
-`data-snippet-editing`，用 CSS 把 `<pre>`、行号列、复制按钮藏起来。几处一改就坏：
+`SnippetBar` 把 `CodeEditor` portal 进上面那个 `div.language-*`，再给块打
+`data-snippet-editing`。几处一改就坏：
 
+- **`<pre>` 只藏字、不撤盒子**：用 `visibility: hidden`，编辑器 `position: absolute;
+  inset: 0` 叠在同一个盒子上。块高度**始终**等于静态版本，进编辑态页面一个像素
+  都不动。别改成 `display: none` —— 块会先塌成 0，CM 在 0 高度上把未渲染的行按
+  14px 估（真实 23.8），只铺前 36 行、其余塞进 `.cm-gap`，盒子变矮、中间空一段；
+  改容器高度和 `requestMeasure()` 都救不回来。
+- **文档末尾的换行要抹掉**（`normalizeDoc`）：shiki 不画结尾空行，CM 会画，
+  留着就比静态块高一行（约 24px），下面的正文跟着跳。
 - **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 3rem、内容留白
   `1rem 1.25rem 1rem 1rem`。旧版编辑器在运行条里，字号被 `--code-font-size` 又乘
   一次 0.875（14.875 → 13），行高也是默认值，切进编辑态像换了个文件。
 - **语法色不能再用 `defaultHighlightStyle`**：那是只给亮色底写的，暗色下 docstring
   是暗红。现在用 `HighlightStyle.define` + `--sx-*` 变量，逐项对着 shiki
   one-light / one-dark 在页面上算出来的颜色。
-- **挂载前先量一次静态块高度**（`startHeight`）当初始盒子，量完（下一帧）再放开成
-  auto。CM 在 0 高度容器里初始化时会把未渲染的行按 14px 估（真实 23.8），
-  只铺前 36 行、剩下的塞进 `.cm-gap` —— 盒子变矮、中间空一段。
-- **挂载后还要再逼一次视口**：同一帧里 `dispatch` 到文末再回文首
-  （等价于 Ctrl+End → Ctrl+Home，不动文档/undo）。`requestMeasure()` 不会重算
-  那个行高估计值，只改容器高度也不会。
-- **复制按钮必须藏**：它复制的还是被藏掉的 `<pre>` 里的旧文本。
+- **复制按钮必须藏**：它复制的还是被盖住的 `<pre>` 里的旧文本。
+- 行数变多时由编辑器内部滚动（盒子固定成静态块的高度），页面不长高。
 - 改过之后没有「完成」，只有「还原」：编辑器就是显示态，所见即所跑
   （旧版「跑的是改后的、看的是原文」是这里最别扭的地方）。
 

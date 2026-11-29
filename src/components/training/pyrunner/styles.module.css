@@ -452,11 +452,19 @@
 
 /* ---------- 编辑器 ---------- */
 /*
- * 点「改代码」时 SnippetBar 给代码块打上 data-snippet-editing，
- * 这三条把块里的静态版本藏起来，只留 portal 进来的 CodeMirror。
- * 复制按钮必须藏：它复制的是被藏掉的 `<pre>` 里的旧文本。
+ * 点「改代码」时 SnippetBar 给代码块打上 data-snippet-editing。
+ *
+ * **`<pre>` 只藏字、不撤盒子**（visibility 而不是 display）：它的高度就是
+ * 代码块的高度，编辑器绝对定位叠在同一个盒子里，进编辑态时页面一个像素都
+ * 不动。之前用 display:none 让块先塌成 0，再让 CM 自己长回来 —— 高度差
+ * 会让下面的正文跳，CM 还会在 0 高度上把未渲染的行按 14px 估（间隙）。
+ *
+ * 复制按钮必须藏：它复制的是被盖住的 `<pre>` 里的旧文本。
  */
-:global(div[class*='language-'][data-snippet-editing] > pre),
+:global(div[class*='language-'][data-snippet-editing] > pre) {
+  visibility: hidden;
+}
+
 :global(div[class*='language-'][data-snippet-editing] > .line-numbers),
 :global(div[class*='language-'][data-snippet-editing] > .vp-copy-code-button) {
   display: none;
@@ -468,7 +476,13 @@
  * 算出来正好是代码的 14.875px；放在运行条里会再乘一次 0.875，变成 13px，
  * 那正是旧版编辑器看着比代码小一圈的原因）。
  */
+/*
+ * 编辑器叠在 `<pre>` 的盒子上：块的高度仍然是静态版本的高度，
+ * 行数变多时由编辑器内部滚动（和 LeetCode / VS Code 的编辑面板一致）。
+ */
 .editorInPlace {
+  position: absolute;
+  inset: 0;
   font-size: var(--code-font-size, 0.875rem);
 
   /* 语法色：逐项取 shiki one-light 在页面上算出来的值 */

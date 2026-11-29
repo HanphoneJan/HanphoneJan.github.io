@@ -93,12 +93,16 @@ interface Props {
   onClose?: () => void;
   /** 长在代码块里（而不是条子里）—— 挂载后自动聚焦 */
   inPlace?: boolean;
-  /**
-   * 挂载时的初始高度（px）。给 CM 一个真实高度的盒子，它才量得准行高；
-   * 量完（下一帧）就放开成 auto，之后由内容撑开。
-   */
-  startHeight?: number | null;
 }
+
+/**
+ * 文档末尾的换行去掉。
+ *
+ * shiki 渲染的静态块不画结尾那个空行，CM 会画 —— 52 行的代码切进编辑态就
+ * 比静态版本高出一行（约 24px），下面的正文跟着下移，看着像「跳了一下」。
+ * 结尾的 `\n` 对运行没有任何影响，这里统一抹掉，两边高度一致。
+ */
+const normalizeDoc = (text: string): string => text.replace(/\n+$/, '');
 
 /** 传进来的行号变化时 dispatch 这个 effect，让 StateField 重算装饰 */
 const setErrorLines = StateEffect.define<number[]>();
@@ -218,7 +222,6 @@ export default function CodeEditor({
   onRun,
   onClose,
   inPlace = false,
-  startHeight = null,
 }: Props): ReactNode {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -281,46 +284,19 @@ export default function CodeEditor({
     ];
 
     const view = new EditorView({
-      state: EditorState.create({doc: value, extensions}),
+      state: EditorState.create({doc: normalizeDoc(value), extensions}),
       parent: hostRef.current,
     });
     viewRef.current = view;
 
-    /*
-     * 编辑器是挂进「刚刚被清空的代码块」里的，父级高度在挂载瞬间还是 0，
-     * CM 会量到一个过小的视口 —— 表现是只渲染头尾几行、中间留一大块空白
-     * （.cm-gap），而且 gap 是按**默认行高 14px** 估的，整块高度也跟着短。
-     * 样式表挂上之后（下一帧）再量一次，尺寸变化时也补量。
-     */
+    // 盒子尺寸变化（窗口缩放、字体变化）时重新量一次
     const observer = new ResizeObserver(() => view.requestMeasure());
     observer.observe(hostRef.current);
-    const host = hostRef.current;
-    const raf = requestAnimationFrame(() => {
-      /*
-       * 补一次「从头到尾铺一遍」。
-       *
-       * CM 第一次量的时候还没拿到真实行高（它按 14px 估，真实 23.8），
-       * 于是只铺前 36 行、剩下的塞进 .cm-gap —— 盒子比静态版本矮、
-       * 中间空一段。`requestMeasure()` 不会重算这个估计值；等价于按一次
-       * Ctrl+End 再 Ctrl+Home，视口按真实行高重铺，光标仍回到开头。
-       * 两个 dispatch 在同一帧里，读者看不到中间那一下。
-       */
-      const end = view.state.doc.length;
-      view.dispatch({selection: {anchor: end}, scrollIntoView: true});
-      view.dispatch({selection: {anchor: 0}, scrollIntoView: true});
-      // 初始高度只用来让第一次测量有个真实盒子，铺完就交还给内容
-      if (host && host.style.height) {
-        host.style.height = '';
-      }
-      view.requestMeasure();
-    });
-
     // 长在代码块里时，点进来就能直接打字
     if (inPlace) {
       view.focus();
     }
     return () => {
-      cancelAnimationFrame(raf);
       observer.disconnect();
       view.destroy();
       viewRef.current = null;
@@ -335,11 +311,12 @@ export default function CodeEditor({
       return;
     }
     const cur = view.state.doc.toString();
-    if (cur === value) {
+    const next = normalizeDoc(value);
+    if (cur === next) {
       return;
     }
     view.dispatch({
-      changes: {from: 0, to: cur.length, insert: value},
+      changes: {from: 0, to: cur.length, insert: next},
     });
   }, [value]);
 
@@ -352,7 +329,6 @@ export default function CodeEditor({
     <div
       ref={hostRef}
       className={inPlace ? styles.editorInPlace : styles.editorHost}
-      style={startHeight ? {height: `${startHeight}px`} : undefined}
     />
   );
 }
