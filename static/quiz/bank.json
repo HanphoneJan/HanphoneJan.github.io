@@ -6574,6 +6574,71 @@
       "stem": "本题最优解「多阶段过滤」的时间复杂度是？（直接写复杂度表达式）",
       "answer": "O(N · W²)",
       "explain": "多阶段过滤的时间复杂度是 O(N · W²)。"
+    },
+    {
+      "docId": "problems/misc/webank_perm_power_last6.md",
+      "source": "复杂度分析",
+      "id": "other-webank_perm_power_last6-complexity",
+      "type": "single",
+      "stem": "本题最优解「枚举 + 快速幂」的时间复杂度是？",
+      "options": [
+        "O(6! × log p)",
+        "O(6! × p)"
+      ],
+      "answer": 0,
+      "explain": "枚举 + 快速幂的时间复杂度是 O(6! × log p)。表里的其他解法分别是枚举 + 直接算幂 O(6! × p) —— 答错说明还没分清它们各自慢在哪里。"
+    },
+    {
+      "id": "other-webank_perm_power_last6-space",
+      "docId": "problems/misc/webank_perm_power_last6.md",
+      "type": "single",
+      "stem": "本题最优解「枚举 + 快速幂」的空间复杂度是？",
+      "options": [
+        "O(1)",
+        "O(p)"
+      ],
+      "answer": 0,
+      "explain": "枚举 + 快速幂的空间复杂度是 O(1)。枚举 + 直接算幂 O(p) —— 空间优化往往才是这题的区分点。",
+      "source": "复杂度分析"
+    },
+    {
+      "docId": "problems/misc/webank_pow2_pow5_count.md",
+      "source": "复杂度分析",
+      "id": "other-webank_pow2_pow5_count-complexity",
+      "type": "single",
+      "stem": "本题最优解「生成所有和 + 去重 + 二分」的时间复杂度是？",
+      "options": [
+        "O(log²R + k log k)",
+        "O((R - L) × log R)"
+      ],
+      "answer": 0,
+      "explain": "生成所有和 + 去重 + 二分的时间复杂度是 O(log²R + k log k)。表里的其他解法分别是逐个枚举区间里的数再验证 O((R - L) × log R) —— 答错说明还没分清它们各自慢在哪里。"
+    },
+    {
+      "id": "other-webank_pow2_pow5_count-space",
+      "docId": "problems/misc/webank_pow2_pow5_count.md",
+      "type": "single",
+      "stem": "本题最优解「生成所有和 + 去重 + 二分」的空间复杂度是？",
+      "options": [
+        "O(k)",
+        "O(1)"
+      ],
+      "answer": 0,
+      "explain": "生成所有和 + 去重 + 二分的空间复杂度是 O(k)。逐个枚举区间里的数再验证 O(1) —— 空间优化往往才是这题的区分点。",
+      "source": "复杂度分析"
+    },
+    {
+      "docId": "problems/misc/webank_prefix_arith_add.md",
+      "source": "复杂度分析",
+      "id": "other-webank_prefix_arith_add-complexity",
+      "type": "single",
+      "stem": "本题最优解「提到下标 + 差分数组」的时间复杂度是？",
+      "options": [
+        "O(n + m)",
+        "O(n × m)"
+      ],
+      "answer": 0,
+      "explain": "提到下标 + 差分数组的时间复杂度是 O(n + m)。表里的其他解法分别是逐次操作、逐个位置累加 O(n × m) —— 答错说明还没分清它们各自慢在哪里。"
     }
   ]
 }

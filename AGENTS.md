@@ -1083,6 +1083,13 @@ webpack 打浏览器 bundle 时会连这些分支一起解析。**与体积无�
    `buildTree`、0761 真的叫 `makeLargestSpecial`，单候选时不动。
    （顶层函数那一条之前是「返回第一个」，balance_paths 就栽在那里。）
 
+**单行的多数字样例会把入口挑到辅助函数。** 题面样例是 `1 10` 这种一行两个数、
+代码里又先定义了 `all_sums(limit)` 这类辅助函数时，`pickEntry` 会挑中辅助函数，
+`asCallArgument` 再把整行当成一个数组实参传进去 —— 页面上三组样例全报错
+（`pnpm check:runbar <题名>` 会红）。给辅助函数加下划线前缀（`_all_sums`）即可：
+它作为私有函数不参与挑选；如果剩下的入口签名是 `(lo, hi)`，还会被 `RANGE_PAIRS`
+继续跳过，最后落到无参的 `solve`，页面回到 stdin 模式（样例由 `stdinSamples` 提供）。
+
 **新写一篇题解的体检：`pnpm check:docs`（纯 Node、亚秒级）。**
 
 两个功能是从文档**派生**出来的，而且**都不报错**：样例抽不出来 → 页面静默退化成
