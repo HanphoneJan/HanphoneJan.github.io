@@ -40,7 +40,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   remote: '外链图片',
   // 不是页面，是 12.9MB 的 Python 解释器（题解里「▶ 运行」用）
   pyodide: 'Python 运行时',
-  // 页面之外被懒加载的脚本：跑代码的 SnippetBar/runner、改代码的
+  // 页面之外被懒加载的脚本：跑代码的 SnippetBar/runner、主代码块的
   // CodeEditor、mermaid、katex……不缓存的话「预先下好的页面」离线点不动
   shared: '共享脚本',
 }

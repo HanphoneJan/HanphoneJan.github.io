@@ -486,6 +486,23 @@ html.layout-hidden {
 //
 // 没有 `--cv-lines` 的代码块（非 shiki fence）退回缺省 10 行，只影响估算
 // 精度，不影响内容和滚动。
+// 行号列用 2.25rem（上一次的值，不是主题默认 3rem）；只把代码左留白从
+// 1rem 收到 0.25rem，让行首贴近行号列的竖线。行号靠右，避免居中后
+// 1/2 位数和代码之间空出一大段。CodeEditor 里的 `.cm-content` / gutter
+// 用同一组值。
+div[class*='language-'] {
+  --code-line-number-width: 2.25rem;
+}
+
+div[class*='language-'].line-numbers-mode code {
+  padding-left: 0.25rem;
+}
+
+div[class*='language-'].line-numbers-mode .line-numbers {
+  padding-right: 0.25rem;
+  text-align: right;
+}
+
 pre.vp-code {
   content-visibility: auto;
   contain-intrinsic-size: auto calc(var(--cv-lines, 10) * 1.6em + 2.29em);

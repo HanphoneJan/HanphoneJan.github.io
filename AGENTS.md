@@ -887,49 +887,70 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
 
 ### 浏览器内跑代码（Pyodide）
 
+> VuePress 下运行条由 `.vuepress/plugins/training.ts` 在 markdown-it token 流里
+> 注入；下面提到的 swizzle / `@theme/CodeBlock/Layout` 是 Docusaurus 时代的
+> 历史接缝，保留作迁移记录。
+
 运行入口**长在每个代码块下方**（`src/components/training/pyrunner/SnippetBar.tsx`），
 由 `@theme/CodeBlock/Layout` 这个官方 swizzle 接缝挂上去。没有页面末尾的运行区。
 
 **两种形态，按「是不是完整代码实现」分**（`plugins/training.ts` 传 `emphasis`）：
 
-- `primary`（`## 完整代码实现`）：一整条运行条 —— 实心「跑样例」、自定义输入、
-  改代码、右侧「提交评测」+ 测试点数；
+- `primary`（`## 完整代码实现`）：**主代码块从加载起就是 CodeMirror**。静态
+  shiki `<pre>` 只做 SSR / 无 JS / 加载中的兜底；代码块进入视口前 800px 时
+  `SnippetBar` 懒加载 `CodeEditor` 并接管，之后 `data-editor-mounted` 把
+  pre、行号、复制按钮藏掉。工具栏吸在块顶（语言 / 行数 / 状态、复制、运行、
+  还原、编辑 / 完成），默认只读，点「编辑」才通过 Compartment 打开输入。
+  运行条只留「跑样例 / 自定义输入 / 提交评测」。
 - `inline`（思路 / 暴力 / 易错点）：条子**高度为 0**，只在代码块右上角留一个 ▶
   图标（portal 进 `div.language-*`，位置在复制按钮左边 3.25rem），hover 代码块
   才淡入，形状/尺寸沿用 `.vp-copy-code-button`。跑过之后图标变 ✓/✗ 并常亮，
-  结果卡片与动作行（自定义输入 / 改代码）这时才出现在代码块下方。
+  结果卡片与「自定义输入」这时才出现在代码块下方。**inline 块不再提供改代码**
+  —— 主代码块是唯一的编辑器，这样 `CodeEditor` 只有一条挂载路径。
 
 不改成「只在完整代码块留入口」：146 篇有可判样例的页面里，399 个能跑的块有
 245 个在思路小节 —— 那是「读到哪试到哪」。删掉是减能力，图标是减注意力。
 `inline` 找不到前一个代码块节点时会退回条子内的普通按钮（宁可难看，别丢功能）。
 触摸设备没有 hover：`@media (hover: none)` 里常显 0.75。
 
-**「改代码」= 代码块本身变成编辑器**，不是下面再挂一个编辑器：
-`SnippetBar` 把 `CodeEditor` portal 进上面那个 `div.language-*`，再给块打
-`data-snippet-editing`。几处一改就坏：
+**主代码块 = 渲染器，不是「静态块上盖一层」**：
+`SnippetBar` 在块进入视口前 800px 就 `import('./CodeEditor')`，把面板 portal
+进 `div.language-*`；`data-editor-mounted` 由 layout effect 打在块上。几处
+一改就坏：
 
-- **`<pre>` 只藏字、不撤盒子**：用 `visibility: hidden`，编辑器 `position: absolute;
-  inset: 0` 叠在同一个盒子上。块高度**始终**等于静态版本，进编辑态页面一个像素
-  都不动。别改成 `display: none` —— 块会先塌成 0，CM 在 0 高度上把未渲染的行按
-  14px 估（真实 23.8），只铺前 36 行、其余塞进 `.cm-gap`，盒子变矮、中间空一段；
-  改容器高度和 `requestMeasure()` 都救不回来。
-- **文档末尾的换行要抹掉**（`normalizeDoc`）：shiki 不画结尾空行，CM 会画，
-  留着就比静态块高一行（约 24px），下面的正文跟着跳。
-- **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 3rem、内容留白
-  `1rem 1.25rem 1rem 1rem`。旧版编辑器在运行条里，字号被 `--code-font-size` 又乘
-  一次 0.875（14.875 → 13），行高也是默认值，切进编辑态像换了个文件。
-- **语法色不能再用 `defaultHighlightStyle`**：那是只给亮色底写的，暗色下 docstring
-  是暗红。现在用 `HighlightStyle.define` + `--sx-*` 变量，逐项对着 shiki
-  one-light / one-dark 在页面上算出来的颜色。
-- **复制按钮必须藏**：它复制的还是被盖住的 `<pre>` 里的旧文本。
-- 行数变多时由编辑器内部滚动（盒子固定成静态块的高度），页面不长高。
-- **编辑态不能往块外再加东西**：一条 `Cmd/Ctrl+Enter` 提示单独占一行，都会让
-  下面的正文在点「改代码」时整体下移。快捷键写进按钮的 `title`，别再加油漆。
-- 改过之后没有「完成」，只有「还原」：编辑器就是显示态，所见即所跑
-  （旧版「跑的是改后的、看的是原文」是这里最别扭的地方）。
+- **`<pre>` 可以 `display: none`**：面板在正常文档流里、有自己的高度，CM 不再
+  从 pre 的盒子里取高度。旧版是绝对定位覆盖，pre 一 `display: none` 块就塌成 0，
+  CM 按 14px 估未渲染的行 —— 那是旧结构的问题，别套回来。
+- **挂载前先用 `min-height` 撑住静态高度**：量 `pre` 的 `getBoundingClientRect().height`
+  写进面板；`onReady` 后摘掉。工具栏那 1.75rem 的高度变化因此落在视口外
+  （800px 提前量）。
+- **文档末尾的换行要抹掉**（`snippet.ts` 的 `normalizeCode`）：shiki 不画结尾空行，
+  CM 会画；两边高度差一行。
+- **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 3rem、
+  内容留白 `1rem 1.25rem 1rem 1rem`；行号列还要 `border-right` 和居中，才和
+  `.line-numbers-mode:after` 那条竖线对得上。行号列背景必须不透明，横向滚动
+  时正文会从下面滑过去。
+- **语法色要和 shiki 对齐**：`HighlightStyle` 只管 lezer 的标签；内建函数
+  （`dict/enumerate/len/int/...`）、函数参数（`variable.parameter`）、`self`/`cls`
+  在 TextMate 里是另外的作用域。`syntax.ts` 的 `collectColorTokens` 从语法树
+  里挑出来，CodeEditor 用内联 `color: var(--sx-*)` 的 mark 补上；否则 `dict`
+  在静态块是青色、编辑态是蓝色。异常类单独走 `--sx-class`，别混进内建函数。
+- **默认只读**：代码块在正文里，手机滑过就弹键盘；`EditorView.editable` /
+  `EditorState.readOnly` 放在 Compartment 里，「编辑」只重配，不重建 view。
+- **改代码就清掉上一次结果**：旧结果的红行 /「第 N 行有错」指到新代码上会误导。
+- **补全**：`python()` 已经注册 `globalCompletion` / `localCompletionSource`，
+  必须显式装 `autocompletion()` 才会弹窗；额外词表（typing / collections / …）
+  走 `pythonLanguage.data.of`。删掉 `autocompletion()` 不会报错，只是所有补全
+  静默消失。
+- **语法红线**：`collectSyntaxDiagnostics` 遍历 lezer 的 `⚠` 节点，零宽错误
+  映射到行内一个字符；lezer 不报行尾未闭合字符串，`collectUnclosedStrings`
+  单独补了一层很轻的扫描。**不要加 `lintGutter()`**：会在行号左边再插一列，
+  代码整体右移。
+- **编辑态不要往块外再加东西**：工具栏已经吸顶；快捷键写进 `title`。
 
 ```bash
 pnpm test:pyrunner   # 纯函数：可运行性判定、样例抽取、驱动代码生成（必跑）
+pnpm test:editor     # 编辑器纯函数：语法诊断、零宽范围、按词着色
 pnpm test:pyodide    # 用真 Pyodide 跑执行协议；需要先 pnpm sync:pyodide
 pnpm sync:pyodide    # 下载 12.9MB 运行时到 static/pyodide/
 ```
@@ -1022,7 +1043,7 @@ webpack 打浏览器 bundle 时会连这些分支一起解析。**与体积无�
 | 12.9MB 不能预加载 | 运行条上只有一枚按钮，**点它才加载**，不做体积提示 |
 | 同一页面内重复运行 | 运行时是模块级单例，解释器不重建 |
 | 同一页面多个代码块 | **运行必须串行**：`setStdout` 是解释器级回调，并发会串台 |
-| CodeMirror 几百 KB | `React.lazy` 在点「改代码」时才加载，不点的人零下载 |
+| CodeMirror 几百 KB | 代码块进入视口前 800px 懒加载；主代码块常驻，约 +145KB gzip/页 |
 | 跨页面复用 | 页面内 `fetch` 拦截 + Cache API |
 | `static/pyodide/` 12.9MB | gitignore，`deploy.yml` 构建时下载 |
 

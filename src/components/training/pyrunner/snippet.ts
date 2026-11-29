@@ -18,6 +18,15 @@
  * 自动判定 + 逃生舱留给以后。
  */
 
+/**
+ * 去掉文末空行。
+ *
+ * shiki 渲染的静态块不画结尾那个空行，CodeMirror 会画 —— 同一段代码在
+ * 两边会差一行（约 24px）。结尾的 `\n` 对运行没有任何影响，统一抹掉，
+ * 静态块和编辑器的高度才对得上。
+ */
+export const normalizeCode = (text: string): string => text.replace(/\n+$/, '');
+
 /** LeetCode 风格：Solution 类的方法 */
 export interface MethodEntry {
   kind: 'method';

@@ -434,7 +434,7 @@ oxc: { jsx: { runtime: 'automatic' } }
 | Python 运行时（Pyodide 12.9MB） | `pyodide-runtime-v1` | 页面内 fetch 拦截（见 `pyrunner/runtime.ts`） |
 
 - **「共享脚本」是必需的，别当成可有可无的 3MB。** 页面 chunk 之外还有一批
-  懒加载 chunk：跑代码的 `SnippetBar-*.js` / `runner-*.js`、改代码的
+  懒加载 chunk：跑代码的 `SnippetBar-*.js` / `runner-*.js`、主代码块的
   `CodeEditor-*.js`、mermaid 与 KaTeX 的几十个小 chunk。它们不属于任何一条
   路由（路由表里没有），只下载页面 + 页面 chunk 的话，索引里「预先下好的
   题解页」离线打开是**能读但运行条根本不出现** —— 这一条是实测出来的：

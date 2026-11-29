@@ -1,52 +1,38 @@
 /**
- * Python 代码编辑器（CodeMirror 6）。
+ * Python 代码编辑器（CodeMirror 6）—— 主代码块的唯一渲染器。
  *
- * ## 它现在长在代码块**里面**
+ * ## 它不再是「静态块上盖一层」
  *
- * 早先是「点改代码 → 代码块下方再出现一个编辑器」，于是同一段代码在页面上
- * 有两份：上面是 shiki 高亮的只读版本，下面是编辑器。两份的字号、行高、
- * 行号列、语法配色全都不一样（暗色下 docstring 甚至会变成暗红），看起来像
- * 另一个文件。
+ * 早先是「点改代码 → 把 CodeMirror 绝对定位盖在 shiki 静态块上」，两套渲染器
+ * 要手工对齐字号、行高、行号列、配色；`dict` 从青色变蓝色、复制按钮消失，
+ * 读者会觉得「像换了份文件」。
  *
- * 现在由 SnippetBar 用 portal 把它塞进上面那个 `div.language-*`，同时把
- * `<pre>` / 行号列 / 复制按钮藏起来 —— 点「改代码」就是**代码块本身变成可编辑**。
+ * 现在「完整代码实现」这个主代码块从加载起就是 CodeMirror：静态 `<pre>` 只做
+ * SSR / 无 JS / 加载中的兜底，挂载后就被隐藏。显示和编辑是同一个 view，没有
+ * 切换渲染器这回事。
  *
- * 代价是这个组件要自己复刻代码块的几何：字号、行高、左行号列 3rem、
- * 内容留白 1rem/1.25rem —— 见下面的 editorTheme 和 styles.module.css。
+ * ## 默认只读
  *
- * ## 配色：对齐 shiki（one-light / one-dark）
+ * 代码块长在正文里，手机滑过就弹键盘很烦，所以 view 建出来是只读的；点工具栏
+ * 「编辑」才通过 Compartment 打开输入。只读和可编辑是同一个 CM，不换渲染器。
  *
- * 不再用 `defaultHighlightStyle`（那是给亮色底的，暗色下关键词是深紫、
- * docstring 是暗红）。这里用 `HighlightStyle.define` + CSS 变量，颜色逐个
- * 对着 shiki 在页面上算出来的值取，明暗跟着 `[data-theme]` 换 ——
- * 切进编辑态除了多一个光标，颜色一个都不变。
+ * ## 着色对齐 shiki
  *
- * ## 为什么单独拆文件 + 动态 import
+ * `@lezer/python` 只给语法标签，不给「内建函数 / 函数参数 / self」这些 TextMate
+ * 作用域。`syntax.ts` 的 `collectColorTokens` 从语法树里把它们挑出来，这里用
+ * mark 装饰按 shiki 的颜色补上；否则 `dict` 在静态块是青色、编辑态是蓝色。
  *
- * CodeMirror 6 全家桶（view/state/commands/language/lang-python）加起来
- * 几百 KB。绝大多数读者不会点「改代码」，所以：
+ * ## 补全与红线
  *
- * - 用 `React.lazy(() => import('./CodeEditor'))` 在 SnippetBar 里按需加载，
- *   不点的人一个字节都不下载。
- * - 在这个文件**内部**才 import `@codemirror/*`；SnippetBar 本身不碰它们。
- *
- * （CodeMirror 全部是纯 ESM、无 install 脚本，所以 pnpm 的 build 白名单、
- * CI 的 frozen-lockfile 都不受影响 —— 这也是选它而不是 Monaco 的原因之一。）
- *
- * ## 高度：不封顶
- *
- * 之前给 `.cm-editor` 22rem 上限，于是 60 行的代码切进编辑态会从 1248px
- * 缩成 374px，页面往上跳一截。现在按内容长：静态块多高，编辑器就多高。
- *
- * ## 错误行高亮
- *
- * Pyodide 的 `filename` + 我们登记的 linecache 让 traceback 里带出
- * 「第几行」和那行源码。把行号喂给 CM6，用 Decoration 把出错行标红 ——
- * 这是把「运行」变成「学习」的关键一环：一眼看到自己错在哪一行。
+ * `@codemirror/lang-python` 的 `python()` 已经把 `globalCompletion`（内建函数/
+ * 异常/类型）和 `localCompletionSource`（当前作用域变量）注册进语言数据，但
+ * 必须显式安装 `autocompletion()` 才会弹窗。语法红线用 `@lezer/python` 的
+ * `⚠` 节点，不需要 Pyodide，敲 `def f(:` 就能标出来。
  */
 
 import React, {useEffect, useRef, type ReactNode} from 'react';
 import {
+  Compartment,
   EditorState,
   StateEffect,
   StateField,
@@ -55,6 +41,7 @@ import {
 import {
   Decoration,
   EditorView,
+  ViewPlugin,
   keymap,
   lineNumbers,
   drawSelection,
@@ -62,6 +49,7 @@ import {
   crosshairCursor,
   highlightSpecialChars,
   type DecorationSet,
+  type ViewUpdate,
 } from '@codemirror/view';
 import {
   defaultKeymap,
@@ -75,34 +63,42 @@ import {
   indentOnInput,
   indentUnit,
   syntaxHighlighting,
+  syntaxTree,
 } from '@codemirror/language';
 import {tags as t} from '@lezer/highlight';
-import {python} from '@codemirror/lang-python';
-import {closeBrackets} from '@codemirror/autocomplete';
+import {python, pythonLanguage} from '@codemirror/lang-python';
+import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  completionKeymap,
+  completeFromList,
+  type Completion,
+} from '@codemirror/autocomplete';
+import {linter} from '@codemirror/lint';
+import {normalizeCode} from './snippet';
+import {
+  collectColorTokens,
+  collectSyntaxDiagnostics,
+  type ColorKind,
+} from './syntax';
 import styles from './styles.module.css';
 
-interface Props {
-  /** 初始代码 */
+export interface CodeEditorProps {
+  /** 当前代码 */
   value: string;
+  /** 是否允许输入；只读时仍然可以选中/复制/搜索 */
+  editable: boolean;
   /** 出错行号（1 起），会高亮 */
   errorLines: number[];
   onChange?: (value: string) => void;
   /** Cmd/Ctrl+Enter 触发的运行 */
   onRun?: () => void;
-  /** Esc：收起编辑器（由外面判断「改过没有」） */
-  onClose?: () => void;
-  /** 长在代码块里（而不是条子里）—— 挂载后自动聚焦 */
-  inPlace?: boolean;
+  /** 第一次量完视口后回调；父组件用它交还高度 */
+  onReady?: () => void;
+  /** 「第 N 行有错」跳转；nonce 保证同一行点两次也会触发 */
+  focusRequest?: {line: number; nonce: number} | null;
 }
-
-/**
- * 文档末尾的换行去掉。
- *
- * shiki 渲染的静态块不画结尾那个空行，CM 会画 —— 52 行的代码切进编辑态就
- * 比静态版本高出一行（约 24px），下面的正文跟着下移，看着像「跳了一下」。
- * 结尾的 `\n` 对运行没有任何影响，这里统一抹掉，两边高度一致。
- */
-const normalizeDoc = (text: string): string => text.replace(/\n+$/, '');
 
 /** 传进来的行号变化时 dispatch 这个 effect，让 StateField 重算装饰 */
 const setErrorLines = StateEffect.define<number[]>();
@@ -132,7 +128,7 @@ const errorLineField = StateField.define<DecorationSet>({
 });
 
 /**
- * 语法配色：逐个对 shiki 的 one-light / one-dark 在页面上算出来的颜色。
+ * 语法配色：逐个对 shiki 的 one-light / one-dark-pro 在页面上算出来的颜色。
  * 颜色值走 CSS 变量，所以切换主题不用重建编辑器。
  */
 const codeHighlight = HighlightStyle.define([
@@ -173,6 +169,8 @@ const codeHighlight = HighlightStyle.define([
     tag: [t.standard(t.variableName), t.standard(t.function(t.variableName))],
     color: 'var(--sx-builtin)',
   },
+  // 字符串里的 \n、\t 等转义：shiki 用内建色
+  {tag: t.escape, color: 'var(--sx-builtin)'},
   // __name__ 这类 dunder
   {tag: t.special(t.variableName), color: 'var(--sx-special)'},
   {tag: [t.meta, t.annotation], color: 'var(--sx-builtin)'},
@@ -180,63 +178,243 @@ const codeHighlight = HighlightStyle.define([
 ]);
 
 /**
+ * 按词着色：lezer 没标签、但 shiki 会染色的标识符。
+ *
+ * `collectColorTokens` 返回文档顺序的区间；这里换成 mark 装饰。用内联
+ * `color: var(...)` 而不是 class，避免和 HighlightStyle 生成类的优先级打架
+ * —— 同一个 span 上两套颜色时，内联的一定赢。
+ */
+const colorValues: Record<ColorKind, string> = {
+  builtin: 'var(--sx-builtin)',
+  param: 'var(--sx-param)',
+  self: 'var(--sx-self)',
+  exception: 'var(--sx-class)',
+};
+
+function buildColorDecorations(state: EditorState): DecorationSet {
+  const marks = collectColorTokens(state).map(({from, to, kind}) =>
+    Decoration.mark({
+      attributes: {style: `color:${colorValues[kind]}`},
+    }).range(from, to),
+  );
+  return Decoration.set(marks, true);
+}
+
+const colorPlugin = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+
+    constructor(view: EditorView) {
+      this.decorations = buildColorDecorations(view.state);
+    }
+
+    update(update: ViewUpdate) {
+      // 语法树分块解析完时树对象会换，颜色要跟着补上
+      if (
+        update.docChanged ||
+        update.viewportChanged ||
+        syntaxTree(update.state) !== syntaxTree(update.startState)
+      ) {
+        this.decorations = buildColorDecorations(update.state);
+      }
+    }
+  },
+  {decorations: (v) => v.decorations},
+);
+
+/**
+ * 补全的额外词表：`typing` / `collections` / `heapq` 这些常出现在题解里、
+ * 但不在 Python 全局内建表里的名字。
+ *
+ * 内建函数、异常、类型由 `@codemirror/lang-python` 的 `globalCompletion`
+ * 提供；当前作用域变量由 `localCompletionSource` 提供。这里只补它们没有的，
+ * 避免弹窗里出现两条一模一样的 `dict`。
+ */
+const EXTRA_COMPLETIONS: Completion[] = [
+  {label: 'List', type: 'class', detail: 'typing', info: 'List[int]'},
+  {label: 'Dict', type: 'class', detail: 'typing', info: 'Dict[K, V]'},
+  {label: 'Set', type: 'class', detail: 'typing', info: 'Set[T]'},
+  {label: 'Tuple', type: 'class', detail: 'typing', info: 'Tuple[A, B]'},
+  {label: 'Optional', type: 'class', detail: 'typing', info: 'Optional[T] = T | None'},
+  {label: 'Any', type: 'class', detail: 'typing'},
+  {label: 'Union', type: 'class', detail: 'typing'},
+  {label: 'Callable', type: 'class', detail: 'typing'},
+  {label: 'Iterable', type: 'class', detail: 'typing'},
+  {label: 'Iterator', type: 'class', detail: 'typing'},
+  {label: 'Sequence', type: 'class', detail: 'typing'},
+  {label: 'Deque', type: 'class', detail: 'typing'},
+  {label: 'deque', type: 'class', detail: 'collections', info: '双端队列'},
+  {label: 'defaultdict', type: 'class', detail: 'collections'},
+  {label: 'Counter', type: 'class', detail: 'collections'},
+  {label: 'OrderedDict', type: 'class', detail: 'collections'},
+  {label: 'namedtuple', type: 'function', detail: 'collections'},
+  {label: 'heapq', type: 'variable', detail: 'import heapq'},
+  {label: 'heappush', type: 'function', detail: 'heapq'},
+  {label: 'heappop', type: 'function', detail: 'heapq'},
+  {label: 'heapify', type: 'function', detail: 'heapq'},
+  {label: 'nlargest', type: 'function', detail: 'heapq'},
+  {label: 'nsmallest', type: 'function', detail: 'heapq'},
+  {label: 'bisect_left', type: 'function', detail: 'bisect'},
+  {label: 'bisect_right', type: 'function', detail: 'bisect'},
+  {label: 'insort', type: 'function', detail: 'bisect'},
+  {label: 'lru_cache', type: 'function', detail: 'functools'},
+  {label: 'cache', type: 'function', detail: 'functools'},
+  {label: 'reduce', type: 'function', detail: 'functools'},
+  {label: 'inf', type: 'variable', detail: 'math'},
+  {label: 'sqrt', type: 'function', detail: 'math'},
+  {label: 'ceil', type: 'function', detail: 'math'},
+  {label: 'floor', type: 'function', detail: 'math'},
+  {label: 'gcd', type: 'function', detail: 'math'},
+  {label: 'comb', type: 'function', detail: 'math'},
+  {label: 'perm', type: 'function', detail: 'math'},
+  {label: 'log', type: 'function', detail: 'math'},
+  {label: 'accumulate', type: 'function', detail: 'itertools'},
+  {label: 'combinations', type: 'function', detail: 'itertools'},
+  {label: 'permutations', type: 'function', detail: 'itertools'},
+  {label: 'product', type: 'function', detail: 'itertools'},
+  {label: 'groupby', type: 'function', detail: 'itertools'},
+  {label: 'chain', type: 'function', detail: 'itertools'},
+];
+
+const pythonExtras = pythonLanguage.data.of({
+  autocomplete: completeFromList(EXTRA_COMPLETIONS),
+});
+
+/**
+ * 语法红线。延迟 600ms，避免每敲一个字符就闪一下；输入法组合期间直接跳过。
+ * 不加 `lintGutter()`：它会在行号左边再插一列，代码整体右移，正好制造
+ * 「像换了份文件」的观感。
+ */
+const syntaxLinter = linter(
+  (view) => (view.composing ? [] : collectSyntaxDiagnostics(view.state)),
+  {delay: 600},
+);
+
+/**
  * 几何：复刻代码块。
  *
  * 静态块是 `pre { margin-left: 3rem }` + `code { padding: 17px 21.25px 17px 17px }`
  * + `line-height: 1.6`（字号 14.875px）。这里让 CM 的行号列正好 3rem、
- * 内容留白 1rem/1.25rem、行高 1.6 —— 换成编辑态时盒子不会动。
+ * 内容留白 1rem/1.25rem、行高 1.6 —— 静态块和编辑器的内容高度一致。
  */
 const editorTheme = EditorView.theme({
   '&': {
     color: 'var(--code-c-text)',
     backgroundColor: 'transparent',
+    outline: 'none',
   },
   '.cm-content': {
-    padding: '1rem 1.25rem 1rem 1rem',
+    // 首行离工具栏/块顶近一点：1rem 的上下留白在编辑器里显得空。
+    // 用 8px 而不是 0.5rem：CM 给首行 gutter 的 marginTop 会取整到 8px，
+    // 两边都用整数才不会差半像素。
+    // 左侧 0.25rem 与静态块的 `line-numbers-mode code` 对齐。
+    padding: '8px 1.25rem 1rem 0.25rem',
     fontFamily: 'var(--code-font-family, monospace)',
     lineHeight: '1.6',
     caretColor: 'var(--code-c-text)',
   },
   '.cm-gutters': {
-    // 底部不留白：内容自己有 1rem，行号列再垫一份会让整块比静态版本高 17px
-    padding: '1rem 0 0',
+    // 顶部不要再垫 1rem：CM 已经给第一行 gutter element 加了
+    // `content padding-top` 的 marginTop，再垫一层会让所有行号整体下移
+    // 17px，和代码行错位。
+    padding: '0',
+    // 与正文同一行高：CM 基础样式给 gutter 的是 1.4，元素盒子虽然被撑到
+    // 23.8px，里面的文字却按 20.825px 排在顶部，字形会高约 1.5px。
+    lineHeight: '1.6',
     color: 'var(--code-c-line-number)',
-    backgroundColor: 'transparent',
-    border: 'none',
-    minWidth: '3rem',
+    // 必须不透明：横向滚动时正文会从行号下面滑过去
+    backgroundColor: 'var(--code-c-bg, transparent)',
+    // 与静态块 `.line-numbers-mode:after` 那条竖线对齐
+    borderRight:
+      '1px solid var(--code-c-highlight-bg, var(--code-c-text))',
+    minWidth: '2.25rem',
   },
   '.cm-lineNumbers .cm-gutterElement': {
-    padding: '0 0.6rem 0 0',
+    // 行号靠右，代码紧跟在竖线后面；居中时 1/2 位数和代码之间空太远
+    padding: '0 0.25rem 0 0',
+    minWidth: '2.25rem',
+    textAlign: 'right',
   },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
     backgroundColor: 'rgba(127,127,127,0.25)',
   },
   '.cm-cursor': {borderLeftColor: 'var(--code-c-text)'},
   '.cm-scroller': {overflow: 'auto'},
+
+  // ── 补全弹窗 ────────────────────────────────────────────────
+  '.cm-tooltip': {
+    color: 'var(--code-c-text)',
+    backgroundColor: 'var(--code-c-bg)',
+    border: '1px solid color-mix(in srgb, currentColor 18%, transparent)',
+    borderRadius: '6px',
+    boxShadow: '0 6px 18px rgb(0 0 0 / 18%)',
+    fontFamily: 'var(--vp-font)',
+    fontSize: '0.9rem',
+  },
+  '.cm-tooltip-autocomplete > ul': {
+    maxHeight: '15rem',
+    fontFamily: 'var(--vp-font)',
+  },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    color: 'var(--code-c-text)',
+    backgroundColor:
+      'color-mix(in srgb, var(--vp-c-accent) 20%, transparent)',
+  },
+  '.cm-completionIcon': {opacity: '0.75'},
+  '.cm-completionDetail': {
+    color: 'var(--code-c-line-number)',
+    fontStyle: 'normal',
+    marginLeft: '0.5em',
+  },
+
+  // ── 语法红线 ────────────────────────────────────────────────
+  '.cm-tooltip-lint': {
+    maxWidth: '24rem',
+    fontFamily: 'var(--vp-font)',
+    fontSize: '0.85rem',
+  },
+  '.cm-diagnostic-error': {borderLeftColor: 'var(--sx-red)'},
+  '.cm-lintRange-error': {textDecorationColor: 'var(--sx-red)'},
 });
 
 export default function CodeEditor({
   value,
+  editable,
   errorLines,
   onChange,
   onRun,
-  onClose,
-  inPlace = false,
-}: Props): ReactNode {
+  onReady,
+  focusRequest,
+}: CodeEditorProps): ReactNode {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
-  const onCloseRef = useRef(onClose);
+  const onReadyRef = useRef(onReady);
+  const editableRef = useRef(editable);
+  const applyingExternalRef = useRef(false);
   onChangeRef.current = onChange;
   onRunRef.current = onRun;
-  onCloseRef.current = onClose;
+  onReadyRef.current = onReady;
+  editableRef.current = editable;
 
-  // 只建一次视图；内容/回调的后续变化走 update 监听与外部 dispatch
+  const compartmentRef = useRef<Compartment | null>(null);
+  if (!compartmentRef.current) {
+    compartmentRef.current = new Compartment();
+  }
+  const editableCompartment = compartmentRef.current;
+
+  const editableExtensions = (on: boolean): Extension[] => [
+    EditorView.editable.of(on),
+    EditorState.readOnly.of(!on),
+  ];
+
+  // 只建一次视图；内容/回调/只读状态的后续变化走 update、effect 与 Compartment
   useEffect(() => {
     if (!hostRef.current) {
       return;
     }
+
     const extensions: Extension[] = [
       lineNumbers(),
       highlightSpecialChars(),
@@ -250,24 +428,29 @@ export default function CodeEditor({
       indentUnit.of('    '),
       syntaxHighlighting(codeHighlight),
       python(),
+      pythonExtras,
+      autocompletion({
+        activateOnTyping: true,
+        maxRenderedOptions: 30,
+      }),
+      syntaxLinter,
+      colorPlugin,
       editorTheme,
       errorLineField,
+      editableCompartment.of(editableExtensions(editableRef.current)),
+      EditorView.contentAttributes.of({
+        'aria-label': 'Python 代码编辑器',
+        autocapitalize: 'off',
+        autocomplete: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+      }),
       EditorView.updateListener.of((update) => {
-        if (update.docChanged) {
+        if (update.docChanged && !applyingExternalRef.current) {
           onChangeRef.current?.(update.state.doc.toString());
         }
       }),
       keymap.of([
-        {
-          key: 'Escape',
-          preventDefault: false,
-          run: () => {
-            const close = onCloseRef.current;
-            if (!close) return false;
-            close();
-            return true;
-          },
-        },
         {
           key: 'Mod-Enter',
           preventDefault: true,
@@ -276,7 +459,9 @@ export default function CodeEditor({
             return true;
           },
         },
-        // 放在 historyKeymap 之后，让 undo/redo 仍走默认栈
+        // 放在 defaultKeymap 之前：弹窗打开时 Enter 选词、Esc 先关弹窗
+        ...completionKeymap,
+        ...closeBracketsKeymap,
         ...defaultKeymap,
         ...historyKeymap,
         indentWithTab,
@@ -284,7 +469,7 @@ export default function CodeEditor({
     ];
 
     const view = new EditorView({
-      state: EditorState.create({doc: normalizeDoc(value), extensions}),
+      state: EditorState.create({doc: normalizeCode(value), extensions}),
       parent: hostRef.current,
     });
     viewRef.current = view;
@@ -292,11 +477,21 @@ export default function CodeEditor({
     // 盒子尺寸变化（窗口缩放、字体变化）时重新量一次
     const observer = new ResizeObserver(() => view.requestMeasure());
     observer.observe(hostRef.current);
-    // 长在代码块里时，点进来就能直接打字
-    if (inPlace) {
-      view.focus();
-    }
+
+    let announced = false;
+    const announceReady = () => {
+      if (announced) return;
+      announced = true;
+      onReadyRef.current?.();
+    };
+    const raf = requestAnimationFrame(() => {
+      if (viewRef.current !== view) return;
+      view.requestMeasure();
+      announceReady();
+    });
+
     return () => {
+      cancelAnimationFrame(raf);
       observer.disconnect();
       view.destroy();
       viewRef.current = null;
@@ -304,20 +499,42 @@ export default function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 外部（如「还原」）改了 value —— 用 replace 覆盖，但不动光标以外的
+  // 只读 <-> 可编辑：同一个 view 重新配置，不重建、不换渲染器
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) {
+      return;
+    }
+    view.dispatch({
+      effects: editableCompartment.reconfigure(editableExtensions(editable)),
+    });
+    if (editable) {
+      view.focus();
+    }
+  }, [editable, editableCompartment]);
+
+  // 外部（还原 / 运行后回填）改了 value —— 用 replace 覆盖
   useEffect(() => {
     const view = viewRef.current;
     if (!view) {
       return;
     }
     const cur = view.state.doc.toString();
-    const next = normalizeDoc(value);
+    const next = normalizeCode(value);
     if (cur === next) {
       return;
     }
-    view.dispatch({
-      changes: {from: 0, to: cur.length, insert: next},
-    });
+    applyingExternalRef.current = true;
+    try {
+      view.dispatch({
+        changes: {from: 0, to: cur.length, insert: next},
+        // 还原后回到文首；否则光标留在上一版的长行上，横向滚动会停在最右边
+        selection: {anchor: 0},
+        effects: EditorView.scrollIntoView(0, {x: 'start', y: 'nearest'}),
+      });
+    } finally {
+      applyingExternalRef.current = false;
+    }
   }, [value]);
 
   // 行号变化 -> 高亮
@@ -325,10 +542,35 @@ export default function CodeEditor({
     viewRef.current?.dispatch({effects: setErrorLines.of(errorLines)});
   }, [errorLines]);
 
-  return (
-    <div
-      ref={hostRef}
-      className={inPlace ? styles.editorInPlace : styles.editorHost}
-    />
-  );
+  // 「第 N 行有错」：选中该行并滚到视口中间
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !focusRequest) {
+      return;
+    }
+    const lineNo = Math.max(
+      1,
+      Math.min(focusRequest.line, view.state.doc.lines),
+    );
+    const from = view.state.doc.line(lineNo).from;
+    view.dispatch({selection: {anchor: from}});
+
+    const coords = view.coordsAtPos(from);
+    if (coords) {
+      const reduce = window.matchMedia?.(
+        '(prefers-reduced-motion: reduce)',
+      )?.matches;
+      window.scrollTo({
+        top: Math.max(0, coords.top + window.scrollY - 140),
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+    } else {
+      view.dispatch({
+        effects: EditorView.scrollIntoView(from, {y: 'center'}),
+      });
+    }
+    view.focus();
+  }, [focusRequest]);
+
+  return <div ref={hostRef} className={styles.editorRoot} />;
 }

@@ -60,7 +60,7 @@
   height: 1.75rem;
   padding: 0 0.625rem;
   font: inherit;
-  font-size: 0.95em;
+  font-size: 1.05em;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -75,15 +75,38 @@
     opacity 0.15s;
 }
 
-/* 主操作：一屏里唯一一块实心填充（跑样例，或没有样例时的 ▶ 运行） */
+/*
+ * 主操作：柔和的强调色底，不再整块实心。
+ *
+ * 之前是 `--vp-c-accent-bg` 实心 + 白字 + 样例数徽标，视觉上比代码块本身还重，
+ * 读者第一眼看到的是那块蓝。现在改成半透明强调色 + 强调色文字，高度也收一点；
+ * 主次仍靠颜色区分，但不抢代码。
+ */
 .primary {
   composes: buttonBase;
-  color: var(--vp-c-accent-text, #fff);
-  background: var(--vp-c-accent-bg, var(--vp-c-accent));
+  height: 1.65rem;
+  padding: 0 0.55rem;
+  font-weight: 500;
+  color: var(--vp-c-indigo-text, var(--vp-c-accent));
+  background: color-mix(
+    in srgb,
+    var(--vp-c-accent) 12%,
+    transparent
+  );
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--vp-c-accent-hover, var(--vp-c-accent-bg));
+  background: color-mix(
+    in srgb,
+    var(--vp-c-accent) 20%,
+    transparent
+  );
+}
+
+/* 播放记号收小一点：实心三角和正文字号一样大时，整个按钮显得重 */
+.play {
+  font-size: 0.72em;
+  opacity: 0.7;
 }
 
 /*
@@ -113,7 +136,7 @@
   );
 }
 
-/* 三级操作：改代码 / 收起输入 / 还原 —— 不抢主操作的位置 */
+/* 三级操作：收起输入 / 自定义输入 —— 不抢主操作的位置 */
 .ghost {
   composes: buttonBase;
   padding: 0 0.4rem;
@@ -179,14 +202,6 @@
   }
 }
 
-/* 样例数：跟按钮走，但不抢字重 */
-.count {
-  font-size: 0.92em;
-  font-weight: 500;
-  opacity: 0.78;
-  font-variant-numeric: tabular-nums;
-}
-
 .spacer {
   flex: 1 1 auto;
 }
@@ -217,7 +232,7 @@
   padding: 0.34rem 0.55rem;
   font: inherit;
   font-family: var(--code-font-family, monospace);
-  font-size: 0.95em;
+  font-size: 1em;
   line-height: 1.45;
   color: inherit;
   background: color-mix(in srgb, currentColor 5%, transparent);
@@ -443,47 +458,32 @@
   border-radius: 5px;
 }
 
-.loading {
-  padding: 0 var(--bar-x) 0.3rem;
-  margin: 0;
-  font-size: 0.9em;
-  opacity: 0.7;
-}
-
-/* ---------- 编辑器 ---------- */
+/* ---------- 主代码块：常驻编辑器 ---------- */
 /*
- * 点「改代码」时 SnippetBar 给代码块打上 data-snippet-editing。
+ * data-editor-mounted 由 SnippetBar 在编辑器挂载时打到 div.language-* 上。
+ * 静态 <pre> 只做 SSR / 无 JS / 加载中的兜底；挂载后 display:none 是安全的：
+ * 面板在正常文档流里、有自己的高度，CM 不再从 pre 的盒子里取高度。
  *
- * **`<pre>` 只藏字、不撤盒子**（visibility 而不是 display）：它的高度就是
- * 代码块的高度，编辑器绝对定位叠在同一个盒子里，进编辑态时页面一个像素都
- * 不动。之前用 display:none 让块先塌成 0，再让 CM 自己长回来 —— 高度差
- * 会让下面的正文跳，CM 还会在 0 高度上把未渲染的行按 14px 估（间隙）。
- *
- * 复制按钮必须藏：它复制的是被盖住的 `<pre>` 里的旧文本。
+ * 旧版是绝对定位把 CM 盖在 pre 上，pre 一 display:none 块就塌成 0，CM 会把
+ * 未渲染的行按 14px 估、中间留一大段空白 —— 那是旧结构的问题，别照搬。
  */
-:global(div[class*='language-'][data-snippet-editing] > pre) {
-  visibility: hidden;
-}
-
-:global(div[class*='language-'][data-snippet-editing] > .line-numbers),
-:global(div[class*='language-'][data-snippet-editing] > .vp-copy-code-button) {
+:global(div[class*='language-'][data-editor-mounted] > pre),
+:global(div[class*='language-'][data-editor-mounted] > .line-numbers),
+:global(div[class*='language-'][data-editor-mounted] > .vp-copy-code-button) {
   display: none;
 }
 
-/*
- * 编辑态长在代码块**里面**，所以这里不画边框、不留边距、不封高度 ——
- * 盒子就是原来那个盒子。字号按 `--code-font-size`（代码块父级是正文 17px，
- * 算出来正好是代码的 14.875px；放在运行条里会再乘一次 0.875，变成 13px，
- * 那正是旧版编辑器看着比代码小一圈的原因）。
- */
-/*
- * 编辑器叠在 `<pre>` 的盒子上：块的高度仍然是静态版本的高度，
- * 行数变多时由编辑器内部滚动（和 LeetCode / VS Code 的编辑面板一致）。
- */
-.editorInPlace {
-  position: absolute;
-  inset: 0;
+:global(div[class*='language-'][data-editor-mounted]::before),
+:global(div[class*='language-'][data-editor-mounted]::after) {
+  content: none;
+}
+
+.editorPanel {
+  --bar-x: var(--code-padding-x, 1.25rem);
+  display: flex;
+  flex-direction: column;
   font-size: var(--code-font-size, 0.875rem);
+  color: var(--code-c-text, inherit);
 
   /* 语法色：逐项取 shiki one-light 在页面上算出来的值 */
   --sx-keyword: #a626a4;
@@ -493,11 +493,13 @@
   --sx-function: #4078f2;
   --sx-class: #c18401;
   --sx-builtin: #0184bc;
+  --sx-param: #986801;
+  --sx-self: #986801;
   --sx-special: #e45649;
   --sx-red: #ca1243;
 }
 
-:global([data-theme='dark']) .editorInPlace {
+:global([data-theme='dark']) .editorPanel {
   --sx-keyword: #c678dd;
   --sx-string: #98c379;
   --sx-comment: #7f848e;
@@ -505,48 +507,169 @@
   --sx-function: #61afef;
   --sx-class: #e5c07b;
   --sx-builtin: #56b6c2;
+  --sx-param: #d19a66;
+  --sx-self: #e5c07b;
   --sx-special: #e06c75;
   --sx-red: #e06c75;
 }
 
 /*
- * 编辑器的高度就是静态代码块的高度（由 SnippetBar 量好内联写在外层 div 上），
- * 这样第一次测量拿到的盒子是真的；铺完一帧后那行内高度会被摘掉，交还给内容
- * （CM 会多显示最后那个空行，所以正好高出一行）。
+ * 吸顶工具栏：代码块很长时，滚到第 40 行也够得到运行/还原/完成。
+ * 背景必须不透明，否则吸住时下面的代码会透出来。
  */
-.editorInPlace :global(.cm-editor) {
-  height: 100%;
+.editorBar {
+  position: sticky;
+  top: var(--navbar-height, var(--navbar-mobile-height, 0px));
+  z-index: 6;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  align-items: center;
+  height: 2rem;
+  padding: 0 var(--bar-x);
+  overflow-x: auto;
+  font-size: 1em;
+  line-height: 1;
+  background: var(--code-c-bg, var(--vp-c-bg-alt));
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  scrollbar-width: none;
+}
+
+.editorBar::-webkit-scrollbar {
+  display: none;
+}
+
+.editorLang {
+  flex: none;
+  font-weight: 600;
+  color: var(--code-c-text);
+  white-space: nowrap;
+}
+
+.editorMeta {
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.editorBtn {
+  flex: none;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  font: inherit;
+  font-size: 1.05em;
+  font-weight: 500;
+  color: var(--vp-c-indigo-text, var(--vp-c-accent));
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+
+.editorBtn:hover:not(:disabled) {
+  background: var(--vp-c-accent-soft);
+}
+
+.editorBtn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--vp-c-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.editorBtn:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+.editorBtn[aria-pressed='true'] {
+  color: var(--vp-c-accent-text, #fff);
+  background: var(--vp-c-accent-bg, var(--vp-c-accent));
+}
+
+.editorStatus {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25em;
+  align-items: center;
+  height: 1.45rem;
+  padding: 0 0.4rem;
+  font: inherit;
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--code-c-line-number);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.verdictIcon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+}
+
+button.editorStatus {
+  cursor: pointer;
+}
+
+button.editorStatus:hover {
+  background: var(--vp-c-accent-soft);
+}
+
+.editorStatus[data-tone='pass'] {
+  color: var(--vp-c-green-text, #18794e);
+}
+
+.editorStatus[data-tone='fail'],
+.editorStatus[data-tone='error'] {
+  color: var(--vp-c-red-text, #b8272c);
+}
+
+.editorStatus[data-tone='busy'],
+.editorStatus[data-tone='muted'] {
+  opacity: 0.6;
+}
+
+.editorRoot {
+  display: block;
+}
+
+.editorRoot :global(.cm-editor) {
   outline: none;
 }
 
-/* 兜底：万一找不到上面那个代码块，退回条子里，保留旧的高度上限 */
-.editorHost {
-  margin-top: 0.45rem;
-  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+@media (width <= 640px) {
+  .editorBar {
+    height: 2.25rem;
+    gap: 0.2rem;
+  }
+
+  .editorMeta {
+    display: none;
+  }
+
+  .editorBtn {
+    padding: 0 0.3rem;
+  }
 }
 
 /*
- * 高度给 .cm-editor 而不是外层容器。
- *
- * CM6 内部结构是 `.cm-editor > .cm-scroller`，scroller 默认 overflow:hidden，
- * 高度由 CM 自己按文档行数算。外层容器限高 + overflow:auto 也能滚，但那样
- * CM 的 viewport margin（虚拟化视口）算的是外层滚动位置，滚到某处会出现
- * 一片空白。给 .cm-editor 限高、让 CM 自己的 scroller 滚，是它唯一可靠的
- * 路径 —— 官方示例都是这么做的。
+ * 打印时回退到静态 <pre>：它还是原始代码，且不受 CM 的虚拟化影响。
+ * 编辑后的内容不打印 —— 打印页面的人要的是题解，不是你的草稿。
  */
-.editorHost :global(.cm-editor) {
-  max-height: 22rem;
-}
+@media print {
+  :global(div[class*='language-'][data-editor-mounted] > pre) {
+    display: block;
+  }
 
-.editorHost :global(.cm-scroller) {
-  overflow-y: auto;
-}
-
-.editorHint {
-  padding: 0.15rem var(--bar-x) 0.3rem;
-  margin: 0;
-  font-size: 0.85em;
-  opacity: 0.55;
+  .editorPanel {
+    display: none;
+  }
 }
 
 /* ---------- inline 版：代码块右上角的 ▶ ---------- */
@@ -665,7 +788,7 @@
   }
 }
 
-/* inline 版的动作行：只在跑过 / 改代码时出现，比主栏更轻 */
+/* inline 版的动作行：只在跑过时出现，比主栏更轻 */
 .actions[data-compact] {
   gap: 0.2rem 0.3rem;
 }

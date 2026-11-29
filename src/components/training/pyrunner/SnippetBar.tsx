@@ -1,65 +1,43 @@
 /**
- * 代码块下方的运行条。
+ * 代码块下方的运行条 + 主代码块的常驻编辑器。
  *
- * ## 位置：为什么在下方而不是右上角
+ * ## 主代码块：显示和编辑是同一个 CodeMirror
  *
- * 查了几家做「散文里跑代码」的成熟项目，位置约定高度一致：
+ * 「完整代码实现」（`emphasis="primary"`）从加载起就是 CodeMirror：静态 shiki
+ * `<pre>` 只做 SSR / 无 JS / 加载中的兜底，编辑器进入视口前 800px 时懒加载并
+ * 接管，之后 `pre` 被隐藏。**没有再点「改代码」换渲染器这回事** —— 代码颜色、
+ * 字号、行号列、复制/运行控件始终是同一套。
  *
- * | 项目 | 入口位置 |
- * |---|---|
- * | Jupyter Book / MyST-NB（散文内嵌可执行 cell） | cell 下方 |
- * | PyScript | 代码正下方一条 Run 按钮带 |
- * | sphinx-execution | 每个代码块正下方一个 Play |
- * | docusaurus-theme-live-codeblock | `.playgroundToolbar`，块下方，opacity .5 → 悬停 1 |
+ * 默认只读：代码块长在正文里，手机滑过就弹键盘很烦；点工具栏「编辑」才通过
+ * Compartment 打开输入。只读和可编辑是同一个 view。
  *
- * 右上角那排位置是复制/换行按钮的地盘，整条运行条塞进去会挤成一团；
- * 而且读者在代码块里的第一反应是「读完这段」，不是「点右上角」。
- * 所以主栏放在下方，**只有**次要块用右上角一个图标（见下一节）。
+ * ## 其余块：只保留右上角 ▶
  *
- * ## 两条形态：主栏 / 右上角图标
+ * 思路 / 暴力 / 易错点里的块（`emphasis="inline"`）不再提供改代码，只在代码块
+ * 右上角留一个 ▶，hover 才淡入。这样 `CodeEditor` 只有一条挂载路径，旧的
+ * 「绝对定位盖在 pre 上」那套可以删掉。
  *
- * 「完整代码实现」是这一页的主代码，整条摆出来：
+ * ## 控件位置
  *
- * ```
- * ▶ 跑样例 3   自定义输入          还原 改代码 │ 提交评测  LeetCode · 25/63 测试点
- * ```
- *
- * 其余块（思路 / 暴力 / 易错点）只在**代码块右上角**留一个 ▶，位置在复制
- * 按钮左边，hover 代码块才淡入 —— 静态时一个像素都不占。点过之后它变成
- * ✓ / ✗，结果卡片落在代码块下方，动作行（自定义输入 / 改代码）这时才出现。
- *
- * 为什么不干脆删掉这些块上的运行条：思路块常常是同一题的另一解法，读者
- * 读到一半就想验一下。删掉是减能力，图标是减注意力 —— 见 emphasis。
- *
- * ## 为什么不再假设「继承了代码块配色」
- *
- * 这套组件原先跑在 Docusaurus 的 theme-code-block 容器**内部**，靠容器上的
- * `--prism-*` 变量自动跟随配色。VuePress 这边是 fence 之后独立的
- * `react-mount`（代码块的兄弟节点），继承不到任何东西 —— 所以样式显式取
- * `--code-c-bg` / `--code-c-text`，见 styles.module.css 的文件头。
- *
- * ## 片段不给按钮
- *
- * 一篇题解平均 3.2 个代码块，其中约 55% 是易错点小节里的单行对比、
- * 带 `...` 的伪代码。给它们挂按钮，读者点下去只会看到 NameError，
- * 于是得出「这功能不可靠」的结论 —— 比没有更糟。留白本身就是信号。
+ * 编辑器工具栏吸顶在代码块里（`position: sticky`）：51 行的块滚到第 40 行，
+ * 「运行 / 还原 / 完成」也够得到。运行条只留「跑样例 / 自定义输入 / 提交评测」，
+ * 不再重复一套改代码按钮。
  */
 
 import React, {
-  Suspense,
-  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
+import {createPortal} from 'react-dom';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import type {PySample, StdinSample} from '@site/plugins/py-samples';
-import {analyzeSnippet, samplesFit} from './snippet';
+import {analyzeSnippet, normalizeCode, samplesFit} from './snippet';
 import {isUsableExpected} from './compare';
 import {JudgeReport, JudgeSubmit, useJudge} from '../judge/JudgePanel';
 import {
@@ -68,11 +46,8 @@ import {
   type RunMode,
   type RunOutcome,
 } from './runner';
+import type {CodeEditorProps} from './CodeEditor';
 import styles from './styles.module.css';
-
-// CodeMirror 有几百 KB，且只有点「改代码」的人才需要 —— 动态加载，
-// 不点的人一个字节都不下载。
-const CodeEditor = lazy(() => import('./CodeEditor'));
 
 /** Python 运行时自托管目录 */
 const INDEX_URL_PATH = '/pyodide/';
@@ -96,14 +71,40 @@ interface Props {
   /**
    * 运行条的层级：
    *
-   * - `primary`（完整代码实现）：整条摆出来，实心「跑样例」+ 提交评测；
+   * - `primary`（完整代码实现）：主代码块常驻编辑器 + 整条运行条；
    * - `inline`（思路 / 暴力 / 易错点）：不占版面，只在代码块右上角留一个
-   *   ▶ 图标，hover 代码块才淡入 —— 静态时和复制按钮同一档。
+   *   ▶ 图标，hover 代码块才淡入。
    */
   emphasis?: 'primary' | 'inline';
 }
 
 type Phase = 'idle' | 'loading' | 'running';
+
+/**
+ * 工具栏状态位里的 ✔ / ✗。
+ *
+ * 直接用 `✓` 文本时，站点的衬线字体把它排成一条长斜线，看起来像根号。
+ * 这里用 16×16 的 SVG 折线，端点圆角，勾/叉的形状稳定，不受字体影响。
+ */
+function VerdictIcon({pass}: {pass: boolean}): ReactNode {
+  return (
+    <svg
+      className={styles.verdictIcon}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true">
+      {pass ? (
+        <path d="M3.5 8.5l3 3 6-7" />
+      ) : (
+        <path d="M4 4l8 8M12 4l-8 8" />
+      )}
+    </svg>
+  );
+}
 
 export default function SnippetBar({
   code,
@@ -118,6 +119,7 @@ export default function SnippetBar({
   const [result, setResult] = useState<RunOutcome | null>(null);
   /** 用户改过的代码；null 表示「没改过，跑的就是页面上的源码」 */
   const [edited, setEdited] = useState<string | null>(null);
+  /** 主编辑器是否接受输入；只读/可编辑是同一个 view */
   const [editing, setEditing] = useState(false);
   /** 「自定义输入」是否展开。默认收起，见下面的 customVisible */
   const [customOpen, setCustomOpen] = useState(false);
@@ -127,18 +129,39 @@ export default function SnippetBar({
    */
   const [customText, setCustomText] = useState('');
 
+  /** 主代码块：常驻编辑器挂在这里 */
+  const [codeBlock, setCodeBlock] = useState<HTMLElement | null>(null);
+  /** 代码块是否已进入「提前 800px」的范围 */
+  const [near, setNear] = useState(false);
+  /** 懒加载到的编辑器组件；null 时静态 pre 继续当兜底 */
+  const [Editor, setEditor] = useState<ComponentType<CodeEditorProps> | null>(
+    null,
+  );
+  /** 挂载前量到的静态块高度：编辑器 ready 之前用它撑住盒子，避免页面塌一下 */
+  const [editorMinHeight, setEditorMinHeight] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [focusRequest, setFocusRequest] = useState<{
+    line: number;
+    nonce: number;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
+
   const judge = useJudge(judgeId ?? null);
 
-  const inline = emphasis === 'inline';
+  const primary = emphasis === 'primary';
+  const inline = !primary;
   const barRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | null>(null);
+  const focusNonce = useRef(0);
+
   /**
    * 上面那个代码块（`.react-mount` 的前一个兄弟）。
    *
-   * 两处要用它：inline 版的 ▶ portal 进去；编辑态把 CodeMirror portal 进去，
-   * 让代码块**本身**变成可编辑的。找不到（结构变了、被别的容器包了一层）就
-   * 退回条子里的普通摆放 —— 宁可难看，不能把功能弄丢。
+   * 两处要用它：inline 版的 ▶ portal 进去；主编辑器也要挂进同一个盒子，
+   * 让「代码块本身」就是编辑器。找不到（结构变了）就退回静态 + 条子里的
+   * 普通按钮 —— 宁可难看，不能把功能弄丢。
    */
-  const [codeBlock, setCodeBlock] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const host = barRef.current?.closest('.react-mount')?.previousElementSibling;
     setCodeBlock(
@@ -148,35 +171,73 @@ export default function SnippetBar({
     );
   }, []);
 
-  /** 改过的代码（与源码不同）—— 改过就不再提供「完成」，只留「还原」 */
-  const modified = edited !== null && edited !== code;
-  const editorOn = editing;
+  /** 进入代码块前 800px 就开始加载/挂载，工具栏那 1.75rem 的高度变化落在视口外 */
+  useEffect(() => {
+    if (!primary || !codeBlock || near) {
+      return;
+    }
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      {rootMargin: '800px 0px'},
+    );
+    observer.observe(codeBlock);
+    return () => observer.disconnect();
+  }, [primary, codeBlock, near]);
+
+  /** 只加载一次；失败就继续用静态块，不弹错误 UI */
+  useEffect(() => {
+    if (!primary || !near || !codeBlock || Editor) {
+      return;
+    }
+    let alive = true;
+    const pre = codeBlock.querySelector('pre');
+    const height = pre?.getBoundingClientRect().height ?? 0;
+    setEditorMinHeight(height > 0 ? height : 0);
+
+    import('./CodeEditor')
+      .then((mod) => {
+        if (!alive) return;
+        setEditor(() => mod.default);
+      })
+      .catch(() => {
+        /* 静态块继续充当兜底；运行条不依赖编辑器 */
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [primary, near, codeBlock, Editor]);
+
   /**
-   * 编辑器挂载必须排在「藏 pre」之后。
+   * 编辑器一旦挂上，就把静态 `<pre>` / 行号 / 复制按钮藏掉。
    *
-   * CM 在挂载那一刻量一次视口；如果先挂编辑器、再把父容器里 1248px 的 `<pre>`
-   * 藏掉，它会停在旧视口上 —— 表现是只渲染前 20 来行、中间整段空白。
-   * 所以：layout effect 先打标记（pre 立刻消失，且赶在本帧绘制前），
-   * 下一帧的 effect 再把编辑器挂上去。
+   * 用 layout effect：在浏览器绘制前把 `data-editor-mounted` 打上，
+   * 避免「pre 和编辑器同时可见」的一帧。盒子高度由面板的 min-height 撑住，
+   * 所以不会塌成 0（旧版用 display:none 会塌，是因为编辑器绝对定位、
+   * 高度来自 pre；现在面板在正常文档流里，有自己的高度）。
    */
-  const [editorReady, setEditorReady] = useState(false);
   useLayoutEffect(() => {
     if (!codeBlock) {
       return;
     }
-    if (editorOn) {
-      codeBlock.setAttribute('data-snippet-editing', '');
+    if (Editor) {
+      codeBlock.setAttribute('data-editor-mounted', '');
     } else {
-      codeBlock.removeAttribute('data-snippet-editing');
+      codeBlock.removeAttribute('data-editor-mounted');
     }
     return () => {
-      codeBlock.removeAttribute('data-snippet-editing');
+      codeBlock.removeAttribute('data-editor-mounted');
     };
-  }, [codeBlock, editorOn]);
-
-  useEffect(() => {
-    setEditorReady(editorOn);
-  }, [editorOn]);
+  }, [codeBlock, Editor]);
 
   const analysis = useMemo(
     () => analyzeSnippet(code, entryName),
@@ -309,6 +370,53 @@ export default function SnippetBar({
     [canRunStdin, customText],
   );
 
+  const doRun = useCallback(
+    async (runMode: RunMode) => {
+      setPhase('loading');
+      setResult(null);
+      // runner 也是动态 import：CodeBlock/Layout 是全站共用的，
+      // 不该让每个访问 docs 的人先下载 Pyodide 加载器
+      const {runSnippet} = await import('./runner');
+      const outcome = await runSnippet({
+        code: edited ?? code,
+        entry,
+        mode: runMode,
+        indexUrl,
+        onPhase: setPhase,
+      });
+      setResult(outcome);
+      setPhase('idle');
+    },
+    [code, edited, entry, indexUrl],
+  );
+
+  /**
+   * 自己输入时空着就别让读者点出一个
+   * `missing 1 required positional argument` 的 traceback —— 那看着像代码写错了。
+   * 零参数函数（HJ150 的 `def backtrack():`）本来就不需要填，按钮必须可点。
+   *
+   * 放在守卫之前：`runCurrent` 是 hook，不能写到提前 return 后面。
+   */
+  const needCustom = entry
+    ? customMode.type === 'manual' &&
+      entry.requiredCount > 0 &&
+      !customText.trim()
+    : false;
+
+  const runCurrent = useCallback(() => {
+    if (phase !== 'idle') {
+      return;
+    }
+    if (sampleMode) {
+      void doRun(sampleMode);
+      return;
+    }
+    if (needCustom) {
+      return;
+    }
+    void doRun(customMode);
+  }, [phase, sampleMode, needCustom, doRun, customMode]);
+
   /**
    * 输入框预填第一组样例 —— 让读者一进来就看到「这个框该填什么」，
    * 而不是面对一个空框猜格式。填过之后不再覆盖（用 ref 记住是否动过）。
@@ -330,25 +438,74 @@ export default function SnippetBar({
     }
   }, [prefill]);
 
-  const doRun = useCallback(
-    async (runMode: RunMode) => {
-      setPhase('loading');
-      setResult(null);
-      // runner 也是动态 import：CodeBlock/Layout 是全站共用的，
-      // 不该让每个访问 docs 的人先下载 Pyodide 加载器
-      const {runSnippet} = await import('./runner');
-      const outcome = await runSnippet({
-        code: edited ?? code,
-        entry,
-        mode: runMode,
-        indexUrl,
-        onPhase: setPhase,
-      });
-      setResult(outcome);
-      setPhase('idle');
-    },
-    [code, edited, entry, indexUrl],
+  const currentCode = edited ?? code;
+  /** 与源码只差文末空行不算改过：CM 会去掉结尾换行，shiki 不画它 */
+  const modified =
+    edited !== null && normalizeCode(edited) !== normalizeCode(code);
+  const lineCount = useMemo(
+    () => normalizeCode(currentCode).split('\n').length,
+    [currentCode],
   );
+  const errorLines = useMemo(() => result?.errorLines ?? [], [result]);
+
+  const errorLine = errorLines[0];
+
+  const jumpToError = useCallback(() => {
+    if (!errorLine) {
+      return;
+    }
+    setEditing(true);
+    focusNonce.current += 1;
+    setFocusRequest({line: errorLine, nonce: focusNonce.current});
+  }, [errorLine]);
+
+  const copyCurrent = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(edited ?? code);
+      setCopied(true);
+      if (copyTimer.current !== null) {
+        window.clearTimeout(copyTimer.current);
+      }
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* 剪贴板不可用时不打扰读者 */
+    }
+  }, [edited, code]);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current !== null) {
+        window.clearTimeout(copyTimer.current);
+      }
+    },
+    [],
+  );
+
+  const restoreCode = useCallback(() => {
+    setEdited(null);
+    // 结果是对改之前的代码跑的；还原后这份结果/红行就失效了
+    setResult(null);
+  }, []);
+
+  /**
+   * 改代码就清掉上一次结果。
+   *
+   * 带着旧结果继续显示「第 12 行有错」会让红线指到不相干的行上；读者改完
+   * 还没重跑时，页面应该老实说「已修改」，而不是拿旧判定冒充新代码的结果。
+   */
+  const handleEditorChange = useCallback((next: string) => {
+    setEdited(next);
+    setResult(null);
+  }, []);
+
+  const toggleEditing = useCallback(() => {
+    setEditing((value) => !value);
+  }, []);
+
+  const handleEditorReady = useCallback(() => {
+    setReady(true);
+    setEditorMinHeight(0);
+  }, []);
 
   // 不可运行的片段：什么都不渲染
   if (!analysis.runnable || !entry) {
@@ -358,15 +515,6 @@ export default function SnippetBar({
   const busy = phase !== 'idle';
   // 这两个依赖 entry，必须放在上面的守卫之后 —— 片段的 entry 是 null
   const showCustomInput = entry.paramNames.length > 0 || canRunStdin;
-  /**
-   * 自己输入时空着就别让读者点出一个
-   * `missing 1 required positional argument` 的 traceback —— 那看着像代码写错了。
-   * 零参数函数（HJ150 的 `def backtrack():`）本来就不需要填，按钮必须可点。
-   */
-  const needCustom =
-    customMode.type === 'manual' &&
-    entry.requiredCount > 0 &&
-    !customText.trim();
   const showOutput =
     result !== null && result.rows.length === 0 && Boolean(result.output);
 
@@ -397,14 +545,7 @@ export default function SnippetBar({
           ? 'pass'
           : 'fail'
         : undefined;
-  const chipGlyph =
-    chipState === 'pass'
-      ? '✓'
-      : chipState === 'fail'
-        ? '✗'
-        : chipState === 'error'
-          ? '!'
-          : '▶';
+  const chipGlyph = chipState === 'error' ? '!' : '▶';
   const chipHint = busy
     ? phase === 'loading'
       ? '正在加载 Python 运行时…'
@@ -417,22 +558,106 @@ export default function SnippetBar({
 
   /** 图标确实进了代码块：静态时整条运行条可以一个像素都不占 */
   const chipReady = inline && sampleMode !== null && codeBlock !== null;
-  /** inline 版的动作行只在「跑过」或「正在改代码」时出现 */
-  const showActions = !inline || !chipReady || result !== null || editing;
+  /** 主栏一直有动作行；inline 版只在跑过 / 图标没挂上时出现 */
+  const showActions = primary || !chipReady || result !== null;
 
-  /** 收起编辑器（只在没改动时可用；改过就只能「还原」） */
-  const closeEditor = useCallback(() => {
-    if (modified) {
-      return;
-    }
-    setEditing(false);
-  }, [modified]);
+  /**
+   * 工具栏状态位：运行中 / 第 N 行有错 / N/N 通过 / 已修改。
+   * 它吸在代码块顶部，读者滚到第 40 行也看得到刚才那一下成没成。
+   */
+  let statusNode: ReactNode = null;
+  if (busy) {
+    statusNode = (
+      <span className={styles.editorStatus} data-tone="busy">
+        {phase === 'loading' ? '加载中…' : '运行中…'}
+      </span>
+    );
+  } else if (result?.error) {
+    statusNode = errorLine ? (
+      <button
+        type="button"
+        className={styles.editorStatus}
+        data-tone="error"
+        onClick={jumpToError}
+        title="跳到出错行">
+        第 {errorLine} 行有错
+      </button>
+    ) : (
+      <span className={styles.editorStatus} data-tone="error">
+        运行出错
+      </span>
+    );
+  } else if (judged) {
+    statusNode = (
+      <button
+        type="button"
+        className={styles.editorStatus}
+        data-tone={allPass ? 'pass' : 'fail'}
+        onClick={() =>
+          resultRef.current?.scrollIntoView({
+            block: 'center',
+            behavior: 'smooth',
+          })
+        }
+        aria-label={`${allPass ? '全部通过' : '有样例未通过'}：${
+          result.passCount
+        } / ${result.total}`}
+        title="查看每条样例">
+        <VerdictIcon pass={allPass} />
+        <span>
+          {result.passCount} / {result.total}
+        </span>
+      </button>
+    );
+  } else if (modified) {
+    statusNode = (
+      <span className={styles.editorStatus} data-tone="muted">
+        已修改
+      </span>
+    );
+  }
 
-  /** 还原：丢弃修改，连同编辑器一起收回去，代码块回到高亮版本 */
-  const restoreCode = useCallback(() => {
-    setEdited(null);
-    setEditing(false);
-  }, []);
+  const toolbar = (
+    <div className={styles.editorBar} role="toolbar" aria-label="代码编辑器">
+      <span className={styles.editorLang}>
+        Python
+        <span className={styles.editorMeta}> · {lineCount} 行</span>
+      </span>
+      {statusNode}
+      <span className={styles.spacer} />
+      <button
+        type="button"
+        className={styles.editorBtn}
+        onClick={() => void copyCurrent()}
+        title="复制当前代码">
+        {copied ? '已复制' : '复制'}
+      </button>
+      <button
+        type="button"
+        className={styles.editorBtn}
+        onClick={runCurrent}
+        disabled={busy || needCustom}
+        title={needCustom ? '先填内容' : 'Ctrl/⌘ + Enter'}>
+        {busy ? '运行中…' : '运行'}
+      </button>
+      {modified && (
+        <button
+          type="button"
+          className={styles.editorBtn}
+          onClick={restoreCode}
+          title="丢弃修改，回到题解里的代码">
+          还原
+        </button>
+      )}
+      <button
+        type="button"
+        className={styles.editorBtn}
+        onClick={toggleEditing}
+        aria-pressed={editing}>
+        {editing ? '完成' : '编辑'}
+      </button>
+    </div>
+  );
 
   return (
     <div
@@ -447,21 +672,55 @@ export default function SnippetBar({
       {chipReady &&
         sampleMode &&
         createPortal(
-          <>
-            <button
-              type="button"
-              className={styles.chip}
-              data-state={chipState}
-              title={chipHint}
-              aria-label={chipHint}
-              onClick={() => void doRun(sampleMode)}
-              disabled={busy}
-              data-testid="run">
-              <span aria-hidden="true">
-                {chipState === 'busy' ? '' : chipGlyph}
-              </span>
-            </button>
-          </>,
+          <button
+            type="button"
+            className={styles.chip}
+            data-state={chipState}
+            title={chipHint}
+            aria-label={chipHint}
+            onClick={() => void doRun(sampleMode)}
+            disabled={busy}
+            data-testid="run">
+            <span aria-hidden="true">
+              {chipState === 'busy' ? (
+                ''
+              ) : chipState === 'pass' || chipState === 'fail' ? (
+                <VerdictIcon pass={chipState === 'pass'} />
+              ) : (
+                chipGlyph
+              )}
+            </span>
+          </button>,
+          codeBlock,
+        )}
+
+      {/*
+        主代码块：常驻 CodeMirror。工具栏和编辑器一起 portal 进代码块，
+        静态 pre 由 data-editor-mounted 藏掉；ready 之前用 min-height
+        撑住原来的高度，避免页面塌一下。
+      */}
+      {primary &&
+        Editor &&
+        codeBlock &&
+        createPortal(
+          <div
+            className={styles.editorPanel}
+            style={
+              !ready && editorMinHeight
+                ? {minHeight: `${editorMinHeight}px`}
+                : undefined
+            }>
+            {toolbar}
+            <Editor
+              value={currentCode}
+              editable={editing}
+              errorLines={errorLines}
+              onChange={handleEditorChange}
+              onRun={runCurrent}
+              onReady={handleEditorReady}
+              focusRequest={focusRequest}
+            />
+          </div>,
           codeBlock,
         )}
 
@@ -484,10 +743,10 @@ export default function SnippetBar({
                 )
               ) : (
                 <>
-                  ▶ 跑样例
-                  {sampleCount > 0 && (
-                    <span className={styles.count}>{sampleCount}</span>
-                  )}
+                  <span className={styles.play} aria-hidden="true">
+                    ▶
+                  </span>
+                  跑样例
                 </>
               )}
             </button>
@@ -504,25 +763,6 @@ export default function SnippetBar({
           )}
 
           {!inline && <span className={styles.spacer} />}
-
-          {modified && (
-            <button
-              type="button"
-              className={styles.ghost}
-              onClick={restoreCode}>
-              还原
-            </button>
-          )}
-          {/* 改过之后没有「完成」：编辑器就是显示态，只有「还原」能回去 */}
-          {!modified && (
-            <button
-              type="button"
-              className={styles.ghost}
-              onClick={() => setEditing((v) => !v)}
-              aria-expanded={editorOn}>
-              {editorOn ? '完成' : '改代码'}
-            </button>
-          )}
 
           {/* 右侧一组：把代码送到评测机，和「浏览器里跑」分开 */}
           {!inline && judgeReady && (
@@ -594,61 +834,9 @@ export default function SnippetBar({
         </div>
       )}
 
-      {/*
-        编辑态：编辑器直接长在代码块里（portal），代码块自己的 `<pre>` 被
-        CSS 藏掉 —— 「改代码」= 这段代码变成可编辑，而不是下面多出一个卡片。
-        找不到代码块节点时退回条子内（很少见，但功能不能丢）。
-      */}
-      {editorOn &&
-        (codeBlock ? (
-          editorReady &&
-          createPortal(
-            <Suspense
-              fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
-              <CodeEditor
-                inPlace
-                value={edited ?? code}
-                errorLines={result?.errorLines ?? []}
-                onChange={setEdited}
-                onClose={closeEditor}
-                // 编辑器里的 Cmd+Enter 跑「跑样例」；没有样例时退到自定义输入
-                onRun={
-                  busy
-                    ? undefined
-                    : sampleMode
-                      ? () => void doRun(sampleMode)
-                      : needCustom
-                        ? undefined
-                        : () => void doRun(customMode)
-                }
-              />
-            </Suspense>,
-            codeBlock,
-          )
-        ) : (
-          <Suspense
-            fallback={<p className={styles.loading}>正在加载编辑器…</p>}>
-            <CodeEditor
-              value={edited ?? code}
-              errorLines={result?.errorLines ?? []}
-              onChange={setEdited}
-              onClose={closeEditor}
-              onRun={
-                busy
-                  ? undefined
-                  : sampleMode
-                    ? () => void doRun(sampleMode)
-                    : needCustom
-                      ? undefined
-                      : () => void doRun(customMode)
-              }
-            />
-          </Suspense>
-        ))}
-
-
       {result !== null && result.rows.length > 0 && (
         <div
+          ref={resultRef}
           className={styles.results}
           data-verdict={judged ? (allPass ? 'pass' : 'fail') : undefined}
           data-testid="run-result">

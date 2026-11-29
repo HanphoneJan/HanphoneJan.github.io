@@ -64,6 +64,11 @@ jobs:
         # 这里会先红，避免页面算出的 id 与服务端题目包对不上。
         run: pnpm test:judge
 
+      - name: Verify editor diagnostics
+        # 语法诊断 / 零宽范围 / 按词着色是编辑器提示的闸门；删掉
+        # autocompletion() 或改坏 lezer 错误映射都不会让 build 失败。
+        run: pnpm test:editor
+
       - name: Build website
         run: pnpm run build
 
