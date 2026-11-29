@@ -38,6 +38,10 @@ const SYNONYMS = {
   Manacher: 'Manacher 算法',
   正则: '正则表达式',
   最长递增子序列: '最长上升子序列',
+  状压: '状态压缩 DP',
+  状压DP: '状态压缩 DP',
+  '状压 DP': '状态压缩 DP',
+  状态压缩DP: '状态压缩 DP',
 };
 
 /** tag -> pattern slug（`code-training/docs/patterns/<slug>.md`） */
@@ -56,6 +60,7 @@ const TAG_TO_PATTERNS = {
   递推: ['dynamic_programming'],
   最长上升子序列: ['dynamic_programming'],
   记忆化搜索: ['dynamic_programming', 'recursion'],
+  '状态压缩 DP': ['dynamic_programming'],
   回溯: ['backtracking'],
   组合: ['backtracking'],
   广度优先搜索: ['bfs'],
