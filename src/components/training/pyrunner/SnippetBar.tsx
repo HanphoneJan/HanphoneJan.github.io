@@ -447,19 +447,21 @@ export default function SnippetBar({
       {chipReady &&
         sampleMode &&
         createPortal(
-          <button
-            type="button"
-            className={styles.chip}
-            data-state={chipState}
-            title={chipHint}
-            aria-label={chipHint}
-            onClick={() => void doRun(sampleMode)}
-            disabled={busy}
-            data-testid="run">
-            <span aria-hidden="true">
-              {chipState === 'busy' ? '' : chipGlyph}
-            </span>
-          </button>,
+          <>
+            <button
+              type="button"
+              className={styles.chip}
+              data-state={chipState}
+              title={chipHint}
+              aria-label={chipHint}
+              onClick={() => void doRun(sampleMode)}
+              disabled={busy}
+              data-testid="run">
+              <span aria-hidden="true">
+                {chipState === 'busy' ? '' : chipGlyph}
+              </span>
+            </button>
+          </>,
           codeBlock,
         )}
 
@@ -644,12 +646,6 @@ export default function SnippetBar({
           </Suspense>
         ))}
 
-      {editorOn && (
-        <p className={styles.editorHint}>
-          Cmd/Ctrl + Enter 运行
-          {modified ? ' · 改过之后只能「还原」' : ' · Esc 收起'}
-        </p>
-      )}
 
       {result !== null && result.rows.length > 0 && (
         <div
