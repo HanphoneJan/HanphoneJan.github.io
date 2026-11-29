@@ -926,10 +926,13 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   （800px 提前量）。
 - **文档末尾的换行要抹掉**（`snippet.ts` 的 `normalizeCode`）：shiki 不画结尾空行，
   CM 会画；两边高度差一行。
-- **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 3rem、
-  内容留白 `1rem 1.25rem 1rem 1rem`；行号列还要 `border-right` 和居中，才和
-  `.line-numbers-mode:after` 那条竖线对得上。行号列背景必须不透明，横向滚动
-  时正文会从下面滑过去。
+- **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 2.25rem、
+  内容留白 `8px 1.25rem 1rem 0.25rem`；行号列还要 `border-right` 和**居中**
+  （静态块 `.line-numbers` 与 CM 的 `.cm-lineNumbers .cm-gutterElement` 都是
+  `text-align: center`），才和 `.line-numbers-mode:after` 那条竖线对得上。
+  行号列背景必须不透明，横向滚动时正文会从下面滑过去。2.25rem 是按全库最长
+  388 行（3 位数）定的；真出现 1000+ 行的块要同时升到 3rem，静态列宽写死、
+  CM 的 gutter 会自动变宽，不一起改两边会错开。
 - **语法色要和 shiki 对齐**：`HighlightStyle` 只管 lezer 的标签；内建函数
   （`dict/enumerate/len/int/...`）、函数参数（`variable.parameter`）、`self`/`cls`
   在 TextMate 里是另外的作用域。`syntax.ts` 的 `collectColorTokens` 从语法树

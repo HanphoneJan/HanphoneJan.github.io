@@ -486,10 +486,14 @@ html.layout-hidden {
 //
 // 没有 `--cv-lines` 的代码块（非 shiki fence）退回缺省 10 行，只影响估算
 // 精度，不影响内容和滚动。
-// 行号列用 2.25rem（上一次的值，不是主题默认 3rem）；只把代码左留白从
-// 1rem 收到 0.25rem，让行首贴近行号列的竖线。行号靠右，避免居中后
-// 1/2 位数和代码之间空出一大段。CodeEditor 里的 `.cm-content` / gutter
-// 用同一组值。
+// 行号列用 2.25rem（比主题默认 3rem 窄）；只把代码左留白从 1rem 收到
+// 0.25rem，让行首贴近行号列的竖线。行号在列内居中，和主题默认一致。
+// 2.25rem 在 17px 根字号下是 38.25px，14.875px 等宽的三位数约 26.8px，
+// 居中后两侧还有余量（全库最长 388 行）。真出现 1000+ 行的块就要把这个值和
+// CodeEditor 里的两处 minWidth 一起升到 3rem —— 静态列宽是写死的，而 CM 的
+// gutter 会按最大行号自己变宽，不一起改两边会错开。
+// 数字区不额外加左右内边距：`.line-numbers` 是 content-box，加了会让文字
+// 中心偏离列中线。CodeEditor 里的 `.cm-content` / gutter 用同一组值。
 div[class*='language-'] {
   --code-line-number-width: 2.25rem;
 }
@@ -499,8 +503,7 @@ div[class*='language-'].line-numbers-mode code {
 }
 
 div[class*='language-'].line-numbers-mode .line-numbers {
-  padding-right: 0.25rem;
-  text-align: right;
+  text-align: center;
 }
 
 pre.vp-code {

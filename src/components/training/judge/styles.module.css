@@ -82,9 +82,9 @@
   }
 }
 
-/* 测试点数：跟着按钮走，弱化成一行注脚 */
+/* 测试点数：跟着按钮走，弱化成一行注脚；字号与运行条正文同档 */
 .meta {
-  font-size: 0.82em;
+  font-size: 1em;
   color: var(--vp-c-text-mute);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

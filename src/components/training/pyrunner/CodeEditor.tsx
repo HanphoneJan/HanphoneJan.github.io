@@ -293,9 +293,9 @@ const syntaxLinter = linter(
 /**
  * 几何：复刻代码块。
  *
- * 静态块是 `pre { margin-left: 3rem }` + `code { padding: 17px 21.25px 17px 17px }`
- * + `line-height: 1.6`（字号 14.875px）。这里让 CM 的行号列正好 3rem、
- * 内容留白 1rem/1.25rem、行高 1.6 —— 静态块和编辑器的内容高度一致。
+ * 静态块是 `pre { margin-left: 2.25rem }` + `code { padding: 1rem 1.25rem 1rem 0.25rem }`
+ * + `line-height: 1.6`（字号 14.875px）。这里让 CM 的行号列正好 2.25rem、
+ * 内容留白 8px/1.25rem/1rem/0.25rem、行高 1.6 —— 静态块和编辑器的内容高度一致。
  */
 const editorTheme = EditorView.theme({
   '&': {
@@ -330,10 +330,11 @@ const editorTheme = EditorView.theme({
     minWidth: '2.25rem',
   },
   '.cm-lineNumbers .cm-gutterElement': {
-    // 行号靠右，代码紧跟在竖线后面；居中时 1/2 位数和代码之间空太远
-    padding: '0 0.25rem 0 0',
+    // 行号在列内居中，与静态块 `.line-numbers` 一致。gutterElement 是
+    // border-box，左右对称的 0.25rem 不会把视觉中心推偏。
+    padding: '0 0.25rem',
     minWidth: '2.25rem',
-    textAlign: 'right',
+    textAlign: 'center',
   },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
     backgroundColor: 'rgba(127,127,127,0.25)',

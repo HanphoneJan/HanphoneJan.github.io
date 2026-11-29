@@ -516,6 +516,7 @@
 /*
  * 吸顶工具栏：代码块很长时，滚到第 40 行也够得到运行/还原/完成。
  * 背景必须不透明，否则吸住时下面的代码会透出来。
+ * 左侧比代码块右留白再收 0.5rem：`Python · N 行` 更靠近块边。
  */
 .editorBar {
   position: sticky;
@@ -526,7 +527,7 @@
   gap: 0.3rem;
   align-items: center;
   height: 2rem;
-  padding: 0 var(--bar-x);
+  padding: 0 var(--bar-x) 0 0.75rem;
   overflow-x: auto;
   font-size: 1em;
   line-height: 1;
