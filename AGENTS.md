@@ -851,8 +851,16 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   字变小）。导出后 `file` 一下，宽度应在 2006 左右；偏大就是有元素越界，
   先收回坐标，不要靠缩放压。
 - **文件**：源文件 `static/diagrams/src/<slug>.drawio`，正文引
-  `/diagrams/<slug>.png`。已有：滑动窗口、lower_bound、LCS 填表、
-  对撞指针、归并合并、区间调度、BFS 队列、子集决策树、fib 递归树、DFS 遍历序。
+  `/diagrams/<slug>.png`。清单就看目录：`ls static/diagrams/src/`，题解图按
+  `<题号>-<语义>` 命名（`42-trapping-rain-water`、`hj91-grid-paths`），
+  模式/数据结构图按机制命名（`sliding-window-keyframes`、`heap-sift`）。
+  新增题解图用 `.agents/skills/doc-writing/scripts/keyframe_kit.py`（两列帧 + `d.grid` / `d.cells`），
+  不要手写 XML。
+- **这批图是 12–13px 字 + 3x 导出**，跟 `references/diagrams.md` 的 14px/2x 不是一套：
+  一张图要塞 4–6 帧、每帧 8–12 列格子，14px 排不进 700 宽；12px 在 2 倍屏上 1:1
+  只有 24 个设备像素，配 3x 才不发虚。所以 `check_diagrams.py` 要用
+  `--min-font 12 --scale 3`，**默认参数会把整个目录判红**（14px/2x 只适合数据结构那批），
+  那个红说明不了新图好坏。
 
 #### 新增一个算法
 
