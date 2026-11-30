@@ -95,6 +95,12 @@ slow.next = slow.next.next
 
 `slow` 指向 3，执行 `slow.next = slow.next.next` 跳过 4，结果 `[1,2,3,5]`。
 
+把上面这张表换成指针位置来看：橙框是 `fast` / `slow` 当前停在哪个节点，最后一帧的橙线是 `slow.next` 跳过 4 之后的新指向。
+
+![删除倒数第 2 个结点的 4 个关键帧：dummy 打头、fast 先走 2 步拉开间隔、同步走到 fast 停在链尾、slow 跳过 4](/diagrams/19-remove-nth.png)
+
+四帧里 `slow` 与 `fast` 始终隔着 2 个节点，所以 `fast` 一停到链尾，`slow` 就必然守在倒数第 2 个节点的前驱上——一趟扫描能成立，靠的就是这个不变量。
+
 ## 完整代码实现
 
 ```python
