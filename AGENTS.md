@@ -855,7 +855,8 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   `<题号>-<语义>` 命名（`42-trapping-rain-water`、`hj91-grid-paths`），
   模式/数据结构图按机制命名（`sliding-window-keyframes`、`heap-sift`）。
   新增题解图用 `.agents/skills/doc-writing/scripts/keyframe_kit.py`（两列帧 + `d.grid` / `d.cells`），
-  不要手写 XML。
+  不要手写 XML。单张超 150KB 时先减帧（5 帧压到 4 帧通常降 15%），还超再试
+  `--colors 24`（32 色改 24 色约再降 8%），不要靠缩字号或调低 scale 硬压。
 - **这批图是 12–13px 字 + 3x 导出**，跟 `references/diagrams.md` 的 14px/2x 不是一套：
   一张图要塞 4–6 帧、每帧 8–12 列格子，14px 排不进 700 宽；12px 在 2 倍屏上 1:1
   只有 24 个设备像素，配 3x 才不发虚。所以 `check_diagrams.py` 要用
