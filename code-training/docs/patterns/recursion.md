@@ -7,7 +7,7 @@ applicable_to:
   - 树
   - 分治
   - 动态规划
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # 递归
@@ -340,8 +340,18 @@ def preorder(root):
 
 ### 3. 尾递归
 
-尾递归是「递归调用是函数的最后一步」。有些语言会把它优化成循环，
-**Python 不会**。所以 Python 里不要指望尾递归能避免栈溢出，该用循环就用循环。
+尾递归是「递归调用是函数的最后一步，返回值不再参与运算」。把阶乘写成累加器形式就是尾递归：
+
+```python
+def fact_tail(n, acc=1):
+    if n <= 1:
+        return acc
+    return fact_tail(n - 1, acc * n)
+```
+
+`fact_tail(4, 1)` 展开成 `fact_tail(3, 4) → fact_tail(2, 12) → fact_tail(1, 24)`，每一层的结果就是下一层的返回值，没有「回来之后还要乘一下」的步骤。
+
+支持尾调用优化的语言会把它改写成循环，栈不增长；**Python 没有做这个优化**，CPython 每层调用都要保留帧，`fact_tail(10000)` 照样 `RecursionError`。所以「尾递归不会爆栈」在 Python 里不成立，深递归还是改写成上面 `factorial_iter` 那种循环。
 
 ### 4. 递归深度限制
 
