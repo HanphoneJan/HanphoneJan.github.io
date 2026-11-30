@@ -293,9 +293,9 @@ const syntaxLinter = linter(
 /**
  * 几何：复刻代码块。
  *
- * 静态块是 `pre { margin-left: 2.25rem }` + `code { padding: 1rem 1.25rem 1rem 0.25rem }`
+ * 静态块是 `pre { margin-left: 2.25rem }` + `code { padding: 1rem 1.25rem 1rem 0.5rem }`
  * + `line-height: 1.6`（字号 14.875px）。这里让 CM 的行号列正好 2.25rem、
- * 内容留白 8px/1.25rem/1rem/0.25rem、行高 1.6 —— 静态块和编辑器的内容高度一致。
+ * 内容留白 8px/1.25rem/1rem/0.5rem、行高 1.6 —— 静态块和编辑器的内容高度一致。
  */
 const editorTheme = EditorView.theme({
   '&': {
@@ -307,8 +307,8 @@ const editorTheme = EditorView.theme({
     // 首行离工具栏/块顶近一点：1rem 的上下留白在编辑器里显得空。
     // 用 8px 而不是 0.5rem：CM 给首行 gutter 的 marginTop 会取整到 8px，
     // 两边都用整数才不会差半像素。
-    // 左侧 0.25rem 与静态块的 `line-numbers-mode code` 对齐。
-    padding: '8px 1.25rem 1rem 0.25rem',
+    // 左侧 0.5rem 与静态块的 `line-numbers-mode code` 对齐。
+    padding: '8px 1.25rem 1rem 0.5rem',
     fontFamily: 'var(--code-font-family, monospace)',
     lineHeight: '1.6',
     caretColor: 'var(--code-c-text)',

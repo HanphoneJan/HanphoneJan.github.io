@@ -936,7 +936,7 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
 - **文档末尾的换行要抹掉**（`snippet.ts` 的 `normalizeCode`）：shiki 不画结尾空行，
   CM 会画；两边高度差一行。
 - **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 2.25rem、
-  内容留白 `8px 1.25rem 1rem 0.25rem`；行号列还要 `border-right` 和**居中**
+  内容留白 `8px 1.25rem 1rem 0.5rem`；行号列还要 `border-right` 和**居中**
   （静态块 `.line-numbers` 与 CM 的 `.cm-lineNumbers .cm-gutterElement` 都是
   `text-align: center`），才和 `.line-numbers-mode:after` 那条竖线对得上。
   行号列背景必须不透明，横向滚动时正文会从下面滑过去。2.25rem 是按全库最长
