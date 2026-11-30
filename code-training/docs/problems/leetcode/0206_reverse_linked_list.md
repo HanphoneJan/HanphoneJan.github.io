@@ -151,6 +151,12 @@ class Solution:
 
 以 `[1,2,3,4,5]` 为例：
 
+下面用这张图的五个关键帧走一遍，橙框是本轮刚掉头的 `cur`，蓝色是已经反转的一截，灰框是 `None` 哨兵：
+
+![反转链表五帧：cur.next 逐格指向 pre，五轮后 pre 停在 5 上](/diagrams/206-reverse-list.png)
+
+每轮只改一条 `next`，所以一轮只掉头一个节点；第五轮 `nxt` 已经是 `None`，`cur` 跟着变成 `None`，循环就停在 `pre = 5`。
+
 **初始状态**：
 ```
 pre: None

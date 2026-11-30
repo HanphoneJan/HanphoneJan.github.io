@@ -176,6 +176,12 @@ class Trie:
          e (end=True)  <-- "apple" 结束
 ```
 
+下面按示例里的操作顺序看五个关键帧，绿色是本帧新建的节点或刚置上的 `end`，蓝色是 `search` 走过的路径：
+
+![Trie 五帧：insert 建出 a-p-p-l-e，search("app") 停在 end=False 的第二个 p](/diagrams/208-trie.png)
+
+`end` 只在「单词正好在这里结束」时为真，所以同一个节点可以既是 `app` 的词尾，又是 `apple` 的中途。
+
 **insert("apple") 过程**：
 
 | 步骤 | 字符 | 操作 | 当前节点 |

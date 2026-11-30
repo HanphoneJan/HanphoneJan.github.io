@@ -135,6 +135,12 @@ def wordBreak(s, wordDict):
 
 时间复杂度：`O(n²)`，空间复杂度：`O(n)`。
 
+拿示例 1 的 `s = "leetcode"`、`wordDict = ["leet", "code"]` 走一遍就是四个关键帧：绿格是这一帧刚从 `False` 变 `True` 的 `dp[i]`，橙格是正在查的子串 `s[j:i]`。
+
+![leetcode 的四个关键帧：dp[0]=True 起步，i=4 用 leet 把 dp[4] 置 True，i=5..7 试遍都不中，i=8 用 code 把 dp[8] 置 True](/diagrams/139-word-break.png)
+
+决定 `dp[i]` 的只有两件事：左边某个 `dp[j]` 已经成立，夹在两者之间的那段 `s[j:i]` 正好是个词 —— 中间那些留成 `False` 的位置不用管，它们只是没找到切点。
+
 ---
 
 ## 完整代码实现
