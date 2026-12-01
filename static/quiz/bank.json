@@ -6572,8 +6572,8 @@
       "id": "other-text_cleaner-complexity",
       "type": "blank",
       "stem": "本题最优解「多阶段过滤」的时间复杂度是？（直接写复杂度表达式）",
-      "answer": "O(N · W²)",
-      "explain": "多阶段过滤的时间复杂度是 O(N · W²)。"
+      "answer": "O(N · W)",
+      "explain": "多阶段过滤的时间复杂度是 O(N · W)。"
     },
     {
       "docId": "problems/misc/webank_perm_power_last6.md",
