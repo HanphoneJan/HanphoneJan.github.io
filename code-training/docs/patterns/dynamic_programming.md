@@ -3,7 +3,7 @@ title: 动态规划
 sidebar_position: 11
 category: 算法模式
 difficulty_range: [中等, 困难]
-last_updated: 2026-11-29
+last_updated: 2026-12-01
 ---
 
 # 动态规划
@@ -118,11 +118,11 @@ dp[i] = dp[i-1] + dp[i-2]
 ```python
 def climb_stairs(n):
     if n <= 2:
-        return n
+        return n             # 1 级 1 种，2 级 2 种
     a, b = 1, 2          # dp[1], dp[2]
     for _ in range(3, n + 1):
-        a, b = b, a + b
-    return b
+        a, b = b, a + b      # 右边先算完再赋值，旧的 a、b 都还在
+    return b                 # 循环结束时 b 就是 dp[n]
 ```
 
 ### 四种写法对照
@@ -139,11 +139,11 @@ def climb_stairs(n):
 from functools import cache
 
 def climb_stairs(n):
-    @cache
+    @cache                       # 把参数和结果存起来，同一个 i 只算一次
     def dfs(i):
         if i <= 2:
             return i
-        return dfs(i - 1) + dfs(i - 2)
+        return dfs(i - 1) + dfs(i - 2)   # 少了缓存这里会指数级重复
 
     return dfs(n)
 
@@ -152,10 +152,10 @@ def climb_stairs(n):
 def climb_stairs(n):
     if n <= 2:
         return n
-    dp = [0] * (n + 1)
+    dp = [0] * (n + 1)       # 下标就是台阶数，dp[0] 空着不用
     dp[1], dp[2] = 1, 2
     for i in range(3, n + 1):
-        dp[i] = dp[i - 1] + dp[i - 2]
+        dp[i] = dp[i - 1] + dp[i - 2]    # 从小到大，保证依赖的两项已算好
     return dp[n]
 
 
@@ -163,7 +163,7 @@ def climb_stairs(n):
 def climb_stairs(n):
     if n <= 2:
         return n
-    a, b = 1, 2
+    a, b = 1, 2              # 只保留 dp[i-2]、dp[i-1]
     for _ in range(3, n + 1):
         a, b = b, a + b
     return b
@@ -210,8 +210,9 @@ dp[i] = max(dp[i-1], dp[i-2] + nums[i])
 def rob(nums):
     prev2 = prev1 = 0        # dp[i-2], dp[i-1]
     for x in nums:
+        # 不偷这一间：prev1；偷：prev2 + x。右边两个值都取更新前的
         prev2, prev1 = prev1, max(prev1, prev2 + x)
-    return prev1
+    return prev1             # 走完所有房子后的最大值
 ```
 
 注意初始值 `prev2 = prev1 = 0` 对应「没有房子可偷」，转移在 `i = 0` 时也成立。
@@ -229,7 +230,7 @@ def length_of_lis(nums):
 
     dp = [1] * len(nums)     # 每个数至少可以单独成序列
     for i in range(len(nums)):
-        for j in range(i):
+        for j in range(i):   # 只枚举 i 之前的数，看谁能接在 nums[i] 前面
             if nums[j] < nums[i]:
                 dp[i] = max(dp[i], dp[j] + 1)
 
@@ -247,9 +248,9 @@ import bisect
 def length_of_lis(nums):
     tails = []               # tails[k] = 长度 k+1 的递增子序列的最小结尾
     for x in nums:
-        i = bisect.bisect_left(tails, x)
+        i = bisect.bisect_left(tails, x)   # 找第一个 >= x 的位置
         if i == len(tails):
-            tails.append(x)
+            tails.append(x)  # 比所有结尾都大，序列长度 +1
         else:
             tails[i] = x     # 用更小的结尾替换，给后面留更大空间
     return len(tails)
@@ -269,10 +270,10 @@ def length_of_lis(nums):
 
 ```python
 def max_product(nums):
-    max_dp = min_dp = ans = nums[0]
+    max_dp = min_dp = ans = nums[0]      # 都以 nums[0] 结尾，ans 记全局最大
 
     for x in nums[1:]:
-        candidates = (x, max_dp * x, min_dp * x)
+        candidates = (x, max_dp * x, min_dp * x)   # 第三项：用最小值乘，负数乘负数会翻成正数
         max_dp = max(candidates)     # 三者取最大
         min_dp = min(candidates)     # 三者取最小
         ans = max(ans, max_dp)
@@ -300,11 +301,13 @@ dp[i][j] = dp[i-1][j] + dp[i][j-1]
 
 ```python
 def unique_paths(m, n):
+    # 必须逐行生成。写成 [[1] * n] * m 只是 m 个指向同一行的引用，改一格全变
     dp = [[1] * n for _ in range(m)]
 
+    # 第 0 行、第 0 列都只有一条路，已经初始化为 1，从 (1, 1) 开始
     for i in range(1, m):
         for j in range(1, n):
-            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]
+            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]   # 从上边来 + 从左边来
 
     return dp[m - 1][n - 1]
 ```
@@ -316,11 +319,11 @@ def unique_paths(m, n):
     dp = [1] * n                 # 第 0 行全为 1
 
     for _ in range(1, m):
-        for j in range(1, n):
+        for j in range(1, n):    # 第 0 列永远只有一条路，跳过
             # 更新前 dp[j] 是「上一行」的值，dp[j-1] 已经是「本行」的值
             dp[j] += dp[j - 1]
 
-    return dp[-1]
+    return dp[-1]                # 最后一行走到最右列
 ```
 
 为什么可以压？`dp[i][j]` 只依赖 `dp[i-1][j]`（上一行同列）和 `dp[i][j-1]`（本行左一格）。
@@ -335,14 +338,15 @@ def unique_paths(m, n):
 ```python
 def min_path_sum(grid):
     m, n = len(grid), len(grid[0])
-    dp = grid[0][:]              # 第一行只能从左边来
+    dp = grid[0][:]              # 第一行只能从左边来；切片是拷贝，不改原 grid
 
     for j in range(1, n):
-        dp[j] += dp[j - 1]
+        dp[j] += dp[j - 1]       # 第一行累加成前缀和
 
     for i in range(1, m):
         dp[0] += grid[i][0]      # 第一列只能从上边来
         for j in range(1, n):
+            # dp[j] 还是上一行的值（上），dp[j-1] 已是本行（左）
             dp[j] = min(dp[j], dp[j - 1]) + grid[i][j]
 
     return dp[-1]
@@ -370,13 +374,13 @@ def min_path_sum(grid):
 ```python
 def knapsack(weights, values, cap):
     n = len(weights)
-    dp = [[0] * (cap + 1) for _ in range(n + 1)]
+    dp = [[0] * (cap + 1) for _ in range(n + 1)]   # 第 0 行 = 一件都不考虑
 
     for i in range(1, n + 1):
-        w, v = weights[i - 1], values[i - 1]
+        w, v = weights[i - 1], values[i - 1]   # i 是物品序号，下标要减 1
         for c in range(cap + 1):
-            dp[i][c] = dp[i - 1][c]
-            if c >= w:
+            dp[i][c] = dp[i - 1][c]            # 不选：直接继承上一行
+            if c >= w:                          # 容量够才谈得上选
                 dp[i][c] = max(dp[i][c], dp[i - 1][c - w] + v)
 
     return dp[n][cap]
@@ -386,9 +390,10 @@ def knapsack(weights, values, cap):
 
 ```python
 def knapsack(weights, values, cap):
-    dp = [0] * (cap + 1)
+    dp = [0] * (cap + 1)                     # dp[c] = 容量 c 时的最大价值
 
-    for w, v in zip(weights, values):
+    for w, v in zip(weights, values):        # zip 按物品把重量和价值配对
+        # 倒序：dp[c-w] 还是「这件物品之前」的旧值，所以每件最多用一次
         for c in range(cap, w - 1, -1):     # 倒序！
             dp[c] = max(dp[c], dp[c - w] + v)
 
@@ -417,14 +422,14 @@ def knapsack(weights, values, cap):
 def can_partition(nums):
     total = sum(nums)
     if total % 2:
-        return False
+        return False                 # 奇数总和不可能平分
 
-    target = total // 2
-    dp = [False] * (target + 1)
+    target = total // 2              # 只需凑出总和的一半
+    dp = [False] * (target + 1)      # dp[c]：能否用这些数凑出和 c
     dp[0] = True                 # 和为 0 总可以做到（一个都不选）
 
     for x in nums:
-        for c in range(target, x - 1, -1):
+        for c in range(target, x - 1, -1):   # 倒序，保证每个数只用一次
             dp[c] = dp[c] or dp[c - x]
 
     return dp[target]
@@ -450,15 +455,16 @@ P - N = target
 ```python
 def find_target_sum_ways(nums, target):
     total = sum(nums)
+    # 目标的绝对值超过总和，或算出的 P 不是整数，都无解
     if abs(target) > total or (total + target) % 2:
         return 0
 
-    p = (total + target) // 2
-    dp = [0] * (p + 1)
+    p = (total + target) // 2    # 选出来当正号的那部分和
+    dp = [0] * (p + 1)           # dp[c]：凑出 c 有多少种选法
     dp[0] = 1                    # 凑出 0 有 1 种方案：什么都不选
 
     for x in nums:
-        for c in range(p, x - 1, -1):
+        for c in range(p, x - 1, -1):   # 倒序 = 0-1 背包计数
             dp[c] += dp[c - x]
 
     return dp[p]
@@ -476,12 +482,14 @@ def find_target_sum_ways(nums, target):
 ```python
 def coin_change(coins, amount):
     INF = amount + 1             # 比任何合法答案都大，又不会溢出
-    dp = [0] + [INF] * amount
+    dp = [0] + [INF] * amount    # dp[c]：凑出 c 的最少硬币数；dp[0]=0
 
     for coin in coins:
+        # 正序：dp[c-coin] 可能已经用过当前硬币，所以可以无限次选
         for c in range(coin, amount + 1):   # 正序 = 完全背包
             dp[c] = min(dp[c], dp[c - coin] + 1)
 
+    # 仍是 INF（= amount+1）说明凑不出这个金额
     return dp[amount] if dp[amount] <= amount else -1
 ```
 
@@ -495,11 +503,12 @@ def coin_change(coins, amount):
 
 ```python
 def num_squares(n):
-    dp = [0] + [float('inf')] * n
+    dp = [0] + [float('inf')] * n     # dp[c]：凑出 c 最少用几个平方数
 
+    # 物品是 1, 4, 9, ...，平方数不会超过 n，枚举到 sqrt(n) 即可
     for i in range(1, int(n ** 0.5) + 1):
         sq = i * i
-        for c in range(sq, n + 1):
+        for c in range(sq, n + 1):    # 正序 = 完全背包，同一个平方数可重复用
             dp[c] = min(dp[c], dp[c - sq] + 1)
 
     return dp[n]
@@ -515,11 +524,11 @@ def num_squares(n):
 ```python
 # 组合数：物品在外层
 def change(amount, coins):
-    dp = [0] * (amount + 1)
-    dp[0] = 1
+    dp = [0] * (amount + 1)      # dp[c]：凑出 c 的组合数
+    dp[0] = 1                    # 什么都不选算一种方案
     for coin in coins:
         for c in range(coin, amount + 1):
-            dp[c] += dp[c - coin]
+            dp[c] += dp[c - coin]     # 硬币按固定顺序进来，1 用完才轮到 2
     return dp[amount]
 
 
@@ -527,10 +536,10 @@ def change(amount, coins):
 def combination_sum4(nums, target):
     dp = [0] * (target + 1)
     dp[0] = 1
-    for c in range(1, target + 1):
+    for c in range(1, target + 1):   # 每个金额都重新从所有数里挑
         for x in nums:
             if c >= x:
-                dp[c] += dp[c - x]
+                dp[c] += dp[c - x]   # 先 2 后 1 与先 1 后 2 各算一次
     return dp[target]
 ```
 
@@ -552,14 +561,15 @@ def combination_sum4(nums, target):
 ```python
 def longest_common_subsequence(text1, text2):
     m, n = len(text1), len(text2)
+    # 多出第 0 行、第 0 列表示空串，值全 0，边界就不用单独判
     dp = [[0] * (n + 1) for _ in range(m + 1)]
 
     for i in range(1, m + 1):
         for j in range(1, n + 1):
-            if text1[i - 1] == text2[j - 1]:
-                dp[i][j] = dp[i - 1][j - 1] + 1
+            if text1[i - 1] == text2[j - 1]:     # dp 下标比字符串大 1
+                dp[i][j] = dp[i - 1][j - 1] + 1  # 这个字符可以接上
             else:
-                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])   # 舍弃一方末尾
 
     return dp[m][n]
 ```
@@ -569,14 +579,14 @@ def longest_common_subsequence(text1, text2):
 ```python
 def longest_common_subsequence(a, b):
     n = len(b)
-    dp = [0] * (n + 1)
+    dp = [0] * (n + 1)                 # 一维复用：更新前是上一行，更新后是本行
 
     for x in a:
-        prev = 0                       # 相当于 dp[i-1][j-1]
+        prev = 0                       # 相当于 dp[i-1][j-1]；每行重置为 0 = 第 0 列
         for j in range(1, n + 1):
             tmp = dp[j]                # 保存更新前的 dp[j]，下一列要用
             if x == b[j - 1]:
-                dp[j] = prev + 1
+                dp[j] = prev + 1       # 左上角的值只存在于 prev 里
             else:
                 dp[j] = max(dp[j], dp[j - 1])
             prev = tmp
@@ -599,6 +609,7 @@ def longest_common_subsequence(a, b):
 ```python
 def min_distance(word1, word2):
     m, n = len(word1), len(word2)
+    # dp[i][j]：word1 前 i 个字符变成 word2 前 j 个字符的最少操作数
     dp = [[0] * (n + 1) for _ in range(m + 1)]
 
     for i in range(m + 1):
@@ -609,7 +620,7 @@ def min_distance(word1, word2):
     for i in range(1, m + 1):
         for j in range(1, n + 1):
             if word1[i - 1] == word2[j - 1]:
-                dp[i][j] = dp[i - 1][j - 1]
+                dp[i][j] = dp[i - 1][j - 1]     # 末尾相同，这一步不用操作
             else:
                 dp[i][j] = 1 + min(
                     dp[i - 1][j],      # 删除
@@ -632,12 +643,13 @@ def min_distance(word1, word2):
 ```python
 def count_substrings(s):
     n = len(s)
-    dp = [[False] * n for _ in range(n)]
+    dp = [[False] * n for _ in range(n)]   # dp[i][j]：s[i..j] 是否回文
     ans = 0
 
     # i 必须从大到小：dp[i][j] 依赖 dp[i+1][j-1]
     for i in range(n - 1, -1, -1):
-        for j in range(i, n):
+        for j in range(i, n):              # j 从 i 起，保证 i <= j
+            # j-i<2 时长度是 1 或 2，只要两端相等就是回文
             if s[i] == s[j] and (j - i < 2 or dp[i + 1][j - 1]):
                 dp[i][j] = True
                 ans += 1
@@ -672,21 +684,22 @@ dp[i][j] = max(dp[i][k] + vals[i] * vals[k] * vals[j] + dp[k][j])
 
 ```python
 def max_coins(nums):
-    vals = [1] + nums + [1]
+    vals = [1] + nums + [1]         # 首尾补 1 当哨兵，边界气球的邻居就有着落
     n = len(vals)
     dp = [[0] * n for _ in range(n)]
 
     # length 是开区间 (i, j) 的长度，至少包含一个气球
-    for length in range(2, n):
+    for length in range(2, n):      # 从最短的区间开始，保证子区间先算好
         for i in range(n - length):
             j = i + length
-            for k in range(i + 1, j):
+            for k in range(i + 1, j):   # 枚举最后一个被戳破的 k
                 dp[i][j] = max(
                     dp[i][j],
+                    # k 最后戳，左右已清空，邻居是边界 i 和 j
                     dp[i][k] + vals[i] * vals[k] * vals[j] + dp[k][j],
                 )
 
-    return dp[0][n - 1]
+    return dp[0][n - 1]             # 两个哨兵之间整段戳完
 ```
 
 - 时间 `O(n^3)`，空间 `O(n^2)`。
@@ -710,16 +723,16 @@ def max_coins(nums):
 def rob(root):
     def dfs(node):
         if not node:
-            return 0, 0
+            return 0, 0                  # 空节点：偷或不偷都是 0
 
-        rob_l, skip_l = dfs(node.left)
+        rob_l, skip_l = dfs(node.left)   # 后序：先拿左右子树的两个状态
         rob_r, skip_r = dfs(node.right)
 
-        rob_cur = node.val + skip_l + skip_r
-        skip_cur = max(rob_l, skip_l) + max(rob_r, skip_r)
+        rob_cur = node.val + skip_l + skip_r          # 偷当前，子节点只能不偷
+        skip_cur = max(rob_l, skip_l) + max(rob_r, skip_r)   # 不偷，子节点各挑大的
         return rob_cur, skip_cur
 
-    return max(dfs(root))
+    return max(dfs(root))                # 根节点偷与不偷取较大
 ```
 
 **为什么返回两个值？** 父节点是否偷，取决于子节点「偷没偷」，所以子节点必须把两种状态都交上来。
@@ -781,20 +794,22 @@ def tsp(dist):
     if n == 1:                         # 只有一座城市，不用出发
         return 0
     INF = float('inf')
-    dp = [[INF] * n for _ in range(1 << n)]
+    dp = [[INF] * n for _ in range(1 << n)]   # 2^n 个集合 × n 个终点，先都记不可达
     dp[1][0] = 0                       # 去过 0，停在 0
 
-    for mask in range(1, 1 << n):
+    for mask in range(1, 1 << n):       # 去掉一位只会更小，所以这个顺序够用
         for i in range(n):
+            # mask >> i & 1 取出第 i 位：0 表示 i 不在集合里
             if not mask >> i & 1 or dp[mask][i] == INF:
                 continue               # i 不在集合里，或这个状态到不了
             for j in range(n):
                 if mask >> j & 1:
                     continue           # j 已经去过
-                nxt = mask | (1 << j)
+                nxt = mask | (1 << j)  # 把 j 这一位置 1，加入集合
                 dp[nxt][j] = min(dp[nxt][j], dp[mask][i] + dist[i][j])
 
-    full = (1 << n) - 1
+    full = (1 << n) - 1                 # n 位全 1，所有城市都去过
+    # 每个终点都加上回 0 的那段路，取最小的
     return min(dp[full][i] + dist[i][0] for i in range(1, n))
 ```
 
@@ -838,8 +853,9 @@ order = []
 mask, i = full, end                 # end 是最优终点
 while i != -1:
     order.append(i)
+    # 右边先用旧 i 剥掉这一位，再同时赋值给 i 和 mask
     i, mask = parent[mask][i], mask ^ (1 << i)
-order.reverse()                     # 从 0 出发的访问顺序
+order.reverse()                     # 上面是从终点倒着记，反转才是从 0 出发的顺序
 ```
 
 `parent[1][0]` 初始化成 `-1`，走到它循环就停了。
@@ -870,10 +886,11 @@ LeetCode 上没有 TSP 原题，最接近的两道是
 
 ```python
 def count_bits(n):
-    dp = [0] * (n + 1)
+    dp = [0] * (n + 1)               # dp[i]：i 的二进制里 1 的个数
     for i in range(1, n + 1):
+        # i>>1 是去掉最低位，i&1 是最低位是否为 1
         dp[i] = dp[i >> 1] + (i & 1)
-    return dp
+    return dp                        # 题目要整张表 0..n
 ```
 
 `i` 的二进制 1 的个数 = `i // 2` 的个数 + 最低位是否为 1。状态转移只用到了一个更小的数。
@@ -885,9 +902,10 @@ TSP 的 `mask` 旁边必须挂一个「最后停在哪」，因为每一步的�
 如果转移是「把集合拆成两半」，还要枚举 `mask` 的子集：
 
 ```python
-sub = mask
+sub = mask                          # 从 mask 本身开始，枚举它的非空子集
 while sub:
     # 用 sub 这一组，剩下的交给 dp[mask ^ sub]
+    # sub-1 再与 mask 相与，就跳到下一个子集；sub 减到 0 时结束
     sub = (sub - 1) & mask
 ```
 

@@ -7,7 +7,7 @@ applicable_to:
   - 数组
   - 链表
   - 字符串
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # 双指针
@@ -41,6 +41,7 @@ last_updated: 2026-10-19
 
 ```python
 def two_pointer_opposite(nums, target):
+    # 前提是 nums 有序，否则「排除一整行」的推理不成立
     left, right = 0, len(nums) - 1
 
     while left < right:
@@ -89,12 +90,14 @@ area = min(height[left], height[right]) * (right - left)
 
 ```python
 def max_area(height):
-    left, right = 0, len(height) - 1
-    ans = 0
+    left, right = 0, len(height) - 1     # 从最宽的两端开始
+    ans = 0                              # 目前见过的最大面积
 
     while left < right:
+        # 面积 = 两板间距 × 较矮的那块板
         ans = max(ans, min(height[left], height[right]) * (right - left))
 
+        # 只移动较矮的一边：移动高的那侧，宽度变小、高度上限不变，面积只会更小
         if height[left] < height[right]:
             left += 1
         else:
@@ -121,28 +124,28 @@ def max_area(height):
 
 ```python
 def three_sum(nums):
-    nums.sort()
+    nums.sort()             # 排序后才能用对撞指针，也才好去重
     ans = []
     n = len(nums)
 
-    for i in range(n - 2):
+    for i in range(n - 2):              # 留两个位置给 left 和 right
         if nums[i] > 0:                 # 最小的数都大于 0，后面不可能凑出 0
             break
         if i > 0 and nums[i] == nums[i - 1]:
             continue                    # 第一个数去重
 
-        left, right = i + 1, n - 1
+        left, right = i + 1, n - 1      # 只在 i 右边找，避免重复组合
 
         while left < right:
             total = nums[i] + nums[left] + nums[right]
 
             if total < 0:
-                left += 1
+                left += 1               # 和太小，把左端调大
             elif total > 0:
-                right -= 1
+                right -= 1              # 和太大，把右端调小
             else:
                 ans.append([nums[i], nums[left], nums[right]])
-                left += 1
+                left += 1               # 记下一组后两端都内移，接着找
                 right -= 1
 
                 while left < right and nums[left] == nums[left - 1]:
@@ -182,6 +185,7 @@ def trap(height):
     ans = 0
 
     while left < right:
+        # 先把自己这一格的柱子算进「已扫过的最高」
         left_max = max(left_max, height[left])
         right_max = max(right_max, height[right])
 
@@ -190,6 +194,7 @@ def trap(height):
             ans += left_max - height[left]
             left += 1
         else:
+            # 右边更矮，right 处的水位上限由 right_max 决定
             ans += right_max - height[right]
             right -= 1
 
@@ -211,11 +216,11 @@ def remove_duplicates(nums):
     if not nums:
         return 0
 
-    slow = 0
-    for fast in range(1, len(nums)):
+    slow = 0                    # [0, slow] 是已去重的部分，slow 指向它的末尾
+    for fast in range(1, len(nums)):    # fast 负责往后找新值
         if nums[fast] != nums[slow]:
             slow += 1
-            nums[slow] = nums[fast]
+            nums[slow] = nums[fast]     # 覆盖而不是交换，原值已经被保留
 
     return slow + 1        # 新长度 = 末尾下标 + 1
 ```
@@ -232,10 +237,11 @@ def remove_duplicates(nums):
 
 ```python
 def move_zeroes(nums):
-    slow = 0
+    slow = 0                    # slow 左边全是已经摆好的非零元素
 
-    for fast in range(len(nums)):
+    for fast in range(len(nums)):   # fast 扫全数组，找非零元素
         if nums[fast] != 0:
+            # 交换把 0 换到后面，非零元素的相对顺序不变
             nums[slow], nums[fast] = nums[fast], nums[slow]
             slow += 1
 ```
@@ -253,12 +259,13 @@ def move_zeroes(nums):
 
 ```python
 def has_cycle(head):
-    slow = fast = head
+    slow = fast = head      # 同一起点，快指针每轮走两步
 
+    # 两个都要判空：fast 为空时取 fast.next 就报错了
     while fast and fast.next:
         slow = slow.next
         fast = fast.next.next
-        if slow is fast:
+        if slow is fast:    # 用 is 比节点身份，不是比值
             return True
 
     return False
@@ -278,8 +285,9 @@ def detect_cycle(head):
         slow = slow.next
         fast = fast.next.next
 
-        if slow is fast:
-            ptr = head
+        if slow is fast:            # 相遇，说明有环
+            ptr = head              # 一个指针回到头节点
+            # 两人同速前进，再次相遇的位置就是环的入口
             while ptr is not slow:
                 ptr = ptr.next
                 slow = slow.next
@@ -308,17 +316,17 @@ $$
 ```python
 def remove_nth_from_end(head, n):
     dummy = ListNode(0, head)       # 哑节点，方便删除头节点
-    slow = fast = dummy
+    slow = fast = dummy             # slow 最终停在待删节点的前一个
 
-    for _ in range(n + 1):
+    for _ in range(n + 1):          # 先让 fast 领先 n + 1 步
         fast = fast.next
 
-    while fast:
+    while fast:                     # 一起走到末尾
         slow = slow.next
         fast = fast.next
 
-    slow.next = slow.next.next
-    return dummy.next
+    slow.next = slow.next.next      # 跳过第 n 个节点
+    return dummy.next               # 哑节点的下一个才是真头
 ```
 
 ### 例 7：回文链表（LeetCode 234）
@@ -334,18 +342,19 @@ def is_palindrome(head):
     while fast and fast.next:
         slow = slow.next
         fast = fast.next.next
+    # 奇数长度时停在正中，偶数长度时停在后半段第一个节点
 
     # 反转后半段
     prev = None
     while slow:
-        nxt = slow.next
-        slow.next = prev
-        prev = slow
-        slow = nxt
+        nxt = slow.next         # 先存住下一个节点，否则断链后找不回来
+        slow.next = prev        # 掉头指向前一个
+        prev = slow             # prev 前移一格
+        slow = nxt              # slow 也前移一格
 
     # 比较
-    left, right = head, prev
-    while right:
+    left, right = head, prev    # 一头一尾同时向中间走
+    while right:                # 后半段更短，以它走完为准
         if left.val != right.val:
             return False
         left = left.next
@@ -363,8 +372,8 @@ def is_palindrome(head):
 
 ```python
 def merge_two_lists(l1, l2):
-    dummy = ListNode(0)
-    tail = dummy
+    dummy = ListNode(0)     # 哑节点，省掉「结果第一个节点」的特判
+    tail = dummy            # tail 始终指向结果链表的末尾
 
     while l1 and l2:
         if l1.val <= l2.val:        # <= 保证稳定
@@ -375,8 +384,8 @@ def merge_two_lists(l1, l2):
             l2 = l2.next
         tail = tail.next
 
-    tail.next = l1 or l2
-    return dummy.next
+    tail.next = l1 or l2    # 一边走完后，剩下的那截直接接上
+    return dummy.next       # 跳过哑节点
 ```
 
 [21. 合并两个有序链表](../problems/leetcode/0021_merge_two_sorted_lists.md)
@@ -467,16 +476,16 @@ def merge_two_lists(l1, l2):
 
 ```python
 def two_sum_sorted(nums, target):
-    left, right = 0, len(nums) - 1
+    left, right = 0, len(nums) - 1      # 有序才能从两端往中间夹
 
     while left < right:
         total = nums[left] + nums[right]
         if total == target:
             return [left, right]
         if total < target:
-            left += 1
+            left += 1                   # 和太小，只能让左端变大
         else:
-            right -= 1
+            right -= 1                  # 和太大，只能让右端变小
 
     return []
 ```

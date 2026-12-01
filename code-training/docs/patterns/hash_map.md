@@ -7,7 +7,7 @@ applicable_to:
   - 数组
   - 字符串
   - 查找问题
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # 哈希映射
@@ -83,14 +83,15 @@ d.setdefault(key, [])        # 不存在时插入默认值并返回
 from collections import defaultdict
 count = defaultdict(int)     # 缺失键默认 0
 groups = defaultdict(list)   # 缺失键默认 []
+# 注意：用 d[key] 取缺失键会顺手插入，只查询请用 get 或 in
 
-# 计数器
+# 计数器：一次遍历就把每个元素数好
 from collections import Counter
 cnt = Counter("abracadabra")
 cnt.most_common(2)           # [('a', 5), ('b', 2)]
 cnt["z"]                     # 0，不会抛 KeyError
 
-# 集合
+# 集合：只存键不存值，自动去重；判「在不在」比 list 逐个比快得多
 seen = set()
 seen.add(x)
 x in seen
@@ -111,7 +112,7 @@ x in seen
 def two_sum(nums, target):
     seen = {}
 
-    for i, x in enumerate(nums):
+    for i, x in enumerate(nums):    # enumerate 同时给出下标和值
         need = target - x
         if need in seen:            # 先查
             return [seen[need], i]
@@ -141,16 +142,16 @@ def two_sum(nums, target):
 
 ```python
 def longest_consecutive(nums):
-    num_set = set(nums)
+    num_set = set(nums)             # 先去重，顺便把「在不在」变成 O(1)
     ans = 0
 
-    for x in num_set:
+    for x in num_set:               # 只遍历去重后的数
         if x - 1 in num_set:        # 不是起点，跳过
             continue
 
-        cur = x
+        cur = x                     # 从起点开始往后数
         length = 0
-        while cur in num_set:
+        while cur in num_set:       # 下一个数还在集合里就继续
             cur += 1
             length += 1
 
@@ -183,7 +184,8 @@ from collections import Counter
 import heapq
 
 def top_k_frequent(nums, k):
-    count = Counter(nums)
+    count = Counter(nums)       # 值 -> 出现次数
+    # nlargest 按 key 取最大的 k 个键，这里 key 是「该键的频率」
     return heapq.nlargest(k, count.keys(), key=count.get)
 ```
 
@@ -201,11 +203,11 @@ def top_k_frequent(nums, k):
 from collections import defaultdict
 
 def group_anagrams(strs):
-    groups = defaultdict(list)
+    groups = defaultdict(list)      # 缺失的 key 自动建空列表，省掉判空
 
     for s in strs:
         key = tuple(sorted(s))      # tuple 可哈希
-        groups[key].append(s)
+        groups[key].append(s)       # 同 key 的词收进同一组
 
     return list(groups.values())
 ```
@@ -245,12 +247,14 @@ prefix[j] - prefix[i-1] = k
 ```python
 def subarray_sum(nums, k):
     prefix = {0: 1}          # 前缀和 0 出现过 1 次（空前缀）
-    cur = 0
+    cur = 0                  # 当前位置的前缀和
     ans = 0
 
     for x in nums:
         cur += x
+        # 先查：前面有多少个前缀和等于 cur - k，就有多少个区间和为 k
         ans += prefix.get(cur - k, 0)
+        # 后存：把当前前缀和记下来（按次数累加），供后面的位置查
         prefix[cur] = prefix.get(cur, 0) + 1
 
     return ans
@@ -284,15 +288,15 @@ def subarray_sum(nums, k):
 
 ```python
 def first_missing_positive(nums):
-    n = len(nums)
+    n = len(nums)       # 值域是 1..n，值 v 该待在下标 v - 1
 
     for i in range(n):
-        # 把 nums[i] 换到它该在的位置，直到换不动为止
+        # 把 nums[i] 换到它该在的位置：值在 1..n 内、且目标位置放的不是同一个值，就继续换
         while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:
             j = nums[i] - 1
-            nums[i], nums[j] = nums[j], nums[i]
+            nums[i], nums[j] = nums[j], nums[i]    # 换完 nums[i] 变了，循环再检查
 
-    for i in range(n):
+    for i in range(n):          # 第一个没落位的位置就是缺的数
         if nums[i] != i + 1:
             return i + 1
 
@@ -323,11 +327,12 @@ def first_missing_positive(nums):
 def find_disappeared_numbers(nums):
     n = len(nums)
 
-    for x in nums:
-        idx = abs(x) - 1
-        if nums[idx] > 0:
+    for x in nums:              # 用原值决定给哪个下标做标记
+        idx = abs(x) - 1        # 这个位置可能已被改成负数，所以先取绝对值
+        if nums[idx] > 0:       # 只标记一次，否则负负得正
             nums[idx] = -nums[idx]
 
+    # 列表推导：最后仍是正数的位置 i，说明数字 i + 1 没出现过
     return [i + 1 for i in range(n) if nums[i] > 0]
 ```
 
@@ -338,10 +343,10 @@ def find_disappeared_numbers(nums):
 窗口内需要维护「字符 → 出现次数」时，哈希表和滑动窗口会一起使用：
 
 ```python
-window = {}
-window[ch] = window.get(ch, 0) + 1
+window = {}                             # 字符 -> 窗口内出现次数
+window[ch] = window.get(ch, 0) + 1      # 没见过的键按 0 起算
 ...
-window[s[left]] -= 1
+window[s[left]] -= 1                    # 左端字符移出窗口
 if window[s[left]] == 0:
     del window[s[left]]      # 必须删，否则 len(window) 不会减少
 ```

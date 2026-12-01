@@ -85,9 +85,10 @@ def erase_overlap_intervals(intervals):
 
     intervals.sort(key=lambda x: x[1])      # 按结束时间
     kept = 0
+    # 上一个已选区间的结束时间；负无穷表示还没有选过任何区间
     end = float('-inf')
 
-    for left, right in intervals:
+    for left, right in intervals:           # 元组解包，一次取出两个端点
         if left >= end:                     # 与上一个区间不重叠
             kept += 1
             end = right
@@ -117,14 +118,15 @@ def erase_overlap_intervals(intervals):
 
 ```python
 def merge(intervals):
-    intervals.sort(key=lambda x: x[0])
+    intervals.sort(key=lambda x: x[0])      # 按起点排序，重叠的区间会挨在一起
     ans = []
 
     for left, right in intervals:
         if ans and left <= ans[-1][1]:      # 与上一个区间重叠或相接
+            # 右端点取更远的那个，区间只会变长不会缩短
             ans[-1][1] = max(ans[-1][1], right)
         else:
-            ans.append([left, right])
+            ans.append([left, right])       # 接不上，另起一段
 
     return ans
 ```
@@ -147,12 +149,12 @@ def find_min_arrow_shots(points):
 
     points.sort(key=lambda x: x[1])
     arrows = 1
-    pos = points[0][1]
+    pos = points[0][1]              # 第一支箭放在第一个区间的右端点
 
-    for left, right in points[1:]:
+    for left, right in points[1:]:  # 切片跳过第一个，从第二个区间开始
         if left > pos:              # 这支箭够不到
             arrows += 1
-            pos = right
+            pos = right             # 新箭放在新区间的右端点
 
     return arrows
 ```
@@ -167,15 +169,16 @@ def find_min_arrow_shots(points):
 import heapq
 
 def min_meeting_rooms(intervals):
-    intervals.sort(key=lambda x: x[0])
-    heap = []                       # 每个房间的结束时间
+    intervals.sort(key=lambda x: x[0])   # 按开始时间排序，会议依次到来
+    heap = []                           # 每个房间的结束时间
 
     for start, end in intervals:
+        # 堆顶是堆里最小的结束时间，它结束得够早就能腾出房间
         if heap and heap[0] <= start:
             heapq.heappop(heap)     # 复用已经结束的房间
         heapq.heappush(heap, end)
 
-    return len(heap)
+    return len(heap)                # 堆里剩下的就是同时在开的会议数
 ```
 
 这不是纯贪心，而是「贪心 + 堆」：每次复用最早结束的房间。
@@ -193,14 +196,14 @@ def min_meeting_rooms(intervals):
 
 ```python
 def can_jump(nums):
-    reach = 0
+    reach = 0                       # 目前能到达的最远下标
 
-    for i, step in enumerate(nums):
-        if i > reach:
+    for i, step in enumerate(nums): # 同时拿到下标和这一格的步数
+        if i > reach:               # 这个位置本身就到不了
             return False
-        reach = max(reach, i + step)
+        reach = max(reach, i + step)    # 从 i 起跳最远能到 i + step
 
-    return True
+    return True                     # 每一步都可达，终点自然可达
 ```
 
 **为什么贪心正确？** 如果当前位置 `i` 可达，那么 `0..reach` 之间的所有位置都可达
@@ -218,6 +221,7 @@ def jump(nums):
     current_end = 0       # 当前这一跳能到的最远位置
     farthest = 0          # 下一跳能到的最远位置
 
+    # 最后一格不需要再起跳，所以只遍历到倒数第二格
     for i in range(len(nums) - 1):
         farthest = max(farthest, i + nums[i])
 
@@ -241,16 +245,16 @@ def jump(nums):
 
 ```python
 def find_content_children(g, s):
-    g.sort()
-    s.sort()
+    g.sort()                    # 胃口从小到大
+    s.sort()                    # 饼干从小到大
 
-    i = j = 0
+    i = j = 0                   # i 指向孩子，j 指向饼干
     while i < len(g) and j < len(s):
         if s[j] >= g[i]:        # 这块饼干能满足这个孩子
             i += 1
         j += 1                  # 无论是否满足，饼干都用掉了
 
-    return i
+    return i                    # i 就是被满足的孩子数
 ```
 
 **为什么贪心正确？** 如果一块小饼干能满足当前孩子，用它一定不亏；
@@ -263,7 +267,7 @@ def find_content_children(g, s):
 ```python
 def candy(ratings):
     n = len(ratings)
-    candies = [1] * n
+    candies = [1] * n           # 每人先发一颗，满足「至少 1 颗」
 
     # 从左往右：处理「右边比左边大」
     for i in range(1, n):
@@ -271,8 +275,9 @@ def candy(ratings):
             candies[i] = candies[i - 1] + 1
 
     # 从右往左：处理「左边比右边大」
-    for i in range(n - 2, -1, -1):
+    for i in range(n - 2, -1, -1):      # 从 n-2 起，步长 -1，不取 -1
         if ratings[i] > ratings[i + 1]:
+            # 取 max：这一位可能已被从左往右那一轮抬高了
             candies[i] = max(candies[i], candies[i + 1] + 1)
 
     return sum(candies)
@@ -291,11 +296,11 @@ def candy(ratings):
 
 ```python
 def max_profit(prices):
-    min_price = float('inf')
-    ans = 0
+    min_price = float('inf')    # 正无穷表示还没遇到过任何价格
+    ans = 0                     # 不交易收益为 0，负收益不会被选中
 
     for price in prices:
-        min_price = min(min_price, price)
+        min_price = min(min_price, price)   # 更新历史最低买入价
         ans = max(ans, price - min_price)   # 今天卖出的最大收益
 
     return ans
@@ -311,9 +316,9 @@ def max_profit(prices):
 
 ```python
 def can_complete_circuit(gas, cost):
-    total = 0
-    cur = 0
-    start = 0
+    total = 0       # 整圈的净油量，决定总油量到底够不够
+    cur = 0         # 从 start 出发的累计油量
+    start = 0       # 当前正在尝试的起点
 
     for i in range(len(gas)):
         diff = gas[i] - cost[i]
@@ -322,7 +327,7 @@ def can_complete_circuit(gas, cost):
 
         if cur < 0:             # 从 start 到 i 都到不了 i+1
             start = i + 1
-            cur = 0
+            cur = 0             # 换起点后从头累计
 
     return start if total >= 0 else -1
 ```
@@ -344,9 +349,9 @@ def can_complete_circuit(gas, cost):
 from collections import Counter
 
 def least_interval(tasks, n):
-    freq = Counter(tasks)
-    max_f = max(freq.values())
-    max_count = sum(1 for v in freq.values() if v == max_f)
+    freq = Counter(tasks)           # 一次遍历统计每种任务出现几次
+    max_f = max(freq.values())      # 最高频任务出现了几次
+    max_count = sum(1 for v in freq.values() if v == max_f)  # 有几个任务并列最多
 
     # 前 max_f-1 轮每轮需要 n+1 个位置，最后一轮放 max_count 个
     return max(len(tasks), (max_f - 1) * (n + 1) + max_count)
@@ -367,17 +372,20 @@ def least_interval(tasks, n):
 ```python
 def next_permutation(nums):
     n = len(nums)
-    i = n - 2
+    i = n - 2               # 从倒数第二个位置开始找升序对
 
+    # 从右往左找第一个 nums[i] < nums[i+1]；此时 i 右边是降序
     while i >= 0 and nums[i] >= nums[i + 1]:
         i -= 1
 
     if i >= 0:
         j = n - 1
+        # 右边降序，从右往左第一个比 nums[i] 大的就是该换的那个
         while nums[j] <= nums[i]:
             j -= 1
-        nums[i], nums[j] = nums[j], nums[i]
+        nums[i], nums[j] = nums[j], nums[i]   # 元组解包交换，不用临时变量
 
+    # 换完之后后缀仍是降序，反转一下就是它能组成的最小排列
     nums[i + 1:] = reversed(nums[i + 1:])
 ```
 

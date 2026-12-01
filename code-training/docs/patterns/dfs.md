@@ -8,7 +8,7 @@ applicable_to:
   - 图
   - 矩阵
   - 回溯
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # DFS（深度优先搜索）
@@ -57,14 +57,14 @@ def dfs(node):
 ```python
 def preorder(root):
     if not root:
-        return []
+        return []          # 空树直接返回，别让 None 进栈
 
     ans = []
-    stack = [root]
+    stack = [root]         # 用列表当栈：append 压入，pop 弹出最后一个
 
     while stack:
-        node = stack.pop()
-        ans.append(node.val)
+        node = stack.pop()      # 弹出最近压入的节点，这就是「深」的来源
+        ans.append(node.val)    # 前序：一弹出就记录，早于两个孩子
 
         # 栈是后进先出，所以先压右子树，保证左子树先被处理
         if node.right:
@@ -99,8 +99,8 @@ def preorder(root):
 ```python
 def max_depth(root):
     if not root:
-        return 0
-    left = max_depth(root.left)
+        return 0                    # 空节点高度为 0，这是递归出口
+    left = max_depth(root.left)     # 先把左右子树的高度各自算出来
     right = max_depth(root.right)
     return max(left, right) + 1      # 后序：先有子结果，再合并
 ```
@@ -110,11 +110,11 @@ def max_depth(root):
 ```python
 def has_path_sum(root, target):
     if not root:
-        return False
+        return False        # 走到空节点，这条路径到此为止
     if not root.left and not root.right:     # 叶子
-        return root.val == target
+        return root.val == target           # 叶子处必须刚好凑齐
     return (has_path_sum(root.left, target - root.val)
-            or has_path_sum(root.right, target - root.val))
+            or has_path_sum(root.right, target - root.val))   # 前序：剩余目标往下传
 ```
 
 ## 什么时候该想到 DFS
@@ -141,8 +141,8 @@ def has_path_sum(root, target):
 
 ```python
 def dfs_graph(graph, start):
-    visited = set()
-    order = []
+    visited = set()     # 记录走过的点，有环时靠它停下来
+    order = []          # 按访问顺序记录
 
     def dfs(u):
         if u in visited:
@@ -152,13 +152,14 @@ def dfs_graph(graph, start):
         for v in graph[u]:
             dfs(v)
 
-    dfs(start)
+    dfs(start)      # 只从 start 出发，只有和它连通的部分会被访问
     return order
 ```
 
 如果图不连通，需要对每个未访问的点调用一次 `dfs`：
 
 ```python
+# 外层再扫一遍：图不连通时，每个连通块各启动一次
 for u in range(n):
     if u not in visited:
         dfs(u)
@@ -189,14 +190,14 @@ def can_finish(num_courses, prerequisites):
         if state[u] == 2:
             return True                 # 这个点已经确认安全
 
-        state[u] = 1
+        state[u] = 1                    # 标记「正在当前路径上」，这是判环的关键
         for v in graph[u]:
-            if not dfs(v):
+            if not dfs(v):              # 任一后代有环，整条路径都失败
                 return False
         state[u] = 2                    # 所有后代都处理完，标记为安全
         return True
 
-    return all(dfs(u) for u in range(num_courses))
+    return all(dfs(u) for u in range(num_courses))   # 每个点都试，图可能不连通
 ```
 
 > 同一道 [207. 课程表](../problems/leetcode/0207_course_schedule.md) 也可以用 BFS 的 Kahn 算法做。
@@ -211,7 +212,7 @@ def num_islands(grid):
     if not grid or not grid[0]:
         return 0
 
-    rows, cols = len(grid), len(grid[0])
+    rows, cols = len(grid), len(grid[0])   # 提前取出来，判越界不必每次再算
 
     def dfs(r, c):
         # 越界、不是陆地、已经访问过，都直接返回
@@ -229,9 +230,9 @@ def num_islands(grid):
     count = 0
     for r in range(rows):
         for c in range(cols):
-            if grid[r][c] == '1':
+            if grid[r][c] == '1':       # 每找到一块新陆地，就多一个岛
                 count += 1
-                dfs(r, c)
+                dfs(r, c)               # 把与它相连的陆地全部标记掉
 
     return count
 ```
@@ -246,8 +247,8 @@ def num_islands(grid):
 
 ```python
 def subsets(nums):
-    ans = []
-    path = []
+    ans = []        # 所有子集
+    path = []       # 当前正在构造的子集
 
     def dfs(i):
         if i == len(nums):
@@ -276,8 +277,8 @@ def subsets(nums):
 ```python
 def max_depth(root):
     if not root:
-        return 0
-    return max(max_depth(root.left), max_depth(root.right)) + 1
+        return 0        # 空树高度 0
+    return max(max_depth(root.left), max_depth(root.right)) + 1   # 取深的一边再加自己这层
 ```
 
 推演 `[3, 9, 20, null, null, 15, 7]`：
@@ -301,12 +302,12 @@ def max_depth(root):
 
 ```python
 def diameter_of_binary_tree(root):
-    ans = 0
+    ans = 0             # 全局最大值，在递归里更新
 
     def depth(node):
-        nonlocal ans
+        nonlocal ans    # 声明 ans 来自外层，否则这里会新建一个局部变量
         if not node:
-            return 0
+            return 0    # 空节点深度 0
 
         left = depth(node.left)
         right = depth(node.right)
@@ -339,7 +340,7 @@ def diameter_of_binary_tree(root):
 ```python
 def lowest_common_ancestor(root, p, q):
     if not root or root is p or root is q:
-        return root
+        return root     # 走到空，或当前节点就是 p/q：直接把它交上去
 
     left = lowest_common_ancestor(root.left, p, q)
     right = lowest_common_ancestor(root.right, p, q)
@@ -375,15 +376,15 @@ def exist(board, word):
         if board[r][c] != word[i]:
             return False
 
-        saved = board[r][c]
+        saved = board[r][c]               # 先存下原字符，等会儿要还回去
         board[r][c] = '#'                 # 标记为当前路径已使用
         found = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1)
-                 or dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))
+                 or dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))   # 四个方向任一走通即可
         board[r][c] = saved               # 回溯：恢复现场
 
         return found
 
-    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))
+    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))   # 每个格子都可能是起点
 ```
 
 这类题和普通 Flood Fill 的区别是：**访问标记只对当前路径有效**。
@@ -405,9 +406,9 @@ def exist(board, word):
 DFS 的返回值只依赖参数时，可以把结果缓存起来，避免重复计算：
 
 ```python
-from functools import cache
+from functools import cache     # 装饰器工具：按参数把返回值缓存起来
 
-@cache
+@cache                          # 同一组 (i, j) 第二次进来直接返回，不再递归
 def dfs(i, j):
     ...
 ```

@@ -7,7 +7,7 @@ applicable_to:
   - 树
   - 图
   - 矩阵
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # BFS（广度优先搜索）
@@ -45,7 +45,7 @@ if not visited[nr][nc]:
     q.append((nr, nc))
 
 # 错误：出队时才标记
-q.append((nr, nc))
+q.append((nr, nc))       # 此刻还没有任何标记，别的邻居也能把它再塞一次
 ...
 r, c = q.popleft()
 visited[r][c] = True   # 同一个格子可能已经被多个邻居重复入队
@@ -85,26 +85,26 @@ visited[r][c] = True   # 同一个格子可能已经被多个邻居重复入队
 ### 模板一：树的层序遍历
 
 ```python
-from collections import deque
+from collections import deque      # deque 的 popleft() 是 O(1)，list.pop(0) 是 O(n)
 
 def level_order(root):
     if not root:
         return []
 
     ans = []
-    q = deque([root])
+    q = deque([root])          # 队列里先放根节点，之后只从队尾进、队首出
 
     while q:
         level = []
         # 关键：先记下当前层的节点数，循环中 q 的长度会变
         for _ in range(len(q)):
-            node = q.popleft()
+            node = q.popleft()          # 从队首弹出，这就是「按层」的来源
             level.append(node.val)
             if node.left:
-                q.append(node.left)
+                q.append(node.left)     # 孩子排到队尾，本层处理完才轮到
             if node.right:
                 q.append(node.right)
-        ans.append(level)
+        ans.append(level)               # 一整层收齐后再放进答案
 
     return ans
 ```
@@ -118,15 +118,15 @@ def level_order(root):
 from collections import deque
 
 def shortest_path(graph, start, target):
-    if start == target:
+    if start == target:        # 起点就是终点：0 步，不写这句会落到最后返回 -1
         return 0
 
-    dist = {start: 0}
+    dist = {start: 0}          # 距离字典兼当 visited：键出现过就说明访问过
     q = deque([start])
 
     while q:
         u = q.popleft()
-        for v in graph[u]:
+        for v in graph[u]:             # graph[u] 是 u 的邻居列表（邻接表）
             if v in dist:          # 入队时就记距离，同时也当 visited 用
                 continue
             dist[v] = dist[u] + 1
@@ -134,7 +134,7 @@ def shortest_path(graph, start, target):
                 return dist[v]
             q.append(v)
 
-    return -1
+    return -1        # 队列空了还没碰到目标：不连通
 ```
 
 ### 模板三：网格 BFS
@@ -143,23 +143,24 @@ def shortest_path(graph, start, target):
 from collections import deque
 
 def bfs_grid(grid, start, target):
-    rows, cols = len(grid), len(grid[0])
-    dist = [[-1] * cols for _ in range(rows)]
-    sr, sc = start
+    rows, cols = len(grid), len(grid[0])        # 行列数先算好，判越界要用
+    dist = [[-1] * cols for _ in range(rows)]   # -1 表示没访问过，同时当 visited
+    sr, sc = start                              # 元组解包：把坐标拆成两个变量
     dist[sr][sc] = 0
-    q = deque([(sr, sc)])
+    q = deque([(sr, sc)])                       # 队列元素是 (行, 列) 元组
 
     while q:
         r, c = q.popleft()
         if (r, c) == target:
             return dist[r][c]
 
-        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):   # 上下左右四个方向
             nr, nc = r + dr, c + dc
+            # 三个条件同时满足才扩散：不越界、不是墙、没被访问过
             if (0 <= nr < rows and 0 <= nc < cols
                     and grid[nr][nc] != '#'
                     and dist[nr][nc] == -1):
-                dist[nr][nc] = dist[r][c] + 1
+                dist[nr][nc] = dist[r][c] + 1     # 邻居距离 = 当前距离 + 1
                 q.append((nr, nc))
 
     return -1
@@ -175,8 +176,8 @@ from collections import deque
 
 def multi_source(grid):
     rows, cols = len(grid), len(grid[0])
-    dist = [[-1] * cols for _ in range(rows)]
-    q = deque()
+    dist = [[-1] * cols for _ in range(rows)]   # 每个格子到最近源点的距离
+    q = deque()                                # 空队列，下面把所有源点都加进来
 
     # 所有源点一起入队，距离都是 0
     for r in range(rows):
@@ -192,7 +193,7 @@ def multi_source(grid):
             if (0 <= nr < rows and 0 <= nc < cols
                     and grid[nr][nc] != '#'
                     and dist[nr][nc] == -1):
-                dist[nr][nc] = dist[r][c] + 1
+                dist[nr][nc] = dist[r][c] + 1    # 第一次到达就是到最近源点的距离
                 q.append((nr, nc))
 
     return dist
@@ -207,21 +208,21 @@ def multi_source(grid):
 from collections import deque
 
 def topo_sort(num_nodes, edges):
-    graph = [[] for _ in range(num_nodes)]
-    indeg = [0] * num_nodes
+    graph = [[] for _ in range(num_nodes)]      # 邻接表：graph[u] 存 u 指向的点
+    indeg = [0] * num_nodes                     # 入度：还有几条边指向它
 
     for u, v in edges:          # u -> v
         graph[u].append(v)
-        indeg[v] += 1
+        indeg[v] += 1                           # 被指向的点入度加一
 
-    q = deque(i for i in range(num_nodes) if indeg[i] == 0)
+    q = deque(i for i in range(num_nodes) if indeg[i] == 0)   # 没有先修的点先入队
     order = []
 
     while q:
         u = q.popleft()
-        order.append(u)
+        order.append(u)         # 出队顺序就是一个合法拓扑序
         for v in graph[u]:
-            indeg[v] -= 1
+            indeg[v] -= 1       # 处理掉 u，v 就少了一个前驱
             if indeg[v] == 0:   # 所有前驱都处理完了，v 才能入队
                 q.append(v)
 
@@ -273,8 +274,8 @@ def right_side_view(root):
     q = deque([root])
 
     while q:
-        size = len(q)
-        for i in range(size):
+        size = len(q)                   # 先存下本层节点数，后面 q 的长度会变
+        for i in range(size):           # 本轮新入队的孩子不参与这一轮
             node = q.popleft()
             if i == size - 1:       # 本层最后一个
                 ans.append(node.val)
@@ -302,23 +303,23 @@ def num_islands(grid):
 
     rows, cols = len(grid), len(grid[0])
     count = 0
-    directions = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    directions = ((1, 0), (-1, 0), (0, 1), (0, -1))   # 上下左右
 
     for r in range(rows):
         for c in range(cols):
-            if grid[r][c] != '1':
+            if grid[r][c] != '1':       # 水，或者已经被淹掉的陆地
                 continue
 
             count += 1
             grid[r][c] = '0'          # 入队前就标记，避免重复入队
             q = deque([(r, c)])
 
-            while q:
-                x, y = q.popleft()
+            while q:                        # 把这一整块陆地淹掉
+                x, y = q.popleft()          # 元组解包：弹出队首坐标
                 for dx, dy in directions:
                     nx, ny = x + dx, y + dy
                     if (0 <= nx < rows and 0 <= ny < cols
-                            and grid[nx][ny] == '1'):
+                            and grid[nx][ny] == '1'):   # 越界或是水就不扩散
                         grid[nx][ny] = '0'
                         q.append((nx, ny))
 
@@ -350,16 +351,16 @@ def can_finish(num_courses, prerequisites):
 
     for course, pre in prerequisites:   # pre -> course
         graph[pre].append(course)
-        indeg[course] += 1
+        indeg[course] += 1              # 先修课数量 +1
 
-    q = deque(i for i in range(num_courses) if indeg[i] == 0)
-    finished = 0
+    q = deque(i for i in range(num_courses) if indeg[i] == 0)   # 没有先修课的课
+    finished = 0                                                # 已修完的课程数
 
     while q:
         u = q.popleft()
-        finished += 1
+        finished += 1               # 出队即「修完」
         for v in graph[u]:
-            indeg[v] -= 1
+            indeg[v] -= 1           # u 修完了，v 少一门先修课
             if indeg[v] == 0:
                 q.append(v)
 
@@ -381,29 +382,29 @@ from collections import defaultdict, deque
 
 def ladder_length(begin_word, end_word, word_list):
     if end_word not in word_list:
-        return 0
+        return 0        # 终点不在词表里，永远变不到
 
     # hot -> *ot, h*t, ho*
-    patterns = defaultdict(list)
+    patterns = defaultdict(list)         # 通配符模式 -> 命中这个模式的所有单词
     for word in word_list:
         for i in range(len(word)):
-            patterns[word[:i] + '*' + word[i + 1:]].append(word)
+            patterns[word[:i] + '*' + word[i + 1:]].append(word)   # 切片拼出挖掉第 i 位的模式
 
-    q = deque([(begin_word, 1)])
-    visited = {begin_word}
+    q = deque([(begin_word, 1)])        # 元素是 (单词, 已走步数)，起点算第 1 步
+    visited = {begin_word}              # 集合字面量：只放了起点一个元素
 
     while q:
-        word, steps = q.popleft()
+        word, steps = q.popleft()       # 元组解包，拆成两个变量
         for i in range(len(word)):
             key = word[:i] + '*' + word[i + 1:]
             for nxt in patterns[key]:
                 if nxt == end_word:
-                    return steps + 1
+                    return steps + 1        # 再改一个字母就到终点
                 if nxt not in visited:
-                    visited.add(nxt)
-                    q.append((nxt, steps + 1))
+                    visited.add(nxt)        # 入队时就标记，同一单词只进队一次
+                    q.append((nxt, steps + 1))   # 步数在入队时加一
 
-    return 0
+    return 0        # 整张图搜完都没到终点
 ```
 
 每个单词只入队一次，每个模式也只被扫描一次，总复杂度是 `O(单词数 × 单词长度)`。
@@ -419,7 +420,7 @@ q = deque()
 for r in range(rows):
     for c in range(cols):
         if grid[r][c] == 2:       # 所有腐烂橘子都是源点
-            q.append((r, c, 0))
+            q.append((r, c, 0))   # 第三项是时间，源点时间都是 0
 ```
 
 ### 2. 双向 BFS
@@ -428,31 +429,31 @@ for r in range(rows):
 
 ```python
 def bidirectional(begin_word, end_word, word_list):
-    words = set(word_list)
+    words = set(word_list)                  # 转成集合，「在不在词表里」变成 O(1)
     if end_word not in words:
         return 0
 
-    front, back = {begin_word}, {end_word}
-    visited = {begin_word, end_word}
-    steps = 1
+    front, back = {begin_word}, {end_word}  # 两个方向的当前层，用集合天然去重
+    visited = {begin_word, end_word}        # 两边共用一个 visited，防止重复扩展
+    steps = 1                               # 起点算第 1 步
 
     while front:
         if len(front) > len(back):     # 总是扩展更小的一边
             front, back = back, front
 
-        nxt_level = set()
+        nxt_level = set()               # 收集下一层，不能边遍历 front 边改它
         for word in front:
             for i in range(len(word)):
-                for ch in 'abcdefghijklmnopqrstuvwxyz':
+                for ch in 'abcdefghijklmnopqrstuvwxyz':   # 逐个替换第 i 位
                     nxt = word[:i] + ch + word[i + 1:]
-                    if nxt in back:
+                    if nxt in back:         # 撞上另一方向：两边在中间相遇
                         return steps + 1
                     if nxt in words and nxt not in visited:
                         visited.add(nxt)
                         nxt_level.add(nxt)
 
-        front = nxt_level
-        steps += 1
+        front = nxt_level               # 整层替换，不是逐个前进
+        steps += 1                      # 走完一整层才加一步
 
     return 0
 ```
@@ -468,20 +469,20 @@ def bidirectional(begin_word, end_word, word_list):
 
 ```python
 def zero_one_bfs(graph, start):
-    INF = float('inf')
+    INF = float('inf')              # 用一个比任何真实距离都大的数表示不可达
     dist = [INF] * len(graph)
     dist[start] = 0
-    dq = deque([start])
+    dq = deque([start])             # 双端队列：权 0 的边插队首，权 1 的排队尾
 
     while dq:
         u = dq.popleft()
         for v, w in graph[u]:          # w 只能是 0 或 1
-            if dist[u] + w < dist[v]:
+            if dist[u] + w < dist[v]:       # 只有更短才更新
                 dist[v] = dist[u] + w
                 if w == 0:
-                    dq.appendleft(v)
+                    dq.appendleft(v)        # 权 0 不涨距离，插队首优先处理
                 else:
-                    dq.append(v)
+                    dq.append(v)            # 权 1 涨一格距离，排到队尾
 
     return dist
 ```

@@ -57,8 +57,9 @@ factorial(4)
 递归函数里，代码可以放在递归调用的**前面**或**后面**，执行时机完全不同：
 
 ```python
+# 同一个节点会被打印三次，位置不同、含义就不同
 def dfs(node):
-    if not node:
+    if not node:                # 空节点没有值可打印，直接回溯
         return
 
     print("前序", node.val)     # 进入节点时执行
@@ -79,8 +80,10 @@ def dfs(node):
 
 ```python
 def factorial(n):
+    # 0! 和 1! 都等于 1，所以这里用 <= 兜住两种最小情况
     if n <= 1:              # 终止条件
         return 1
+    # 这一层只负责乘 n，n-1 的答案交给下一次调用
     return n * factorial(n - 1)
 ```
 
@@ -91,8 +94,10 @@ def factorial(n):
 
 ```python
 def fib(n):
+    # 最小子问题直接给答案，不再往下拆
     if n <= 1:
         return n
+    # 每层分裂成两个子问题；没有缓存时同一个 fib(k) 会被重复计算
     return fib(n - 1) + fib(n - 2)
 ```
 
@@ -108,25 +113,30 @@ def fib(n):
 
 ```python
 def merge_sort(nums):
+    # 只剩 0 个或 1 个元素时天然有序，直接返回
     if len(nums) <= 1:
         return nums
 
     mid = len(nums) // 2
+    # 切片会复制出新列表，左右两半互不影响
     left = merge_sort(nums[:mid])
     right = merge_sort(nums[mid:])
+    # 两半各自有序之后，合并成一个大有序表
     return merge(left, right)
 
 
 def merge(a, b):
     out = []
-    i = j = 0
+    i = j = 0                    # 链式赋值：i、j 同时置 0
+    # 两个指针各走各的，每次取较小的那个
     while i < len(a) and j < len(b):
-        if a[i] <= b[j]:
+        if a[i] <= b[j]:         # 相等时先取左边，排序才是稳定的
             out.append(a[i])
             i += 1
         else:
             out.append(b[j])
             j += 1
+    # 有一边先走完，另一边剩下的已经有序，整段接上即可
     out.extend(a[i:])
     out.extend(b[j:])
     return out
@@ -168,6 +178,7 @@ def merge(a, b):
 递归写法是**后序**的典型：先反转后面的链表，再处理当前节点。
 
 ```python
+# 后序递归：先处理 head 后面的部分，再改当前节点的指针
 def reverse_list(head):
     if not head or not head.next:     # 空链表或单节点
         return head
@@ -194,11 +205,14 @@ def reverse_list(head):
 
 ```python
 def max_depth(root):
+    # 空树深度为 0，这就是终止条件
     if not root:
         return 0
 
+    # 先拿到左右子树的深度，回到这一层再比较
     left = max_depth(root.left)
     right = max_depth(root.right)
+    # 较深的那一边加上当前节点自己这一层
     return max(left, right) + 1
 ```
 
@@ -213,6 +227,7 @@ def max_depth(root):
 
 ```python
 def flatten(root):
+    # 内层 dfs 返回「展开后链表的尾节点」，父节点靠它接右子树
     def dfs(node):
         if not node:
             return None
@@ -226,6 +241,7 @@ def flatten(root):
             node.left = None
 
         # 返回展开后这条链表的最后一个节点
+        # 有右子树就是 right_tail，否则退到 left_tail，都没有就是自己
         return right_tail or left_tail or node
 
     dfs(root)
@@ -246,13 +262,15 @@ $$
 
 ```python
 def num_trees(n):
+    # 0 个或 1 个节点都只有一种形态
     if n <= 1:
         return 1
 
-    dp = [0] * (n + 1)
+    dp = [0] * (n + 1)      # dp[i] 表示 i 个节点能组成多少棵 BST
     dp[0] = dp[1] = 1
 
     for i in range(2, n + 1):
+        # 枚举根左边放 j-1 个节点，右边自然剩 i-j 个；两边方案数相乘
         for j in range(1, i + 1):
             dp[i] += dp[j - 1] * dp[i - j]
 
@@ -267,11 +285,13 @@ def num_trees(n):
 
 ```python
 def merge_two_lists(l1, l2):
+    # 有一条先空，另一条剩下的部分本来就排好序，整段返回
     if not l1:
         return l2
     if not l2:
         return l1
 
+    # 谁的头更小谁就当这一层的结果，它后面接「剩下两条链表合并的结果」
     if l1.val <= l2.val:
         l1.next = merge_two_lists(l1.next, l2)
         return l1
@@ -290,10 +310,12 @@ def merge_two_lists(l1, l2):
 ```python
 from functools import cache
 
+# 装饰器把「参数 -> 返回值」记下来，同一个参数只真正算一次
 @cache
 def fib(n):
     if n <= 1:
         return n
+    # 第二次遇到同一个 n 时直接取缓存，不再往下展开整棵树
     return fib(n - 1) + fib(n - 2)
 ```
 
@@ -312,6 +334,7 @@ def fib(n):
 ```python
 def factorial_iter(n):
     result = 1
+    # 用循环变量 i 代替递归的每一层，从 2 一路乘到 n
     for i in range(2, n + 1):
         result *= i
     return result
@@ -325,11 +348,12 @@ def preorder(root):
         return []
 
     ans = []
-    stack = [root]
+    stack = [root]              # 用列表当栈，只在末尾进出
 
     while stack:
         node = stack.pop()
         ans.append(node.val)
+        # 栈是后进先出：先压右孩子，弹出时才是左孩子在前
         if node.right:
             stack.append(node.right)
         if node.left:
@@ -344,8 +368,10 @@ def preorder(root):
 
 ```python
 def fact_tail(n, acc=1):
+    # acc 是累加器，默认参数让调用方只传 n 也能直接用
     if n <= 1:
         return acc
+    # 递归调用就是最后一步，它的返回值不再参与任何运算
     return fact_tail(n - 1, acc * n)
 ```
 
@@ -359,7 +385,7 @@ Python 默认递归深度约 1000：
 
 ```python
 import sys
-sys.setrecursionlimit(100000)
+sys.setrecursionlimit(100000)      # 默认约 1000，这里调到 10 万
 ```
 
 调大限制只能解决「深度略超」的情况；真正的深递归（例如 10^5 个节点的链）

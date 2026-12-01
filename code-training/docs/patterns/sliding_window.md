@@ -7,7 +7,7 @@ applicable_to:
   - 数组
   - 字符串
   - 子数组/子串问题
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # 滑动窗口
@@ -42,11 +42,11 @@ left  → → → → → → → → →
 
 ```python
 def longest_window(arr):
-    left = 0
+    left = 0                    # 窗口是 [left, right]，左闭右闭
     window = {}                 # 窗口内的状态：计数、和、不同元素数……
-    ans = 0
+    ans = 0                     # 目前见过的最长合法长度
 
-    for right in range(len(arr)):
+    for right in range(len(arr)):   # right 负责把新元素纳入
         add(arr[right])         # 1. 扩大窗口
 
         while not valid(window):    # 2. 不满足条件时收缩
@@ -65,8 +65,8 @@ def longest_window(arr):
 ```python
 def shortest_window(arr, target):
     left = 0
-    total = 0
-    ans = float('inf')
+    total = 0                   # 窗口内元素之和
+    ans = float('inf')          # 无穷大表示「还没找到」
 
     for right in range(len(arr)):
         total += arr[right]             # 1. 扩大窗口
@@ -76,6 +76,7 @@ def shortest_window(arr, target):
             total -= arr[left]          # 再尝试缩小
             left += 1
 
+    # 一次都没满足过，ans 还是无穷大，按题意返回 0
     return 0 if ans == float('inf') else ans
 ```
 
@@ -88,12 +89,12 @@ def shortest_window(arr, target):
 
 ```python
 def max_sum_window(nums, k):
-    window = sum(nums[:k])
+    window = sum(nums[:k])      # 前 k 个的和就是第一个窗口
     ans = window
 
     for right in range(k, len(nums)):
         window += nums[right] - nums[right - k]   # 进右端，出左端
-        ans = max(ans, window)
+        ans = max(ans, window)                    # 每个窗口都可能是答案
 
     return ans
 ```
@@ -135,17 +136,18 @@ nums = [1, -2, 3, -1, 2], target = 3
 
 ```python
 def length_of_longest_substring(s):
-    window = {}
-    left = 0
+    window = {}                 # 字符 -> 窗口内出现次数
+    left = 0                    # 窗口是 [left, right]，长度 right - left + 1
     ans = 0
 
     for right, ch in enumerate(s):
-        window[ch] = window.get(ch, 0) + 1
+        window[ch] = window.get(ch, 0) + 1     # 新字符进窗
 
         while window[ch] > 1:          # 当前字符重复了
-            window[s[left]] -= 1
+            window[s[left]] -= 1       # 从左端一个个踢出去
             left += 1
 
+        # 走到这里窗口一定没有重复字符，可以更新答案
         ans = max(ans, right - left + 1)
 
     return ans
@@ -194,23 +196,23 @@ def min_window(s, t):
     if not t or len(t) > len(s):
         return ""
 
-    need = Counter(t)
+    need = Counter(t)           # 每个字符还缺几次，多出来的会变成负数
     missing = len(t)            # 还差多少个字符（按次数算）
-    left = 0
-    start = 0
-    best = float('inf')
+    left = 0                    # 窗口左端
+    start = 0                   # 最优窗口的起点
+    best = float('inf')         # 最优窗口长度，先设成无穷大
 
     for right, ch in enumerate(s):
         if need[ch] > 0:        # 这个字符确实还缺
             missing -= 1
-        need[ch] -= 1
+        need[ch] -= 1           # 需求减一，减成负数就是「多出来的」
 
         while missing == 0:     # 已覆盖 t，尝试缩短
             if right - left + 1 < best:
                 best = right - left + 1
                 start = left
 
-            need[s[left]] += 1
+            need[s[left]] += 1  # 左端字符移出窗口，需求还回去
             if need[s[left]] > 0:
                 missing += 1     # 移除了一个仍然需要的字符
             left += 1
@@ -243,21 +245,21 @@ def find_anagrams(s, p):
     if len(p) > len(s):
         return []
 
-    need = [0] * 26
+    need = [0] * 26                     # p 的字母计数，下标 = 字符编码 - 'a'
     for ch in p:
-        need[ord(ch) - ord('a')] += 1
+        need[ord(ch) - ord('a')] += 1   # ord 取编码，减 a 落到 0..25
 
-    window = [0] * 26
+    window = [0] * 26                   # 当前窗口的字母计数
     ans = []
 
-    for i, ch in enumerate(s):
+    for i, ch in enumerate(s):          # i 是窗口右端
         window[ord(ch) - ord('a')] += 1
 
-        if i >= len(p):
-            window[ord(s[i - len(p)]) - ord('a')] -= 1
+        if i >= len(p):                 # 窗口已经超过 p 的长度
+            window[ord(s[i - len(p)]) - ord('a')] -= 1   # 左端字符出窗
 
-        if window == need:
-            ans.append(i - len(p) + 1)
+        if window == need:              # 两个计数数组相等就是异位词
+            ans.append(i - len(p) + 1)  # 记下窗口起点
 
     return ans
 ```
@@ -283,15 +285,16 @@ def max_sliding_window(nums, k):
     ans = []
 
     for i, x in enumerate(nums):
+        # 队尾比新元素小的，以后都不可能再当最大值，直接弹掉
         while dq and nums[dq[-1]] <= x:
             dq.pop()
-        dq.append(i)
+        dq.append(i)            # 存下标，才能判断有没有滑出窗口
 
         if dq[0] <= i - k:      # 队首已经滑出窗口
             dq.popleft()
 
-        if i >= k - 1:
-            ans.append(nums[dq[0]])
+        if i >= k - 1:              # 窗口第一次填满
+            ans.append(nums[dq[0]]) # 队首就是当前窗口的最大值
 
     return ans
 ```
@@ -306,15 +309,15 @@ def max_sliding_window(nums, k):
 ```python
 def min_sub_array_len(target, nums):
     left = 0
-    total = 0
-    ans = float('inf')
+    total = 0               # 窗口内元素之和
+    ans = float('inf')      # 无穷大表示还没找到
 
     for right, x in enumerate(nums):
-        total += x
+        total += x          # 右端纳入
 
         while total >= target:
-            ans = min(ans, right - left + 1)
-            total -= nums[left]
+            ans = min(ans, right - left + 1)    # 先记下当前长度
+            total -= nums[left]                 # 再试着移出左端
             left += 1
 
     return 0 if ans == float('inf') else ans
@@ -331,20 +334,20 @@ def min_sub_array_len(target, nums):
 
 ```python
 def longest_k_distinct(s, k):
-    count = {}
+    count = {}                  # 字符 -> 窗口内出现次数
     left = 0
     ans = 0
 
     for right, ch in enumerate(s):
-        count[ch] = count.get(ch, 0) + 1
+        count[ch] = count.get(ch, 0) + 1    # 新字符进窗
 
-        while len(count) > k:
+        while len(count) > k:   # 不同字符数就是字典的键数
             count[s[left]] -= 1
             if count[s[left]] == 0:
-                del count[s[left]]
+                del count[s[left]]      # 计数归零要删键，len 才会减少
             left += 1
 
-        ans = max(ans, right - left + 1)
+        ans = max(ans, right - left + 1)    # 此时窗口合法
 
     return ans
 ```
@@ -357,12 +360,12 @@ def longest_k_distinct(s, k):
 
 ```python
 def count_at_most_k(s, k):
-    if k < 0:
+    if k < 0:           # 至多负数个不同字符，没有合法子串
         return 0
 
     count = {}
     left = 0
-    total = 0
+    total = 0           # 累计的合法子串个数
 
     for right, ch in enumerate(s):
         count[ch] = count.get(ch, 0) + 1
@@ -377,6 +380,7 @@ def count_at_most_k(s, k):
 
 
 def count_exactly_k(s, k):
+    # 恰好 k 个 = 至多 k 个 减去 至多 k-1 个
     return count_at_most_k(s, k) - count_at_most_k(s, k - 1)
 ```
 
@@ -446,7 +450,7 @@ def count_exactly_k(s, k):
 def longest_unique(s):
     last = {}                      # 字符 -> 最近出现的位置
     left = 0                       # left 是「被排除的那个字符」的下标
-    ans = result = 0
+    ans = result = 0               # ans 是当前窗口长度，result 是历史最大
 
     for i, ch in enumerate(s):
         if ch not in last:

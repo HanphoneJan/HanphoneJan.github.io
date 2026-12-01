@@ -8,7 +8,7 @@ applicable_to:
   - 排列
   - 子集
   - 棋盘搜索
-last_updated: 2026-10-19
+last_updated: 2026-12-01
 ---
 
 # 回溯
@@ -78,10 +78,10 @@ dfs(当前状态):
 
 ```python
 def subsets(nums):
-    ans = []
-    path = []
+    ans = []        # 所有子集
+    path = []       # 当前路径：已经选过的数
 
-    def dfs(start):
+    def dfs(start):                     # start：本层从哪个下标开始选
         ans.append(path.copy())          # 每个节点都是一个子集
         for i in range(start, len(nums)):
             path.append(nums[i])         # 选
@@ -99,8 +99,8 @@ def subsets(nums):
     ans = []
     path = []
 
-    def dfs(i):
-        if i == len(nums):
+    def dfs(i):                          # i：正在决定第 i 个数选不选
+        if i == len(nums):               # 每个数都决定过了，path 已是完整子集
             ans.append(path.copy())
             return
 
@@ -146,22 +146,22 @@ dfs(0), path=[]
 def permute(nums):
     ans = []
     path = []
-    used = [False] * len(nums)
+    used = [False] * len(nums)      # 记录每个下标是否已在当前排列里
 
     def dfs():
-        if len(path) == len(nums):
+        if len(path) == len(nums):      # 选够 n 个，得到一个排列
             ans.append(path.copy())
             return
 
-        for i in range(len(nums)):
+        for i in range(len(nums)):      # 每层都从全部元素里挑
             if used[i]:
-                continue
+                continue                # 已经在当前排列里，跳过
 
-            used[i] = True
-            path.append(nums[i])
-            dfs()
-            path.pop()
-            used[i] = False
+            used[i] = True              # 做选择：先标记
+            path.append(nums[i])        # 再加进路径
+            dfs()                       # 带着这个选择进入下一层
+            path.pop()                  # 撤销：先退出路径
+            used[i] = False             # 再取消标记
 
     dfs()
     return ans
@@ -186,23 +186,23 @@ def solve_n_queens(n):
     cols = set()                 # 已占用的列
     diag1 = set()                # 已占用的主对角线：r - c
     diag2 = set()                # 已占用的副对角线：r + c
-    board = [['.'] * n for _ in range(n)]
+    board = [['.'] * n for _ in range(n)]      # 棋盘：每行一个字符列表
 
-    def dfs(r):
-        if r == n:
+    def dfs(r):                                 # r 是当前要放皇后的行
+        if r == n:                              # n 行都放好了，得到一个解
             ans.append([''.join(row) for row in board])
             return
 
-        for c in range(n):
+        for c in range(n):                      # 本行逐列试
             if c in cols or (r - c) in diag1 or (r + c) in diag2:
-                continue
+                continue                        # 列或两条对角线被占，放不了
 
-            cols.add(c)
+            cols.add(c)                 # 记录这三样占用
             diag1.add(r - c)
             diag2.add(r + c)
-            board[r][c] = 'Q'
+            board[r][c] = 'Q'           # 落子
 
-            dfs(r + 1)
+            dfs(r + 1)                  # 去下一行
 
             board[r][c] = '.'    # 撤销
             cols.remove(c)
@@ -225,24 +225,24 @@ def partition(s):
     path = []
     n = len(s)
 
-    def is_palindrome(l, r):
+    def is_palindrome(l, r):        # 双指针从两端往中间收
         while l < r:
             if s[l] != s[r]:
-                return False
+                return False        # 有一对不等就不是回文
             l += 1
             r -= 1
-        return True
+        return True                 # 两个指针相遇，全部对上
 
-    def dfs(start):
-        if start == n:
+    def dfs(start):                     # start：这一段还没切的第一个字符
+        if start == n:                  # 切到末尾，path 里是一种完整切法
             ans.append(path.copy())
             return
 
-        for end in range(start, n):
+        for end in range(start, n):     # 枚举这一段的结束位置
             if not is_palindrome(start, end):
-                continue
-            path.append(s[start:end + 1])
-            dfs(end + 1)
+                continue                # 这一段不是回文，换更长的
+            path.append(s[start:end + 1])   # 切片左闭右开，所以写 end + 1
+            dfs(end + 1)                    # 下一段从 end + 1 开始
             path.pop()
 
     dfs(0)
@@ -264,7 +264,7 @@ def combination_sum2(candidates, target):
     path = []
 
     def dfs(start, remain):
-        if remain == 0:
+        if remain == 0:                      # 正好凑够，记录一种组合
             ans.append(path.copy())
             return
 
@@ -292,10 +292,10 @@ def combination_sum2(candidates, target):
 
 ```python
 def permute_unique(nums):
-    nums.sort()
+    nums.sort()                     # 相同的数排在一起，才谈得上跳过前一个
     ans = []
     path = []
-    used = [False] * len(nums)
+    used = [False] * len(nums)      # 记录下标是否已在当前排列里
 
     def dfs():
         if len(path) == len(nums):
@@ -304,14 +304,14 @@ def permute_unique(nums):
 
         for i in range(len(nums)):
             if used[i]:
-                continue
+                continue            # 这个下标已经用过
             if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]:
-                continue
+                continue            # 同一层已经用相同值开过头，跳过
 
-            used[i] = True
+            used[i] = True          # 做选择
             path.append(nums[i])
             dfs()
-            path.pop()
+            path.pop()              # 撤销选择，顺序与上面相反
             used[i] = False
 
     dfs()
@@ -350,7 +350,7 @@ if candidates[i] > remain:
 ```python
 # 从 1..n 中选 k 个
 if n - i + 1 < k - len(path):
-    break
+    break            # 剩下的数不够凑满 k 个，后面的分支更不够
 ```
 
 ### 3. 重复性剪枝
@@ -377,17 +377,17 @@ def combination_sum(candidates, target):
     path = []
 
     def dfs(start, remain):
-        if remain == 0:
+        if remain == 0:                      # 正好凑够，记录一种组合
             ans.append(path.copy())
             return
 
         for i in range(start, len(candidates)):
             if candidates[i] > remain:
-                break
+                break            # 数组已排序，后面的更大，整层都不用试
 
             path.append(candidates[i])
             dfs(i, remain - candidates[i])   # i：允许重复选
-            path.pop()
+            path.pop()                       # 撤销，换下一个起点
 
     dfs(0, target)
     return ans
@@ -410,16 +410,16 @@ def generate_parenthesis(n):
     ans = []
 
     def dfs(path, open_count, close_count):
-        if len(path) == 2 * n:
-            ans.append(path)
+        if len(path) == 2 * n:          # n 对括号一共 2n 个字符
+            ans.append(path)            # 字符串不可变，直接存就行
             return
 
-        if open_count < n:
+        if open_count < n:              # 左括号还没用满
             dfs(path + '(', open_count + 1, close_count)
-        if close_count < open_count:
+        if close_count < open_count:    # 右括号不能多于左括号
             dfs(path + ')', open_count, close_count + 1)
 
-    dfs('', 0, 0)
+    dfs('', 0, 0)       # 从空串、0 个左括号、0 个右括号开始
     return ans
 ```
 
@@ -433,24 +433,24 @@ def generate_parenthesis(n):
 ```python
 def letter_combinations(digits):
     if not digits:
-        return []
+        return []       # 空输入返回空列表，不是空字符串
 
-    phone = {
+    phone = {           # 数字到字母的映射
         '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',
         '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz',
     }
     ans = []
     path = []
 
-    def dfs(i):
-        if i == len(digits):
-            ans.append(''.join(path))
+    def dfs(i):                             # i 是当前处理到第几个数字
+        if i == len(digits):                # 每个数字都选过一个字母了
+            ans.append(''.join(path))       # 字符列表拼成字符串
             return
 
-        for ch in phone[digits[i]]:
-            path.append(ch)
+        for ch in phone[digits[i]]:         # 第 i 个数字对应的所有字母
+            path.append(ch)                 # 选一个字母
             dfs(i + 1)
-            path.pop()
+            path.pop()                      # 撤销，换下一个字母
 
     dfs(0)
     return ans
@@ -470,11 +470,11 @@ def exist(board, word):
 
     def dfs(r, c, i):
         if i == len(word):
-            return True
+            return True         # 单词的每个字符都匹配上了
         if not (0 <= r < rows and 0 <= c < cols):
-            return False
+            return False        # 越界，这条路径走不通
         if board[r][c] != word[i]:
-            return False
+            return False        # 当前字符不对，换方向
 
         saved = board[r][c]
         board[r][c] = '#'                 # 标记当前路径已使用
