@@ -374,6 +374,25 @@ React root 里：
   `theme.ts` 的 `lightTheme` / `darkTheme` 指向线上绝对地址；升级 hope 时
   同步更新这两个文件。
 
+### 窄屏：代码块不顶边，运行条别自己顶边
+
+hope 在 `@media (max-width: $mobile)` 里让代码块全宽的规则是
+`#content > div[class*="language-"] { margin-inline: -1.5rem }`（同一块里把
+`--code-border-radius` 归零），**但本站页面里没有 `#content`** —— 正文在
+`[vp-content]` 里的 `#markdown-content` 中，所以这条规则在 <=419px **不生效**：
+代码块仍是内容列宽度（左右各 1.5rem 内边距），圆角还是 6px。实测 390px 下
+代码块 x=24 / 宽 342。
+
+运行条（`src/components/training/pyrunner/styles.module.css` 的 `.bar`）曾照那条
+规则写了一份 `margin-inline: -1.5rem` + `border-radius: 0`，结果只有它自己越过
+代码块 24px、左右贴到屏幕边，按钮离屏幕边只剩 1.25rem；`inline` 版
+（`--bar-x: 0`）的结果卡片更是横穿整屏。已删，现在运行条宽度由 `.react-mount`
+给出，与代码块重合。
+
+要让窄屏真的全宽，得在 `index.scss` 里给
+`#markdown-content > div[class*="language-"]` 补 `margin-inline: -1.5rem`，
+并**同时**给运行条补同样的偏移；只改一侧必然错位。
+
 ### 切页性能：代码块的 `content-visibility`
 
 长文档切页的耗时几乎全在 **layout / style**，不在脚本：4 倍 CPU 节流下切一篇

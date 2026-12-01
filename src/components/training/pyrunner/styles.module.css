@@ -24,8 +24,13 @@
  * 所以这里显式取 `--code-c-bg` 才和上面的代码块是同一块颜色，
  * 底部的两个圆角也要自己补（代码块只有上面两个角）。
  *
- * 移动端跟随主题：`--code-border-radius` 在 <=419px 归零、代码块本身
- * `margin-inline: -1.5rem` 顶到屏幕边，运行条也一起顶边（见文件末尾）。
+ * 移动端**不要**让运行条自己顶边。hope 的顶边规则是
+ * `#content > div[class*="language-"] { margin-inline: -1.5rem }`，
+ * 而本站页面里没有 `#content` —— 正文在 `[vp-content]` 里的 `#markdown-content`
+ * 中，所以代码块在窄屏上仍然是内容列的宽度、圆角也还是 6px。
+ * 运行条曾经照那条（不生效的）规则写了一份 `-1.5rem`，结果只有它自己越过
+ * 代码块 24px、左右顶到屏幕边，`inline` 版的结果卡片也跟着横穿整屏。
+ * 现在不写任何移动端横向偏移，宽度由 `.react-mount` 给出，和代码块重合。
  */
 
 .bar {
@@ -804,16 +809,4 @@ button.editorStatus:hover {
 .cmErrorLine {
   background: color-mix(in srgb, var(--vp-c-red-text, #c53030) 20%, transparent);
   box-shadow: inset 2px 0 0 var(--vp-c-red-text, #c53030);
-}
-
-/*
- * 移动端：主题在 <=419px 把代码块顶到屏幕边（`#content > div[class*=language-]`
- * 的 `margin-inline: -1.5rem`）并把圆角归零，运行条跟它一起走，
- * 否则会出现「代码顶边、按钮缩在中间」的错位。
- */
-@media (width <= 419px) {
-  .bar {
-    margin-inline: -1.5rem;
-    border-radius: 0;
-  }
 }
