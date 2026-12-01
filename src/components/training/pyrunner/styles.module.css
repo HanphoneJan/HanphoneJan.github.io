@@ -224,6 +224,12 @@
   display: flex;
   gap: 0.4rem;
   align-items: flex-start;
+  /*
+   * 输入框与「▶ 运行」同一高度：`--field-h` = 一行文字 + 上下内边距 + 边框。
+   * 只对齐左边框那一行；stdin 涨到 2~4 行时按钮留在顶部（align-items: flex-start）。
+   */
+  --field-h: 1.75rem;
+  --field-pad-y: 0.2rem;
   padding: 0.4rem var(--bar-x) 0;
   /* rtl:ignore */
   direction: ltr;
@@ -234,11 +240,12 @@
   flex: 1 1 14rem;
   min-width: 0;
   max-width: 38rem;
-  padding: 0.34rem 0.55rem;
+  box-sizing: border-box;
+  padding: var(--field-pad-y, 0.2rem) 0.55rem;
   font: inherit;
   font-family: var(--code-font-family, monospace);
   font-size: 1em;
-  line-height: 1.45;
+  line-height: 1.35;
   color: inherit;
   background: color-mix(in srgb, currentColor 5%, transparent);
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -258,16 +265,21 @@
 
 .args {
   composes: field;
-  height: 1.75rem;
+  height: var(--field-h);
 }
 
 /* stdin 可能是多行（HJ24：先一个 n，再一行数组），必须能装下换行 */
 .stdin {
   composes: field;
-  min-height: 1.75rem;
+  min-height: var(--field-h);
   overflow: auto;
   white-space: pre;
   resize: vertical;
+}
+
+/* 「▶ 运行」和输入框同高：.primary 是 1.65rem、.secondary 是 1.75rem，这里统一 */
+.custom > button {
+  height: var(--field-h);
 }
 
 .customRun {
