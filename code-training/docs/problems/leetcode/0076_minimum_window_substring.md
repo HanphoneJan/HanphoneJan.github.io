@@ -91,7 +91,7 @@ class Solution:
 
 四个位置与上面的推理一一对应：`for right` 是扩张；`while cnt_s >= cnt_t` 是覆盖判定；`if right - left < ans_right - ans_left` 是「在所有 `r_min(l)` 里取最短」；`cnt_s[s[left]] -= 1; left += 1` 是收缩。
 
-`Counter` 的 `>=` 语义正是「每个键都不少于」，读起来和定义一模一样。但它的实现是逐个键比较，代价 `O(|Σ|)` 而不是 `O(1)`，而这里把它放在了最内层循环。字符集限定为 ASCII 时这算常数，所以常见写法是 `O(|s| + |t|)`；严格算应该是 `O(|s| × |Σ|)`。
+`Counter` 的 `>=` 语义正是「每个键都不少于」，读起来和定义一模一样。但它的实现是逐个键比较，代价 `O(|Σ|)` 而不是 `O(1)`，而这里把它放在了最内层循环。字符集限定为 ASCII（American Standard Code for Information Interchange，美国信息交换标准代码）时这算常数，所以常见写法是 `O(|s| + |t|)`；严格算应该是 `O(|s| × |Σ|)`。
 
 ### 方法二：用「还缺几个字符」计数，把判定降到 O(1)
 

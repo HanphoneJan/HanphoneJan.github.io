@@ -17,7 +17,7 @@ date_reviewed: []
 
 # 六位数全排列的 p 次幂（后六位最大值）
 
-> 微众银行笔试编程题 · ACM 模式（stdin/stdout）
+> 微众银行笔试编程题 · ACM（Association for Computing Machinery，美国计算机学会）模式（stdin/stdout）
 
 ## 题目描述
 

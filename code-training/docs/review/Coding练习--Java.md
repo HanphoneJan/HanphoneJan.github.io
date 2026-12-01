@@ -7,23 +7,23 @@ last_updated: 2026-11-20
 
 > 机考与笔试用的 Java 手册。假设你会 C 或 Python，但 Java 写得少：**先讲清楚一个东西是什么、为什么长这样，再给能直接用的代码**。
 >
-> 每块都是完整程序（`public class Main`），可以粘进 OJ。交付前 `pnpm check:java` 会逐块 `javac -Xlint:all -Werror` 并运行。
+> 每块都是完整程序（`public class Main`），可以粘进 OJ（Online Judge，在线评测系统）。交付前 `pnpm check:java` 会逐块 `javac -Xlint:all -Werror` 并运行。
 >
 > 代码按「方法说明 + 逐行注释」写：不熟 Java 时，`List<Integer>` 这种类型、`Integer.valueOf` 这种调用本身就是需要解释的内容。
 >
-> 语法按 **JDK 8**：不用 `var`、`record`、`List.of`，牛客/华为机考等评测机基本都在这条线上。
+> 语法按 **JDK（Java Development Kit，Java 开发工具包）8**：不用 `var`、`record`、`List.of`，牛客/华为机考等评测机基本都在这条线上。
 
 ## 零、先建立 Java 的心智模型
 
 不熟悉 Java 时，最容易犯的错不是语法，而是**用 C 的直觉去猜 Java 的行为**：以为 `==` 比较的是值、以为把对象传进方法能改掉外面的变量、以为 `String` 拼接是原地修改。这一章先把这几个底层约定立住，后面所有章节都建立在这上面。
 
-### 从源码到运行：JVM 替你做了什么
+### 从源码到运行：JVM（Java Virtual Machine，Java 虚拟机）替你做了什么
 
 Java 源码先由 `javac` 编译成**字节码**（`.class` 文件），再由 JVM 解释/即时编译执行。这个中间层带来三个和 C 完全不同的结果：
 
 | 事情 | C | Java |
 |---|---|---|
-| 内存 | `malloc/free` 手动管理 | 对象在堆上分配，GC 回收，没有 `free` |
+| 内存 | `malloc/free` 手动管理 | 对象在堆上分配，GC（Garbage Collection，垃圾回收）回收，没有 `free` |
 | 数组越界 | 未定义行为，可能读到别的变量 | 抛 `ArrayIndexOutOfBoundsException`，程序当场停 |
 | 指针 | 有地址、能做指针运算 | 只有**引用**，不能加减，也不能转成整数 |
 | 字符串 | `char*` + `'\0'` | `String` 对象，不可变，带长度 |
@@ -99,7 +99,7 @@ public class Main {
 
 > 规则很简单：**比较内容一律用 `equals`，`==` 只用来比基本类型和判断 `null`**。这条规则在 `String`、`Integer`、自定义对象上都成立。
 
-### Java 在 OJ 上的易错点速查
+### Java 在 OJ（Online Judge，在线评测系统）上的易错点速查
 
 上面三条约定能解释下面一半的坑，剩下的是 OJ 特有的输入输出与性能问题。
 
@@ -110,7 +110,7 @@ public class Main {
 | `Arrays.asList(a).add(x)` | 返回定长视图，抛 `UnsupportedOperationException` | `new ArrayList<>(Arrays.asList(a))` |
 | `list.remove(1)`（`List<Integer>`） | 删的是下标 1，不是值为 1 的元素 | `list.remove(Integer.valueOf(1))` |
 | `Arrays.sort(int[], comparator)` | 编译不过：基本类型数组不支持自定义比较器 | 转 `Integer[]`，或换一种排法 |
-| 用 `Scanner` 读 1e5 行 | 逐字符解析 + 正则，容易 TLE | `BufferedReader` + `StringTokenizer` |
+| 用 `Scanner` 读 1e5 行 | 逐字符解析 + 正则，容易 TLE（Time Limit Exceeded，超出时间限制） | `BufferedReader` + `StringTokenizer` |
 | 循环里 `s += c` | 每次新建字符串，O(n²) | `StringBuilder.append` |
 | `-7 / 2`、`-7 % 2` | 得 `-3`、`-1`（向零取整），不是 Python 的 `-4`、`1` | 要向下取整用 `Math.floorDiv / floorMod` |
 | `char c = 'a'; int x = c + 1;` | `x` 是 98，不是 `'b'` | 结果转回 `(char)(c + 1)` |
@@ -126,7 +126,7 @@ Java 的读入之所以让人困惑，是因为它比 C 多了两层：`System.i
 
 `Scanner` 把上面三步全包了：它按分隔符找 token，能用正则匹配，还能直接 `nextInt()`。代价是**每读一个数都要走一遍模式匹配和字符串处理**，而且默认缓冲区很小。数据量到 1e5 时，解析本身就比算法还慢。
 
-它适合签到题、行数不多的题。写法上唯一要注意的是用 `hasNextInt()` 判 EOF，而不是捕获异常：
+它适合签到题、行数不多的题。写法上唯一要注意的是用 `hasNextInt()` 判 EOF（End Of File，文件末尾），而不是捕获异常：
 
 ```java
 import java.util.Scanner;   // Scanner 在 java.util 包里，必须显式导入
@@ -285,7 +285,7 @@ public class Main {
 ```
 
 > `new BigDecimal(0.1)` 会把 `0.1` 的二进制近似值完整带进来，结果是 `0.1000000000000000055511151231257827…`。**构造 `BigDecimal` 一律传字符串。**
-## 二、容器与常用 API
+## 二、容器与常用 API（Application Programming Interface，应用程序编程接口）
 
 Java 的集合框架不是一堆孤立的类，而是「**接口约定行为，实现决定代价**」。同样是 `List`，`ArrayList` 和 `LinkedList` 的接口完全一样，底层一个是连续数组、一个是分散节点，于是随机访问和中间插入的复杂度正好相反。不熟 Java 时最重要的是先记住这张对应表：
 
@@ -297,7 +297,7 @@ Java 的集合框架不是一堆孤立的类，而是「**接口约定行为，�
 | `Map` | `LinkedHashMap` | 哈希表 + 双向链表 | 要保留插入顺序 |
 | `Map` | `TreeMap` | 红黑树 | 要按 key 有序、找前驱后继 |
 | `Set` | `HashSet` / `TreeSet` | 复用对应的 Map | 去重 / 有序去重 |
-| `Queue` | `ArrayDeque` | 循环数组 | 队列、栈、BFS |
+| `Queue` | `ArrayDeque` | 循环数组 | 队列、栈、BFS（Breadth-First Search，广度优先搜索） |
 | `Queue` | `PriorityQueue` | 二叉堆（数组） | 取最值、Top K |
 
 ### 数组与 `Arrays`：连续内存带来的能力
@@ -815,7 +815,7 @@ public class Main {
 
 ### 栈与队列（手写）
 
-栈是后进先出（LIFO），队列是先进先出（FIFO）。用数组实现栈很简单，一个 `top` 指针就够；队列麻烦在**出队后前面的空间空着却不能用**，所以实际都用循环队列：`head` 和 `size` 配合取模，走到末尾自动回到开头。
+栈是后进先出（Last In First Out，LIFO），队列是先进先出（First In First Out，FIFO）。用数组实现栈很简单，一个 `top` 指针就够；队列麻烦在**出队后前面的空间空着却不能用**，所以实际都用循环队列：`head` 和 `size` 配合取模，走到末尾自动回到开头。
 
 ```java
 public class Main {
@@ -1147,9 +1147,9 @@ public class Main {
 
 ### 树（Tree）
 
-树是一种「一个节点可以有多个孩子、但只有一个父亲」的结构。机考里 90% 是二叉树，核心约定只有一条：**左子树所有值 < 根 < 右子树所有值**（BST）。有了这条约定，查找时每比较一次就能排除一半子树，平均 O(log n)。
+树是一种「一个节点可以有多个孩子、但只有一个父亲」的结构。机考里 90% 是二叉树，核心约定只有一条：**左子树所有值 < 根 < 右子树所有值**（Binary Search Tree，BST）。有了这条约定，查找时每比较一次就能排除一半子树，平均 O(log n)。
 
-但 BST 不保证平衡。按 `1,2,3,4,5` 的顺序插入，树会退化成一条向右的链，查找回到 O(n)。AVL 树用**平衡因子**（左子树高 − 右子树高）监控这件事：任何节点的平衡因子绝对值超过 1，就用旋转把高度差拉回来。
+但 BST（Binary Search Tree）不保证平衡。按 `1,2,3,4,5` 的顺序插入，树会退化成一条向右的链，查找回到 O(n)。AVL（Adelson-Velsky and Landis Tree，自平衡二叉搜索树）用**平衡因子**（左子树高 − 右子树高）监控这件事：任何节点的平衡因子绝对值超过 1，就用旋转把高度差拉回来。
 
 旋转改的是三条边，不是节点的值。以右旋为例：`y` 的左孩子 `x` 升上来当根，`y` 变成 `x` 的右孩子，`x` 原来的右子树 `T2` 挂到 `y` 的左边——因为 `T2` 的所有值都在 `x` 和 `y` 之间，位置只能在这里。
 
@@ -1559,7 +1559,7 @@ public class Main {
 }
 ```
 
-> Dijkstra 不能处理负权边：负边会让「已经确定的点」还能被更短的路径更新，而算法此时已经不再看它。负权用 Bellman-Ford / SPFA。
+> Dijkstra 不能处理负权边：负边会让「已经确定的点」还能被更短的路径更新，而算法此时已经不再看它。负权用 Bellman-Ford / SPFA（Shortest Path Faster Algorithm，队列优化的 Bellman-Ford 算法）。
 
 #### 拓扑排序（Kahn）
 
@@ -2282,11 +2282,11 @@ public class Main {
 }
 ```
 
-> 贪心题先找反例：如果能构造出「局部最优不是全局最优」的例子，就说明这题需要 DP 或搜索。
+> 贪心题先找反例：如果能构造出「局部最优不是全局最优」的例子，就说明这题需要 DP（Dynamic Programming，动态规划）或搜索。
 
 ### 动态规划
 
-DP 适用于两个条件同时成立的问题：**最优子结构**（大问题的最优解由小问题的最优解拼出来）和**重叠子问题**（同样的子问题会被反复用到）。它把递归的重复计算换成一张表，用空间换时间。
+DP（Dynamic Programming，动态规划）适用于两个条件同时成立的问题：**最优子结构**（大问题的最优解由小问题的最优解拼出来）和**重叠子问题**（同样的子问题会被反复用到）。它把递归的重复计算换成一张表，用空间换时间。
 
 写 DP 固定四步：
 
@@ -2417,9 +2417,9 @@ public class Main {
 
 ### 字符串算法
 
-`String.indexOf` 已经是优化过的子串查找，但它只返回第一个位置。要输出所有匹配（尤其是重叠匹配）时，需要 KMP。
+`String.indexOf` 已经是优化过的子串查找，但它只返回第一个位置。要输出所有匹配（尤其是重叠匹配）时，需要 KMP（Knuth-Morris-Pratt，字符串匹配算法）。
 
-KMP 的核心是一张 `lps` 表：`lps[i]` 表示 `pat[0..i]` 的**最长相等前后缀**长度。匹配失败时，已经匹配上的那一段前缀里，有一部分可以复用为后缀，于是模式串指针不用回到 0，直接跳到 `lps[j-1]`。这就是它比 BF 快的原因。
+KMP 的核心是一张 `lps` 表：`lps[i]` 表示 `pat[0..i]` 的**最长相等前后缀**长度。匹配失败时，已经匹配上的那一段前缀里，有一部分可以复用为后缀，于是模式串指针不用回到 0，直接跳到 `lps[j-1]`。这就是它比 BF（Brute Force，暴力枚举）快的原因。
 
 ```java
 import java.util.ArrayList;
@@ -2527,7 +2527,7 @@ O(n) 描述的是**输入规模变大时，耗时的增长趋势**，不是具�
 | ≤ 10 | O(n!) | 全排列、暴力搜索 |
 | ≤ 20 | O(2ⁿ) | 子集枚举、状态压缩 DP |
 | ≤ 100 | O(n³) | Floyd、区间 DP |
-| ≤ 1000 | O(n²) | 01 背包、LCS、朴素 Dijkstra |
+| ≤ 1000 | O(n²) | 01 背包、LCS（Longest Common Subsequence，最长公共子序列）、朴素 Dijkstra |
 | ≤ 1e5 | O(n log n) | 排序、二分、堆、Kruskal |
 | ≤ 1e6 | O(n) | 前缀和、双指针、单调栈、哈希 |
 | ≤ 1e8 | O(n)，常数要小 | 单层循环、位运算；Java 要避开装箱 |

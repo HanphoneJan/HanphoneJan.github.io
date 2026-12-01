@@ -16,7 +16,7 @@ date_reviewed: []
 
 # 加油站问题（最少停靠加油次数）
 
-> 顺丰科技笔试编程题 · ACM 模式（stdin/stdout）
+> 顺丰科技笔试编程题 · ACM（Association for Computing Machinery，美国计算机学会）模式（stdin/stdout）
 > 原题：[LeetCode 871 最低加油次数](https://leetcode.cn/problems/minimum-number-of-refueling-stops/)
 
 ## 题目描述
@@ -365,8 +365,8 @@ Python 的 `heapq` 是最小堆。要模拟大根堆，必须**存负数**：`he
 ## 扩展思考
 
 - **原题 LeetCode 871：** 输入为 `(target, startFuel, stations)` 数组形式，解法与本例完全一致。
-- **类似 POJ 2431 丛林探险：** 同样是"一维路径最少加油次数"，不同的是终点油量必须严格到达，且以"每停靠加油一次"计数，思路相通。
-- **动态规划版的价值：** 如果数据规模较大（`n` 达到 10⁵），O(n²) 的 DP 会超时，贪心 + 堆的 O(n log n) 才是正解；面试中两种解法都应能讲清楚。
+- **类似 POJ（Peking University Online Judge，北京大学在线评测系统）2431 丛林探险：** 同样是"一维路径最少加油次数"，不同的是终点油量必须严格到达，且以"每停靠加油一次"计数，思路相通。
+- **动态规划版的价值：** 如果数据规模较大（`n` 达到 10⁵），O(n²) 的 DP（Dynamic Programming）会超时，贪心 + 堆的 O(n log n) 才是正解；面试中两种解法都应能讲清楚。
 - **变体：** 若"每个加油站最多加固定量的油"或"油箱有上限"，问题性质改变，需改用别的策略（如把"油量"与"位置"结合考虑）。
 
 ---

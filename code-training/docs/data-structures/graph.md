@@ -100,7 +100,7 @@ for x, y, w in weighted_edges:
 - **节点编号不一定是 0..n−1**：可能是 1..n、也可能是字符串，改用 `defaultdict(list)`；
 - **n 要按编号集合定**：`max_node + 1`，少一格就 IndexError。
 
-## 遍历一：BFS
+## 遍历一：BFS（Breadth-First Search，广度优先搜索）
 
 广度优先搜索（breadth-first search，BFS）用队列：从起点出发，先访问距离为 1 的节点，再访问距离为 2 的，逐层扩散。它的关键性质是**第一次到达某节点时走的就是最少的边数**——队列先入先出，距离近的节点必然先出队。这也是它只在无权图（或等权图）上成立的原因。
 
@@ -146,7 +146,7 @@ def bfs(n, edges, start):
 
 要输出**具体路径**，就再记一个 `parent[y] = x`，从终点沿 `parent` 一路回溯到起点，再反向取序。
 
-## 遍历二：DFS
+## 遍历二：DFS（Depth-First Search，深度优先搜索）
 
 深度优先搜索（depth-first search，DFS）用栈（递归或显式栈）：沿一条路径深入到底，无法继续时回溯换分支。
 
@@ -259,7 +259,7 @@ def numIslands(grid):
 | BFS | O(n + m) | 无权图 |
 | 0-1 BFS | O(n + m) | 边权只有 0 / 1 |
 | Dijkstra（堆优化） | O((n + m) log n) | **边权非负（最常用）** |
-| Bellman-Ford / SPFA（队列优化的 Bellman-Ford） | O(n · m) | 允许负权，可检测负环 |
+| Bellman-Ford / SPFA（Shortest Path Faster Algorithm，队列优化的 Bellman-Ford 算法） | O(n · m) | 允许负权，可检测负环 |
 | Floyd | O(n³) | 多源：任意两点对的最短路 |
 
 ### Dijkstra
@@ -454,7 +454,7 @@ def topological_sort_dfs(n, edges):
 
 三色标记是有向图环检测的通用做法：无向图判「邻居已访问且不是父节点」，有向图判「邻居标记为 1（仍在当前递归路径上）」——因为反向边在「路径」里，不在「访问过」里。
 
-### 拓扑序作为 DP 的遍历顺序
+### 拓扑序作为 DP（Dynamic Programming，动态规划）的遍历顺序
 
 DAG 上的最优路径（最长链、课程表两问 207 / 210、并行课程 1136）要求「依赖先算」，这个顺序就是拓扑序：
 

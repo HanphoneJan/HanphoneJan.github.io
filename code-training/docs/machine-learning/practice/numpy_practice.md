@@ -9,7 +9,7 @@ _synced: true
 在神经网络中最常用的操作串起来：**数据表示 → 线性代数 → 激活函数 → 损失
 → 梯度 → 预处理 → 批量处理**。
 
-适合初学者快速掌握 NumPy 的核心 API
+适合初学者快速掌握 NumPy 的核心 API（Application Programming Interface，应用程序编程接口）
 以及它们在前向传播、反向传播中的角色。
 
 ``` python

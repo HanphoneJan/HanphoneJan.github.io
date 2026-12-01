@@ -21,7 +21,7 @@ date_reviewed: []
 ## 题目描述
 
 你的核心任务是根据公司的《订阅与服务层级协议》为客户计算订阅费用。
-你需要写一个 Prompt，把用户的输入转换成规定的 JSON 格式。
+你需要写一个 Prompt，把用户的输入转换成规定的 JSON（JavaScript Object Notation，JavaScript 对象表示法）格式。
 
 **知识库素材（Knowledge Base）——《SyncFlow 订阅与服务层级协议 (v4.0)》**
 

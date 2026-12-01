@@ -90,7 +90,7 @@ for i in range(n):
 
 O(n²)，能过小数据，但还有更好的办法。
 
-### 第三步：Kadane 线性 DP（最优）
+### 第三步：Kadane 线性 DP（Dynamic Programming，动态规划，最优）
 
 设 `cur` 为「以当前元素结尾的最大子数组和」。对每个新元素 x，只有两种选择：
 

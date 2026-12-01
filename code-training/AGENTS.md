@@ -222,6 +222,7 @@
 - [ ] 是否列出了易错点？
 - [ ] 是否面向初学者，没有跳过关键步骤？
 - [ ] 加粗有没有写成 `** 加粗**`（`**` 后跟空格，星号会原样显示）？`pnpm test:bold` 会扫出来
+- [ ] 缩写首次出现处有没有写「英文全称 + 中文」（`LIS（Longest Increasing Subsequence，最长递增子序列）`）？`pnpm test:abbr` 按 `scripts/abbr-glossary.mjs` 的词表扫
 - [ ] 转移方程、闭式解有没有塞进代码块？公式用 `$$` / `$...$`，`pnpm test:math` 会扫出来
 - [ ] 机械复查：`python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py code-training/docs/patterns --comments`（报「代码后才出现解释」和「没有注释覆盖」的候选行）
 

@@ -45,7 +45,7 @@ date_reviewed: []
 
 把空位写成 `"null"` 之后，前序或层序都能唯一还原：读到一个值时建节点，读到 `"null"` 就返回空，序列与树一一对应。两种遍历的差别只在「先补哪个空位」的顺序。
 
-### 手法一：前序 DFS
+### 手法一：前序 DFS（Depth-First Search，深度优先搜索）
 
 序列化就是前序遍历，遇到空节点写 `"null"`：
 
@@ -81,7 +81,7 @@ def deserialize(data):
 
 `dfs()` 的返回顺序与写入顺序严格对应，所以不需要额外记录「当前处理到第几个」——迭代器本身就是那个位置。
 
-### 手法二：BFS 层序
+### 手法二：BFS（Breadth-First Search，广度优先搜索）层序
 
 层序把「每个节点的两个孩子」按队列顺序排开，空孩子写 `"null"`：
 
@@ -221,5 +221,5 @@ DFS 版用 `vals[0]` 而不用迭代器（或每次递归重新 `split`），读
 
 ## 相关题目
 
-- [449. 序列化和反序列化二叉搜索树](https://leetcode.cn/problems/serialize-and-deserialize-bst/)：可利用 BST 的大小关系省掉空位
+- [449. 序列化和反序列化二叉搜索树](https://leetcode.cn/problems/serialize-and-deserialize-bst/)：可利用 BST（Binary Search Tree）的大小关系省掉空位
 - [428. 序列化和反序列化 N 叉树](https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/)：每个节点记录孩子数量

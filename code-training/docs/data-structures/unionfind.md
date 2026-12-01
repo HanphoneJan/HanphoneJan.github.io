@@ -187,7 +187,7 @@ def findCircleNum(isConnected: list[list[int]]) -> int:
     return uf.cc                   # ④ 剩下的块数就是省数
 ```
 
-DFS/BFS 也能解：需要 `visited` 数组，且每发现一个未访问城市就发起一次遍历。并查集沿边去 merge、直接读 `cc`，代码量最少，也不用「重新找起点」的逻辑。
+DFS（Depth-First Search，深度优先搜索）/BFS（Breadth-First Search，广度优先搜索）也能解：需要 `visited` 数组，且每发现一个未访问城市就发起一次遍历。并查集沿边去 merge、直接读 `cc`，代码量最少，也不用「重新找起点」的逻辑。
 
 ## 题型二：冗余连接（684，环检测）
 

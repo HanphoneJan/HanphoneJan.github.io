@@ -29,7 +29,7 @@ source myenv/bin/activate # linux
 uv 是由 Astral 公司开发的新一代 Python 包管理器，旨在解决传统工具（如 pip、conda）在速度、可靠性和易用性上的痛点，其核心定位是 “更快、更高效的 Python 依赖管理工具”。
 
 - 兼容 pip 的核心功能（如安装、卸载、升级包），同时支持虚拟环境管理（替代 venv 或 virtualenv）
-- 支持 `pyproject.toml` 规范（PEP 621），统一管理项目元数据和依赖，替代传统的 `setup.py` 和 `requirements.txt`。
+- 支持 `pyproject.toml` 规范（Python Enhancement Proposal 621，第 621 号 Python 增强提案），统一管理项目元数据和依赖，替代传统的 `setup.py` 和 `requirements.txt`。
 -  `uv.lock` 文件（类似 npm 的 `package-lock.json`），
 - 可直接读取 `requirements.txt` 文件，平滑迁移现有项目，无需修改依赖声明格式。
 
@@ -251,7 +251,7 @@ Jupyter Notebook 主要是安装后需要启动 jupyter 内核 然后通过网�
 
 一个基于 ipython 的集文本、图片、代码于一体的轻量级文本编译器。
 
-安装 anaconda 时就自带 jupyter notebook，但是 jupyter notebook 中 base 环境的内核，我们需要让 jupyter-notebook 中与 anaconda 一样有不同的虚拟环境及对应的内核。JupyterLab 是一个相对 notebook 更强大的 IDE。
+安装 anaconda 时就自带 jupyter notebook，但是 jupyter notebook 中 base 环境的内核，我们需要让 jupyter-notebook 中与 anaconda 一样有不同的虚拟环境及对应的内核。JupyterLab 是一个相对 notebook 更强大的 IDE（Integrated Development Environment，集成开发环境）。
 
 ```shell
 conda install juypter
@@ -434,7 +434,7 @@ with open(file_name, 'r', encoding='utf-8', errors='replace') as f:
 
 ## 基础
 
-| 字符 | ASCII    | Unicode           | UTF-8                      |
+| 字符 | ASCII（American Standard Code for Information Interchange，美国信息交换标准代码） | Unicode           | UTF-8（Unicode Transformation Format 8-bit，8 位 Unicode 转换格式） |
 | ---- | -------- | ----------------- | -------------------------- |
 | A    | 01000001 | 00000000 01000001 | 01000001                   |
 | 中   |          | 01001110 00101101 | 11100100 10111000 10101101 |
@@ -1139,7 +1139,7 @@ class Student(object):
 ```
 
 完全动态调用的特性的作用就是，可以针对完全动态的情况作调用。
-如果要写 SDK，给每个 URL 对应的 API 都写一个方法，那得累死，而且，API 一旦改动，SDK 也要改。
+如果要写 SDK，给每个 URL（Uniform Resource Locator，统一资源定位符）对应的 API（Application Programming Interface，应用程序编程接口）都写一个方法，那得累死，而且，API 一旦改动，SDK 也要改。
 利用完全动态的 `__getattr__`，我们可以写出一个链式调用：
 
 ```python
@@ -1412,7 +1412,7 @@ if __name__=='__main__':
 $ python mydict2.py
 ```
 
-## IO 编程
+## IO（Input/Output，输入输出）编程
 
 ### 读写文件
 
@@ -1527,7 +1527,7 @@ f.close()
 d
 ```
 
-#### JSON
+#### JSON（JavaScript Object Notation，JavaScript 对象表示法）
 
 Python 内置的 `json`模块提供了非常完善的 Python 对象到 JSON 格式的转换。
 
@@ -1570,7 +1570,7 @@ print(json.loads(json_str, object_hook=dict2student))
 
 ## 进程与线程
 
-计算密集型任务的特点是要进行大量的计算，消耗 CPU 资源，比如计算圆周率、对视频进行高清解码等等，全靠 CPU 的运算能力。这种计算密集型任务虽然也可以用多任务完成，但是任务越多，花在任务切换的时间就越多，CPU 执行任务的效率就越低，所以，要最高效地利用 CPU，计算密集型任务同时进行的数量应当等于 CPU 的核心数。
+计算密集型任务的特点是要进行大量的计算，消耗 CPU（Central Processing Unit，中央处理器）资源，比如计算圆周率、对视频进行高清解码等等，全靠 CPU 的运算能力。这种计算密集型任务虽然也可以用多任务完成，但是任务越多，花在任务切换的时间就越多，CPU 执行任务的效率就越低，所以，要最高效地利用 CPU，计算密集型任务同时进行的数量应当等于 CPU 的核心数。
 
 计算密集型任务由于主要消耗 CPU 资源，因此，代码运行效率至关重要。Python 这样的脚本语言运行效率很低，完全不适合计算密集型任务。对于计算密集型任务，最好用 C 语言编写。
 
@@ -1773,7 +1773,7 @@ PyTorch
 
 #### 数据处理与扩展
 
-NumPy & Pandas 数值计算（矩阵运算）和结构化数据处理（CSV/Excel 读取、清洗）的基础库。
+NumPy & Pandas 数值计算（矩阵运算）和结构化数据处理（CSV 与 Excel 读取、清洗；CSV 即 Comma-Separated Values，逗号分隔值）的基础库。
 OpenCV 图像处理库，支持图像增强、特征提取，常用于计算机视觉预处理。
 XGBoost/LightGBM 梯度提升树框架，适用于结构化数据的高效分类和回归任务（如 Kaggle 竞赛
 

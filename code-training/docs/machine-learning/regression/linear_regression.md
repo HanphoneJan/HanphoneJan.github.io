@@ -110,8 +110,8 @@ model = LinearRegressionModel()
 
 ### 4. 定义损失函数与优化器
 
-- **损失函数**：均方误差（MSE）$J = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2$，衡量预测与真实的差距
-- **优化器**：随机梯度下降（SGD），学习率
+- **损失函数**：均方误差（Mean Squared Error，MSE）$J = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2$，衡量预测与真实的差距
+- **优化器**：随机梯度下降（Stochastic Gradient Descent，SGD），学习率
   `lr=0.01`，决定每次参数更新的步长
 
 ``` python

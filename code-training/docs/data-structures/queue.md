@@ -50,7 +50,7 @@ q.popleft()          # ③ 出队：从队头弹出，仍是 O(1)
 # 反例：list.pop(0) 是 O(n)——每出队一次，后面的元素全体前移一格
 ```
 
-`collections.deque` 底层是「块状双向链表」，两端操作都是 O(1)——Python 的 BFS 模板因此永远写 `deque` 而不写 `list.pop(0)`。
+`collections.deque` 底层是「块状双向链表」，两端操作都是 O(1)——Python 的 BFS（Breadth-First Search，广度优先搜索）模板因此永远写 `deque` 而不写 `list.pop(0)`。
 
 ## 队列家族
 
@@ -123,7 +123,7 @@ enQueue(4)  buf[0]=4, rear=1, size=3
 
 ### 双端队列与单调队列
 
-deque 两端都能进出——只用右端即栈，右进左出即队列。它的「独有题型」是**单调队列**（见下）。其余常用 API：`appendleft`（左端入）、`pop`（右端出）、`rotate(k)`（整体旋转）、`extend`（右端批量入），以及建队时的 `maxlen` 上限。
+deque 两端都能进出——只用右端即栈，右进左出即队列。它的「独有题型」是**单调队列**（见下）。其余常用 API（Application Programming Interface，应用程序编程接口）：`appendleft`（左端入）、`pop`（右端出）、`rotate(k)`（整体旋转）、`extend`（右端批量入），以及建队时的 `maxlen` 上限。
 
 ### 优先队列
 

@@ -290,7 +290,7 @@ cnt_s[s[left]] -= 1
 
 ### 1. 如果字符集扩大？
 
-如果包含所有 ASCII 字符，数组大小设为 128 或 256 即可，依然是 O(1) 空间。
+如果包含所有 ASCII（American Standard Code for Information Interchange，美国信息交换标准代码）字符，数组大小设为 128 或 256 即可，依然是 O(1) 空间。
 
 ### 2. 如果要求返回所有异位词本身？
 

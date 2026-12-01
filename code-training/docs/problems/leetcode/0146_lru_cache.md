@@ -20,7 +20,7 @@ date_reviewed: []
 
 ## 题目描述
 
-请你设计并实现一个满足 [LRU (最近最少使用) 缓存](https://baike.baidu.com/item/LRU) 约束的数据结构。
+请你设计并实现一个满足 [LRU 缓存](https://baike.baidu.com/item/LRU)（Least Recently Used，最近最少使用）约束的数据结构。
 
 实现 `LRUCache` 类：
 
@@ -334,12 +334,12 @@ class LRUCache:
 
 ## 扩展思考
 
-- **LFU（460 题）**：要把「按时间排序」换成「按频率分组」。常见做法是「频率 → 该频率下的一条双向链表」，再维护一个当前最小频率，淘汰时去最小频率那一组摘最旧的节点。
+- **LFU（Least Frequently Used，最不经常使用，460 题）**：要把「按时间排序」换成「按频率分组」。常见做法是「频率 → 该频率下的一条双向链表」，再维护一个当前最小频率，淘汰时去最小频率那一组摘最旧的节点。
 - **能不能只用 `dict`**：Python 3.7 起 `dict` 保证按插入顺序迭代，`self.cache.pop(key); self.cache[key] = value` 能把 key 挪到末尾（`pop` 与插入都是均摊 `O(1)`），`next(iter(self.cache))` 取最旧的那个，也能写出几行的 LRU。代价是这个写法完全依赖「迭代顺序 == 插入顺序」这条语言特性，换语言就没了，面试时也看不出你懂链表。
 
 ---
 
 ## 相关题目
 
-- [460. LFU 缓存](https://leetcode.cn/problems/lfu-cache/)
+- [460. LFU（Least Frequently Used，最不经常使用）缓存](https://leetcode.cn/problems/lfu-cache/)
 - [432. 全 O(1) 的数据结构](https://leetcode.cn/problems/all-oone-data-structure/)

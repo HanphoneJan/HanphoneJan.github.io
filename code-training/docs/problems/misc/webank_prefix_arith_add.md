@@ -15,7 +15,7 @@ date_reviewed: []
 
 # 前缀等差数列累加（m 次操作后的序列）
 
-> 微众银行笔试编程题 · ACM 模式（stdin/stdout）
+> 微众银行笔试编程题 · ACM（Association for Computing Machinery，美国计算机学会）模式（stdin/stdout）
 
 ## 题目描述
 

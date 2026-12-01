@@ -174,7 +174,7 @@ split_dataset_test(split_dataset)
 ## 5. 信息增益：如何挑选特征
 
 有了分割方法，还要知道「用哪个特征分割更好」。**信息增益（Information
-Gain）** 衡量的是分割前后混乱程度降低了多少：
+Gain，IG）** 衡量的是分割前后混乱程度降低了多少：
 
 $$IG = H(父节点) - \left( w_{左} \cdot H(左子) + w_{右} \cdot H(右子) \right)$$
 

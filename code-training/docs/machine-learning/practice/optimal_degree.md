@@ -9,7 +9,7 @@ _synced: true
 决定模型复杂度：阶数太低拟合不足（欠拟合），阶数太高则过度拟合训练集（过拟合）。
 
 本文做法：对每个可能的阶数分别训练模型，同时计算它在**训练集 (train)**
-和**交叉验证集 (CV)**
+和**交叉验证集（Cross Validation，CV）**
 上的均方误差，最后选择**交叉验证误差最小**的阶数作为最优阶数。
 
 ## 1. 初始化存储数组
@@ -30,7 +30,7 @@ y_pred = np.zeros((100,max_degree))  #columns are lines to plot
 ## 2. 遍历各阶数训练模型并记录误差
 
 对每个阶数 $d$（1 到 9 阶）调用 `lin_model(d)`
-训练，然后在训练集和交叉验证集上分别计算 MSE，并保存该模型的拟合曲线：
+训练，然后在训练集和交叉验证集上分别计算 MSE（Mean Squared Error，均方误差），并保存该模型的拟合曲线：
 
 ``` python
 for degree in range(max_degree):

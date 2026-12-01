@@ -33,6 +33,7 @@ pnpm test:offline     # 离线包口径（板块归类 + 路由表解析 + dist 
 pnpm test:difficulty  # 难度口径（8 种写法归一 + 全库覆盖率 + 徽标接线契约）
 pnpm test:markdown    # 尖括号只转义一次（页面不出现 `&lt;` 字面量）
 pnpm test:bold        # 正文里不出现字面 `**`（中文标点 / 空格的加粗规则）
+pnpm test:abbr        # 缩写首次出现处必须有英文全称与中文（词表在 scripts/abbr-glossary.mjs）
 pnpm test:math        # 公式口径（KaTeX 可解析 + 公式不写在代码块里）
 pnpm test:search      # 全文搜索口径（worker 是经典脚本 + 正文词能命中）
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
@@ -662,6 +663,27 @@ Minimal Python project (`pyproject.toml`, `uv.lock`) with numpy dependency. The 
 `cjkFriendly` 兜不住的只有两类 —— 第 1 类（`**` 后跟空格）和**配对数量不对**（`**四个必要条件：` 开了不收、`**前后…***` 收错位置），再加上行内代码的反引号把星号吃进去（`` **反撇号（`）** ``）。这类只能改正文：2026-11 一次扫出 14 处，全部按「去掉多余空格 / 补齐闭合 / 反引号转义」修完。
 
 **回归是 `pnpm test:bold`**：它用线上同一套规则（`vuepress/markdown` + `markdown-it-cjk-friendly`）渲染 `docs/`、`code-training/docs/` 与四个根页面，正文 text token 里出现字面 `**` 就红并列出 `文件:行号`。`markdown-it-cjk-friendly` 之所以是**直接 devDependency**（它本来只是 hope 的传递依赖），就是为了让测试和线上用同一份规则、而不是各写一份正则 —— 构建本身不会因为星号没生效而失败，只能显式挡住。
+
+### 缩写：首次出现必须「英文全称 + 中文」
+
+`code-training/docs/` 里的缩写，**在每篇文档的首次出现处**写成
+`LIS（Longest Increasing Subsequence，最长递增子序列）`；中文名已经在前面时
+写成 `动态规划（Dynamic Programming，DP）`，缩写已在括号里时写成
+`（BFS，全称 Breadth-First Search，广度优先搜索）`。只解释首次出现，
+后文直接用缩写。
+
+- **词表与检查在** `scripts/abbr-glossary.mjs` + `scripts/check-abbr.mjs`
+  （`pnpm test:abbr`，400 篇全过才绿）。新增常见缩写时只改词表，检查脚本会
+  在首次出现处找 `英文全称` 与 `中文名`，找不到就红。
+- **不算缩写、故意不查**：品牌名（OPPO/CSDN）、题号（HJ85/P5337）、SQL 关键字
+  （JOIN/ORDER BY/NULL）、罗马数字（II/III）、单位（MB/GB）、代码里的常量。
+- **出处行不查**：题解顶部 `> 场次：… AI 方向`、`> XX 笔试真题 · …` 是来源标注，
+  两边脚本都跳过；`>` 开头的正文引文仍按正文查。
+- 缩写写在**标题**里时，解释放在标题或标题后的第一段正文。H1（页面标题，
+  如 `# 0146. LRU 缓存`）不强制解释，正文首次出现处必须有。
+- `code-training/docs/machine-learning/**` 是 Quarto 生成的：改
+  `code-training/machine-learning/*.ipynb` 的 markdown 单元，再同步到 md，
+  否则下次 `pnpm sync:ml` 会把解释冲掉。
 
 ### 公式：KaTeX，不写进代码块
 

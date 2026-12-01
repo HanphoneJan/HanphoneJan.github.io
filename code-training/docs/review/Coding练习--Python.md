@@ -1,7 +1,7 @@
 [分享｜如何科学刷题？ - 讨论 - 力扣（LeetCode）](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)
 [LeetCode 热题 100 - 学习计划 - 力扣（LeetCode）全球极客挚爱的技术成长平台](https://leetcode.cn/studyplan/top-100-liked/)
 [(35 封私信 / 80 条消息) 数据结构与算法入门宝典：超全知识汇总（包括深度学习手撕） - 知乎](https://zhuanlan.zhihu.com/p/1903577161132115759)
-[OI Wiki - OI Wiki](https://oi-wiki.org/)
+[OI Wiki - OI Wiki](https://oi-wiki.org/)（OI：Olympiad in Informatics，信息学奥林匹克竞赛）
 [通过动画可视化数据结构和算法- VisuAlgo](https://visualgo.net/zh)
 
 [LeetCode 热题 100 - 学习计划 - 力扣（LeetCode）全球极客挚爱的技术成长平台](https://leetcode.cn/studyplan/top-100-liked/)
@@ -401,7 +401,7 @@ class Solution:
 
 ### 栈stack
 
-后进先出（LIFO），可用数组或链表实现。有以下五个核心操作：
+后进先出（Last In First Out，LIFO），可用数组或链表实现。有以下五个核心操作：
 
 - **push()**：向栈顶添加元素。
 - **pop()**：从栈顶移除元素并返回其值。
@@ -522,7 +522,7 @@ s = str(num)
   手动实现的话推荐使用链表。一般的单向队列用栈实现需要两个标准的栈，一个负责入队，一个负责出队，然后在出队栈为空时把入队栈元素倒进出队栈。在python可以用列表的pop(0)来实现出队。循环队列就是比一般队列多两个指针。
   front（队首指针）：指向队列中第一个有效元素的位置（即下一次 pop 要取出的元素位置）；
   rear（队尾指针）：指向队列中最后一个有效元素的下一个位置（即下一次 push 要插入元素的位置。
-  一般用在广度优先搜索（BFS）：用于遍历图或树，层序遍历，需用队列存储待访问的相邻节点。
+  一般用在广度优先搜索（Breadth-First Search，BFS）：用于遍历图或树，层序遍历，需用队列存储待访问的相邻节点。
 
 ### 循环队列的实现
 
@@ -744,7 +744,7 @@ class UnionFind:
 
 ## 链表、树、回溯
 
-二叉树 DFS
+二叉树 DFS（Depth-First Search，深度优先搜索）
 理解递归，为动态规划做铺垫
 
 ### 链表
@@ -938,7 +938,7 @@ def _move_to_next_node(self, node: ListNode) -> ListNode:
 
 ### 树（Tree）
 
-**平衡二叉树AVL** 是指该树所有节点的左右子树的高度相差不超过 1，包括AVL树和红黑树。
+**平衡二叉树AVL（Adelson-Velsky and Landis Tree，自平衡二叉搜索树）** 是指该树所有节点的左右子树的高度相差不超过 1，包括AVL树和红黑树。
 完全二叉树 是指节点按层紧凑排列，底层靠左连续，必定是平衡二叉树。
 满二叉树 就是除最后一层节点外，其他所有节点都有两个子结点，必定是完全二叉树。
 **翻转二叉树** 是指该树所有节点的左右子树互换。
@@ -1036,7 +1036,7 @@ def mergeTrees(self, root1: Optional[TreeNode], root2: Optional[TreeNode]) -> Op
 		self.mergeTrees(root1.right, root2.right))  # 合并右子树
 ```
 
-#### 二叉搜索树BST
+#### 二叉搜索树（Binary Search Tree，BST）
 
 节点的左子树仅包含键 **小于** 节点键的节点。节点的右子树仅包含键 **大于** 节点键的节点。左右子树也必须是二叉搜索树。
 **平衡的二叉搜索树插入、查找的时间复杂度都是 O(logn)**
@@ -1116,7 +1116,7 @@ def sortedArrayToBST(self, nums: List[int]) -> Optional[TreeNode]:
 
 #### 二叉树BFS
 
-「层序遍历」、「最短路径」只能用BFS。**双数组（两个列表交替）** 和 **队列** 本质都是实现「先进先出（FIFO）」的遍历逻辑，**绝大多数场景下可以互换**，都是为了保证 “先处理当前层的所有节点，再处理下一层节点”：
+「层序遍历」、「最短路径」只能用BFS。**双数组（两个列表交替）** 和 **队列** 本质都是实现「先进先出（First In First Out，FIFO）」的遍历逻辑，**绝大多数场景下可以互换**，都是为了保证 “先处理当前层的所有节点，再处理下一层节点”：
 
 ##### 层序遍历
 
@@ -1805,7 +1805,7 @@ def mstKruskal(n: int, edges: List[List[int]]) -> int:
     return sum_wt
 ```
 
-## 动态规划DP
+## 动态规划（Dynamic Programming，DP）
 
 动态规划能解决的问题，必须满足两个核心条件：
 **原问题的最优解，可以由子问题的最优解推导出来**。

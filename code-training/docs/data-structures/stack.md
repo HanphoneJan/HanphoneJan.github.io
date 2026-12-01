@@ -51,7 +51,7 @@ stack.pop()            # ③ pop：读 top 再减一，返回 2
 - **括号匹配**：左括号压栈、右括号与栈顶配对（[20. 有效的括号](../problems/leetcode/0020_valid_parentheses.md)）
 - **表达式求值 / 逆波兰**：操作数入栈、运算符弹出两个操作数计算（[150](https://leetcode.cn/problems/evaluate-reverse-polish-notation/)）
 - **双栈**：浏览器「回退 / 前进」两个栈互相转移；「用栈实现队列」两栈互相倒灌（见下）
-- **DFS 的显式化**：手动栈替代递归（循环写 `push/pop` 就是栈在迭代 DFS 里的实现方式）
+- **DFS（Depth-First Search，深度优先搜索）的显式化**：手动栈替代递归（循环写 `push/pop` 就是栈在迭代 DFS 里的实现方式）
 - **撤销 / 重做**：两个栈，一个存操作历史、一个存已撤销的历史
 
 ## 题型一：括号匹配

@@ -100,7 +100,7 @@ class Solution:
         return ans
 ```
 
-三个关键点各自对应一行：`heights[j] = 0 if c == '0' else heights[j] + 1` 是那步 DP；`enumerate(row)`（而不是 `range(len(heights))`）保证尾哨兵不被改写；`len(st) > 1` 保证 `-1` 不被弹出。
+三个关键点各自对应一行：`heights[j] = 0 if c == '0' else heights[j] + 1` 是那步 DP（Dynamic Programming，动态规划）；`enumerate(row)`（而不是 `range(len(heights))`）保证尾哨兵不被改写；`len(st) > 1` 保证 `-1` 不被弹出。
 
 顺带说清一个容易误会的地方：84 题那篇的弹出条件是 `>`，这里写的是 `>=`。两种都能取到最大值 —— 区别只在「等高的柱子由哪一根负责算完整宽度」，`>=` 弹掉左边那根、由最右边那根算，`>` 反过来。不要以为其中一个是 bug。
 

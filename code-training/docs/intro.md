@@ -28,14 +28,14 @@ slug: /
 | [机器学习](/code-training/category/机器学习) | Jupyter Notebooks 转换的机器学习深度笔记 |
 | [数据结构](/code-training/category/数据结构) | 数据结构分类的知识体系梳理 |
 | [算法模式](/code-training/category/算法模式) | 通用解题套路、思维框架，以及每个模式的标准实现 |
-| [AI Coding](/code-training/review/AI%20Coding编程题技巧.html) | 用 AI 做项目型编程题：从 README 拆功能点、写开发文档，到边界用例收尾 |
+| [AICoding](/code-training/review/AI%20Coding编程题技巧.html) | 用 AI（Artificial Intelligence，人工智能）做项目型编程题：从 README 拆功能点、写开发文档，到边界用例收尾 |
 | [复习系统](/code-training/category/复习系统) | 学习笔记与速查表 |
 
 ## 使用方式
 
 - **搜索**：页面右上角搜索框支持全局搜索所有内容
 - **分类浏览**：通过左侧边栏按板块浏览
-- **按算法找题**：进入「算法模式」里任一模式（BFS / DFS / 动态规划…），页末会按难度列出「相关题目」；也可以直接看标签页，如 `/code-training/tags/动态规划`
+- **按算法找题**：进入「算法模式」里任一模式，页末会按难度列出「相关题目」；比如 BFS（Breadth-First Search，广度优先搜索）、DFS（Depth-First Search，深度优先搜索）、动态规划……也可以直接看标签页，如 `/code-training/tags/动态规划`
 - **代码复制**：代码块右上角有复制按钮
 - **评论**：每道题解底部都有 Giscus 评论，可留言讨论
 
@@ -50,7 +50,7 @@ slug: /
 ### 综合资料
 
 - [数据结构与算法入门宝典：超全知识汇总 - 知乎](https://zhuanlan.zhihu.com/p/1903577161132115759) —— 包含深度学习手撕代码
-- [OI Wiki](https://oi-wiki.org/) —— 竞赛编程知识库，算法与数据结构讲得很细
+- [OI Wiki](https://oi-wiki.org/) —— 竞赛编程知识库（OI，Olympiad in Informatics，信息学奥林匹克竞赛），算法与数据结构讲得很细
 - [VisuAlgo - 算法可视化](https://visualgo.net/zh) —— 用动画看数据结构和算法的执行过程
 - [Python Tutor](https://pythontutor.com/python-compiler.html#mode=edit) —— Python 代码逐行执行可视化，适合理解代码到底怎么跑的
 

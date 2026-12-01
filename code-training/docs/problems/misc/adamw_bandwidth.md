@@ -270,8 +270,8 @@ $v_t$ 更新时用的是 $g_t^2$（梯度平方），不是 $|g_t|$。
 
 ## 扩展思考
 
-- **Adam vs SGD：** Adam 使用自适应学习率，适合大多数场景；SGD 需要手动调学习率，但可能收敛到更优的局部最小值。
-- **AdamW 的优势：** 解耦了权重衰减和梯度更新，在大规模预训练模型中表现更好（如 BERT、GPT 等）。
+- **Adam vs SGD（Stochastic Gradient Descent，随机梯度下降）：** Adam 使用自适应学习率，适合大多数场景；SGD 需要手动调学习率，但可能收敛到更优的局部最小值。
+- **AdamW 的优势：** 解耦了权重衰减和梯度更新，在大规模预训练模型中表现更好（如 BERT（Bidirectional Encoder Representations from Transformers，基于 Transformer 的双向编码器表示）、GPT（Generative Pre-trained Transformer，生成式预训练变换器）等）。
 - **学习率调度：** 实际训练中通常会配合学习率衰减策略（warmup + cosine decay）。
 
 ---

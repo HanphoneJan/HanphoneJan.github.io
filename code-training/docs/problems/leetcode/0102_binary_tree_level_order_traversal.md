@@ -62,7 +62,7 @@ date_added: 2026-03-25
 
 第 2 轮里 15、7 是在处理 20 时追加到队尾的，可循环次数早在进循环前就被 `len(q)` 定死了，它们排在这一轮之后，天然属于下一层。若内层写成 `while q`，一轮就会把整棵树取完，`res` 只收到一个子列表。
 
-### 方法一：BFS —— 队列 + 每轮长度快照
+### 方法一：BFS（Breadth-First Search，广度优先搜索）—— 队列 + 每轮长度快照
 
 ```python
 from collections import deque
@@ -96,7 +96,7 @@ class Solution:
 
 用 `deque` 而不是 `list`，是因为 `popleft()` 是 `O(1)`，而 `list.pop(0)` 每次要搬动整个列表；BFS 一共 n 次出队，用 list 会把总时间拖到 `O(n²)`。
 
-### 方法二：DFS —— 把层号当参数往下传
+### 方法二：DFS（Depth-First Search，深度优先搜索）—— 把层号当参数往下传
 
 层号也可以不由队列提供，而由递归参数携带：`dfs(node, depth)` 表示「`node` 在第 `depth` 层」，访问到就把值追加进 `res[depth]`。
 

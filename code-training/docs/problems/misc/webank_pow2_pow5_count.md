@@ -18,7 +18,7 @@ date_reviewed: []
 
 # 二的幂加五的幂（区间计数）
 
-> 微众银行笔试编程题 · ACM 模式（stdin/stdout）
+> 微众银行笔试编程题 · ACM（Association for Computing Machinery，美国计算机学会）模式（stdin/stdout）
 
 ## 题目描述
 

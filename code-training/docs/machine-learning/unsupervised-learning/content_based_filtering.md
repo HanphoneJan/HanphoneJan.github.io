@@ -9,7 +9,7 @@ _synced: true
 
 核心思想是训练两个神经网络，把高维稀疏的特征压缩成低维稠密的**嵌入向量**：
 
-- **用户网络（User NN）**：把用户特征（ID、类型偏好等）映射为向量
+- **用户网络（User NN，Neural Network，神经网络）**：把用户特征（ID，Identity，身份标识）与类型偏好等映射为向量
   $u_x$。
 - **物品网络（Item NN）**：把电影特征（类型等）映射为向量 $v_x$。
 
@@ -28,7 +28,7 @@ $$\hat y = u_x \cdot v_x$$
 关键配置：
 
 - `num_user_features` / `num_item_features`：真正进入网络的特征数（去掉
-  ID、评分数量等非特征列）。
+  ID（Identity，身份标识）、评分数量等非特征列）。
 - `u_s` / `i_s`：训练时实际使用的特征起始列。
 - `uvs` / `ivs`：类型向量在完整特征中的起始位置（用于展示）。
 - `scaledata`：是否对特征做标准化。
@@ -248,7 +248,7 @@ test_tower(item_NN)
 `prepare_data` 把 numpy 数据封装成 `TensorDataset` 和 `DataLoader`，按
 `batch_size=64` 分批次、随机打乱，供训练时使用。
 
-损失函数用**均方误差（MSE）**，优化器用 Adam（学习率 0.01）。
+损失函数用**均方误差（Mean Squared Error，MSE）**，优化器用 Adam（学习率 0.01）。
 
 ``` python
 # 准备数据加载器
@@ -508,7 +508,7 @@ print(f"所有预测的电影特征向量大小: {vms.shape}")
 计算任意两部电影嵌入向量的平方距离，构造**距离矩阵**；屏蔽对角线（自己与自己的距离为
 0）后，对每部电影找出**距离最近**的另一部电影。
 
-结果以 HTML 表格展示并保存为
+结果以 HTML（HyperText Markup Language，超文本标记语言）表格展示并保存为
 `movie_similarity.html`。你会看到《指环王》《哈利·波特》这类气质相近的影片被排在了一起——这正是嵌入向量语义能力的直观体现。
 
 ``` python

@@ -49,8 +49,8 @@ import numpy as np
 
 ### 2. 设置随机种子与设备
 
-固定随机种子保证结果可复现。`device` 自动检测 GPU，没有 GPU 时回退到
-CPU，后续张量和模型都通过 `.to(device)` 放到对应设备上。
+固定随机种子保证结果可复现。`device` 自动检测 GPU（Graphics Processing Unit，图形处理器），没有 GPU 时回退到
+CPU（Central Processing Unit，中央处理器），后续张量和模型都通过 `.to(device)` 放到对应设备上。
 
 ``` python
 # 设置PyTorch的随机种子，确保实验结果可复现
@@ -206,7 +206,7 @@ class ImprovedClassifier(nn.Module):
 ### 9. 初始化模型、损失函数与优化器
 
 - 损失函数：`nn.CrossEntropyLoss()`，内部组合了 Softmax 与交叉熵
-- 优化器：Adam（收敛通常比 SGD 快），带 `weight_decay` 做 L2 正则
+- 优化器：Adam（收敛通常比 SGD 快；SGD 即 Stochastic Gradient Descent，随机梯度下降），带 `weight_decay` 做 L2 正则
 - 学习率调度器：验证损失不再下降时，学习率自动乘以 `factor=0.5`
 - 早停参数：验证损失连续 `patience=20` 轮无改善则提前结束训练
 

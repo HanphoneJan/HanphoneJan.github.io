@@ -16,7 +16,7 @@ date_reviewed: []
 
 # 冰冻清剿：最少回合数
 
-> 途游笔试编程题 · ACM 模式（stdin/stdout）
+> 途游笔试编程题 · ACM（Association for Computing Machinery，美国计算机学会）模式（stdin/stdout）
 
 ## 题目描述
 

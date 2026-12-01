@@ -20,7 +20,7 @@ date_reviewed: []
 
 ## 题目描述
 
-给定一段非结构化的健身训练文本，根据以下规则提取信息并输出 JSON：
+给定一段非结构化的健身训练文本，根据以下规则提取信息并输出 JSON（JavaScript Object Notation，JavaScript 对象表示法）：
 
 1. **动作名称映射**：将文本中的动作映射为标准枚举值 ——
    「卧推 / 平板卧推 / Bench Press」→ `BENCH_PRESS`；「上斜 / 上胸」→ `INCLINE_PRESS`；

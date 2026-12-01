@@ -44,7 +44,7 @@ plt.rcParams["axes.unicode_minus"] = False  # 正确显示负号
 - **sigmoid**：$\sigma(z) = \frac{1}{1+e^{-z}}$，把任意实数映射到
   $(0,1)$
 - **交叉熵损失**：$J = -\frac{1}{m}\sum_{i=1}^{m}\left[y^{(i)}\log\hat{p}^{(i)} + (1-y^{(i)})\log(1-\hat{p}^{(i)})\right]$，比
-  MSE 更适合分类
+  MSE（Mean Squared Error，均方误差）更适合分类
 - **梯度下降**：$w \leftarrow w - \alpha\frac{1}{m}X^T(\hat{p}-y)$，`fit`
   循环迭代更新参数，`predict` 用 0.5 作为阈值输出类别
 

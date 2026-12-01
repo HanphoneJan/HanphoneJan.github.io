@@ -136,9 +136,9 @@ visualize_fit(X_train, mu, var)
 
 评价指标说明：
 
-- **真阳性 TP**：真实异常且被判为异常；
-- **假阳性 FP**：正常样本被误判为异常；
-- **假阴性 FN**：异常样本被漏掉；
+- **真阳性 TP（True Positive，真正例）**：真实异常且被判为异常；
+- **假阳性 FP（False Positive，假正例）**：正常样本被误判为异常；
+- **假阴性 FN（False Negative，假负例）**：异常样本被漏掉；
 - 精确率 $Precision = \frac{TP}{TP+FP}$，召回率
   $Recall = \frac{TP}{TP+FN}$；
 - $$F1 = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}$$

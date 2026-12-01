@@ -96,7 +96,7 @@ def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
 
 ### 方法三：递归或迭代
 
-递归最简洁，迭代（BFS）可以避免栈溢出。
+递归最简洁，迭代（BFS，Breadth-First Search，广度优先搜索）可以避免栈溢出。
 
 ---
 
@@ -184,7 +184,7 @@ class Solution:
 |------|-----------|-----------|------|
 | 复制新树 | O(n) | O(n) | 需要额外空间 |
 | 原地递归（最优） | O(n) | O(h) | 直接交换左右孩子，不复制节点 |
-| BFS 迭代 | O(n) | O(w) | w 为树的最大宽度 |
+| BFS（Breadth-First Search，广度优先搜索）迭代 | O(n) | O(w) | w 为树的最大宽度 |
 
 ---
 

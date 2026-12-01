@@ -161,4 +161,4 @@ class Solution:
 ## 扩展思考
 
 - 每个数最多用一次、且数组可能有重复元素时（40 题），要传 `i + 1` 并在同一层跳过 `candidates[i] == candidates[i-1]`。
-- 若问的是「组合的个数」而不是列出组合，可以改成完全背包的计数 DP：`f[j] += f[j - x]`，复杂度 O(n · target)。
+- 若问的是「组合的个数」而不是列出组合，可以改成完全背包的计数 DP（Dynamic Programming，动态规划）：`f[j] += f[j - x]`，复杂度 O(n · target)。

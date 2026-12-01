@@ -144,7 +144,7 @@ class Solution:
 
 最后 `sorted(emails)` 不能省 —— 题面要求邮箱按字母序，而 `dict` 的顺序是「第一次出现的顺序」，跟字母序无关。
 
-### 方法二：邮箱图 + DFS 找连通块
+### 方法二：邮箱图 + DFS（Depth-First Search，深度优先搜索）找连通块
 
 把「同一个账户里的邮箱」连成边，问题就变成「求无向图的每个连通块」。为了不让边数膨胀，用**星形**连边：每个账户的第一个邮箱当中心，其余邮箱各连一条边到它。这样一个人有 `k` 个邮箱时只加 `k-1` 条边，连通性和两两相连完全一样。
 
@@ -319,7 +319,7 @@ class Solution:
 ## 易错点总结
 
 1. **分组时用 `idx` 当 key，忘了 `find`**：`groups[idx].append(email)` 会把同一个人的邮箱按「各自的下标」拆开。示例 1 会输出 5 条结果（三个 `John` 各占一行），而不是 3 条。
-2. **忘了 `sorted(emails)`**：`dict` 保留的是「第一次出现」的顺序，示例 1 第一组会输出 `johnsmith, john_newyork, john00`，与要求的字母序 `john00, john_newyork, johnsmith` 不符，判题 WA。
+2. **忘了 `sorted(emails)`**：`dict` 保留的是「第一次出现」的顺序，示例 1 第一组会输出 `johnsmith, john_newyork, john00`，与要求的字母序 `john00, john_newyork, johnsmith` 不符，判题 WA（Wrong Answer，答案错误）。
 3. **DFS 版漏 `seen`**：图是双向的，`a → b` 之后 `b → a` 又回去。迭代版会不断把同一个邮箱压栈直到内存耗尽，递归版直接 `RecursionError: maximum recursion depth exceeded`。
 
 ---

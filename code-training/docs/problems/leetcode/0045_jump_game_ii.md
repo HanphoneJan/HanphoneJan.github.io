@@ -60,7 +60,7 @@ date_reviewed: []
 
 ### 方法一：贪心（正向）
 
-**BFS思路**：
+**BFS（Breadth-First Search，广度优先搜索）思路**：
 - 把每个位置看作一个节点
 - 从位置 i 可以到达 `[i+1, i+nums[i]]` 范围内的所有位置
 - 用BFS找最短路径

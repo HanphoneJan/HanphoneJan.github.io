@@ -67,7 +67,7 @@ model = LinearRegressionModel()
 
 ## 4. 定义损失函数与优化器
 
-回归任务常用**均方误差 (MSE)**，优化器使用随机梯度下降 SGD：
+回归任务常用**均方误差（Mean Squared Error，MSE）**，优化器使用随机梯度下降（Stochastic Gradient Descent，SGD）：
 
 ``` python
 # 3. 定义损失函数和优化器

@@ -325,7 +325,7 @@ class Solution:
 
 1. **回溯时漏掉一个标记的撤销**：`used_cols[col] = diag1[d1] = diag2[d2] = False` 里删掉任意一项，那条线就永久被占。`n = 4` 会返回 `[]`（一个解都没有），而且不报错。
 2. **位运算版少写 `& mask`**：`avail = ~(cols | diag1 | diag2)` 在 Python 里是**负数**（高位全是 1），`while avail` 永远为真，列号还会一路算到 `n` 及以上。`n = 4` 直接 `RecursionError: maximum recursion depth exceeded`。
-3. **拼棋盘时 `'.' * (n - 1 - col)` 写成 `'.' * (n - col)`**：每行长度变成 `n + 1`。`n = 4`、`col = 0` 时那一行是 `"Q...."`，与期望的 `"Q..."` 不符，判题直接 WA。
+3. **拼棋盘时 `'.' * (n - 1 - col)` 写成 `'.' * (n - col)`**：每行长度变成 `n + 1`。`n = 4`、`col = 0` 时那一行是 `"Q...."`，与期望的 `"Q..."` 不符，判题直接 WA（Wrong Answer，答案错误）。
 
 ---
 

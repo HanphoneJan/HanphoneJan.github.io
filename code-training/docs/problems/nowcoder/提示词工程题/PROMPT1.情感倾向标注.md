@@ -120,7 +120,7 @@ I really want to like this phone, but the battery life makes it unusable.
 
 模型最容易犯的错不是「判错」，而是**输出格式跑偏** ——
 多写一句解释、套一个 Markdown 代码块、或者把标签写成 `Positive`。
-所以提示词要先给出**唯一的输出契约**：一个 JSON 对象，字段名 `feeling`，
+所以提示词要先给出**唯一的输出契约**：一个 JSON（JavaScript Object Notation，JavaScript 对象表示法）对象，字段名 `feeling`，
 取值只有三个枚举。
 
 ### 第二步：给出可操作的分类标准

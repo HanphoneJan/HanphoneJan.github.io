@@ -286,7 +286,7 @@ seen[state] = n  # 记录当前状态
 ### 3. 相关题目
 
 - [957. N 天后的牢房](https://leetcode.cn/problems/prison-cells-after-n-days/)
-- [460. LFU 缓存](https://leetcode.cn/problems/lfu-cache/) - 类似的状态管理
+- [460. LFU（Least Frequently Used，最不经常使用）缓存](https://leetcode.cn/problems/lfu-cache/) - 类似的状态管理
 - [202. 快乐数](https://leetcode.cn/problems/happy-number/) - 找循环的另一个例子
 
 ---

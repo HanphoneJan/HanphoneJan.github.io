@@ -21,7 +21,7 @@ date_reviewed: []
 ## 题目描述
 
 交易平台要上线一个新的后端服务，用于解析用户填写得乱七八糟的商品标题。
-你需要写一个 Prompt，把用户的输入转换成规定的 JSON 格式。
+你需要写一个 Prompt，把用户的输入转换成规定的 JSON（JavaScript Object Notation，JavaScript 对象表示法）格式。
 
 ## 输入格式
 

@@ -112,7 +112,7 @@ dfs(i, c) = min(
 
 使用 `@cache` 避免重复计算。
 
-### 方法三：完全背包 DP（推荐）
+### 方法三：完全背包（推荐）
 
 使用自底向上的动态规划。
 
@@ -268,7 +268,7 @@ cur=11: f[11] = min(6, f[6]+1) = 3     # 11 = 5 + 5 + 1
 |------|-----------|-----------|------|
 | 回溯 + 剪枝 | 指数级 | O(amount) | 通常会超时 |
 | 记忆化搜索 | O(n * amount) | O(amount) | 自顶向下，利用缓存 |
-| 完全背包 DP（最优） | O(n * amount) | O(amount) | 自底向上，最常用 |
+| 完全背包 DP（Dynamic Programming，动态规划）（最优） | O(n * amount) | O(amount) | 自底向上，最常用 |
 
 ---
 
@@ -345,4 +345,4 @@ def coinChange_with_path(coins, amount):
 
 当前解法已经是最优空间复杂度 O(amount)。
 
-如果 amount 很大但硬币种类很少，可以考虑使用 BFS 或 Dijkstra 算法。
+如果 amount 很大但硬币种类很少，可以考虑使用 BFS（Breadth-First Search，广度优先搜索）或 Dijkstra 算法。

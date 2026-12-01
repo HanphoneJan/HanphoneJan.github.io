@@ -52,7 +52,7 @@ date_reviewed: []
 
 ### 第一步：理解问题本质
 
-最近公共祖先（LCA）是 p 和 q 的所有公共祖先中深度最大的那个。
+最近公共祖先（Lowest Common Ancestor，LCA）是 p 和 q 的所有公共祖先中深度最大的那个。
 
 **关键观察**：
 - 如果 p 和 q 分别在当前节点的左右子树中，当前节点就是 LCA
@@ -200,7 +200,7 @@ if left:
 return right
 ```
 
-### 3. BST 的 LCA
+### 3. BST（Binary Search Tree，二叉搜索树）的 LCA
 
 如果是二叉搜索树，可以利用大小关系：
 
