@@ -87,13 +87,13 @@ groups = defaultdict(list)   # 缺失键默认 []
 
 # 计数器：一次遍历就把每个元素数好
 from collections import Counter
-cnt = Counter("abracadabra")
+cnt = Counter("abracadabra")      # 结果是 'a':5、'b':2，其余各 1 次
 cnt.most_common(2)           # [('a', 5), ('b', 2)]
 cnt["z"]                     # 0，不会抛 KeyError
 
 # 集合：只存键不存值，自动去重；判「在不在」比 list 逐个比快得多
 seen = set()
-seen.add(x)
+seen.add(x)                  # 插入一个值；同一个值再插一次不会变成两份
 x in seen
 ```
 
@@ -110,7 +110,7 @@ x in seen
 
 ```python
 def two_sum(nums, target):
-    seen = {}
+    seen = {}                       # 值 -> 它第一次出现的下标
 
     for i, x in enumerate(nums):    # enumerate 同时给出下标和值
         need = target - x
@@ -155,9 +155,9 @@ def longest_consecutive(nums):
             cur += 1
             length += 1
 
-        ans = max(ans, length)
+        ans = max(ans, length)      # 这条序列数完了，和历史最长比一比
 
-    return ans
+    return ans                      # 所有起点都数过，ans 就是最长长度
 ```
 
 推演 `[100, 4, 200, 1, 3, 2]`：
@@ -250,14 +250,14 @@ def subarray_sum(nums, k):
     cur = 0                  # 当前位置的前缀和
     ans = 0
 
-    for x in nums:
+    for x in nums:                  # 每读一个元素，右端就往前挪一格
         cur += x
         # 先查：前面有多少个前缀和等于 cur - k，就有多少个区间和为 k
         ans += prefix.get(cur - k, 0)
         # 后存：把当前前缀和记下来（按次数累加），供后面的位置查
         prefix[cur] = prefix.get(cur, 0) + 1
 
-    return ans
+    return ans                      # 所有右端点都数过，ans 就是区间个数
 ```
 
 推演 `nums = [1, 1, 1]`、`k = 2`：
@@ -293,14 +293,14 @@ def first_missing_positive(nums):
     for i in range(n):
         # 把 nums[i] 换到它该在的位置：值在 1..n 内、且目标位置放的不是同一个值，就继续换
         while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:
-            j = nums[i] - 1
+            j = nums[i] - 1                       # 这个值应该待的下标
             nums[i], nums[j] = nums[j], nums[i]    # 换完 nums[i] 变了，循环再检查
 
     for i in range(n):          # 第一个没落位的位置就是缺的数
         if nums[i] != i + 1:
-            return i + 1
+            return i + 1        # 值 i + 1 没出现在这里，它就是缺的那个
 
-    return n + 1
+    return n + 1                # 1..n 全都落位，缺的只能是 n + 1
 ```
 
 `[3, 4, -1, 1]` 的调整过程：
@@ -325,7 +325,7 @@ def first_missing_positive(nums):
 
 ```python
 def find_disappeared_numbers(nums):
-    n = len(nums)
+    n = len(nums)               # 值域按 1..n 算，出现的数最多 n 个
 
     for x in nums:              # 用原值决定给哪个下标做标记
         idx = abs(x) - 1        # 这个位置可能已被改成负数，所以先取绝对值

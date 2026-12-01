@@ -40,6 +40,8 @@ left  → → → → → → → → →
 
 ### 模板一：求最长（窗口不满足时收缩）
 
+**关键：先收缩到合法，再更新答案。** 如果先更新再收缩，会把不合法的窗口算进去。
+
 ```python
 def longest_window(arr):
     left = 0                    # 窗口是 [left, right]，左闭右闭
@@ -58,13 +60,13 @@ def longest_window(arr):
     return ans
 ```
 
-**关键：先收缩到合法，再更新答案。** 如果先更新再收缩，会把不合法的窗口算进去。
-
 ### 模板二：求最短（窗口满足时收缩）
+
+**关键：先更新答案，再收缩。** 因为「满足条件」的窗口正是我们要找的，缩小时可能就不再满足了。
 
 ```python
 def shortest_window(arr, target):
-    left = 0
+    left = 0                    # 窗口是 [left, right]，左端从 0 开始
     total = 0                   # 窗口内元素之和
     ans = float('inf')          # 无穷大表示「还没找到」
 
@@ -80,26 +82,21 @@ def shortest_window(arr, target):
     return 0 if ans == float('inf') else ans
 ```
 
-**关键：先更新答案，再收缩。** 因为「满足条件」的窗口正是我们要找的，
-缩小时可能就不再满足了。
-
 ### 模板三：固定窗口
 
-窗口长度固定为 `k`，进一个就出一个：
+窗口长度固定为 `k`，进一个就出一个。它不需要 `while`，因为窗口大小不会变：
 
 ```python
 def max_sum_window(nums, k):
     window = sum(nums[:k])      # 前 k 个的和就是第一个窗口
     ans = window
 
-    for right in range(k, len(nums)):
+    for right in range(k, len(nums)):       # 前 k 个已填满，之后每步进一个、出一个
         window += nums[right] - nums[right - k]   # 进右端，出左端
         ans = max(ans, window)                    # 每个窗口都可能是答案
 
     return ans
 ```
-
-固定窗口不需要 `while`，因为窗口大小不会变。
 
 ## 什么时候能用滑动窗口
 
@@ -140,7 +137,7 @@ def length_of_longest_substring(s):
     left = 0                    # 窗口是 [left, right]，长度 right - left + 1
     ans = 0
 
-    for right, ch in enumerate(s):
+    for right, ch in enumerate(s):      # right 右移，把字符一个个纳进来
         window[ch] = window.get(ch, 0) + 1     # 新字符进窗
 
         while window[ch] > 1:          # 当前字符重复了
@@ -150,7 +147,7 @@ def length_of_longest_substring(s):
         # 走到这里窗口一定没有重复字符，可以更新答案
         ans = max(ans, right - left + 1)
 
-    return ans
+    return ans                  # 整个串扫完，ans 就是最长的那一段
 ```
 
 推演 `s = "abcabcbb"`：
@@ -193,7 +190,7 @@ def length_of_longest_substring(s):
 from collections import Counter
 
 def min_window(s, t):
-    if not t or len(t) > len(s):
+    if not t or len(t) > len(s):    # t 为空、或比 s 还长，都不可能覆盖
         return ""
 
     need = Counter(t)           # 每个字符还缺几次，多出来的会变成负数
@@ -208,16 +205,16 @@ def min_window(s, t):
         need[ch] -= 1           # 需求减一，减成负数就是「多出来的」
 
         while missing == 0:     # 已覆盖 t，尝试缩短
-            if right - left + 1 < best:
+            if right - left + 1 < best:     # 比已知最短的还短
                 best = right - left + 1
-                start = left
+                start = left                # 记下起点，最后按它切片
 
             need[s[left]] += 1  # 左端字符移出窗口，需求还回去
             if need[s[left]] > 0:
                 missing += 1     # 移除了一个仍然需要的字符
             left += 1
 
-    return s[start:start + best] if best != float('inf') else ""
+    return s[start:start + best] if best != float('inf') else ""   # 一次都没覆盖过就返回空串
 ```
 
 推演 `s = "ADOBECODEBANC"`、`t = "ABC"`：
@@ -242,7 +239,7 @@ def min_window(s, t):
 
 ```python
 def find_anagrams(s, p):
-    if len(p) > len(s):
+    if len(p) > len(s):                 # 窗口比 s 还长，不可能有异位词
         return []
 
     need = [0] * 26                     # p 的字母计数，下标 = 字符编码 - 'a'
@@ -284,10 +281,10 @@ def max_sliding_window(nums, k):
     dq = deque()          # 存下标，nums[dq[0]] 是窗口最大值
     ans = []
 
-    for i, x in enumerate(nums):
+    for i, x in enumerate(nums):        # i 既是窗口右端，也是要入队的下标
         # 队尾比新元素小的，以后都不可能再当最大值，直接弹掉
         while dq and nums[dq[-1]] <= x:
-            dq.pop()
+            dq.pop()                    # 弹掉这个再也当不了最大值的队尾
         dq.append(i)            # 存下标，才能判断有没有滑出窗口
 
         if dq[0] <= i - k:      # 队首已经滑出窗口
@@ -308,7 +305,7 @@ def max_sliding_window(nums, k):
 
 ```python
 def min_sub_array_len(target, nums):
-    left = 0
+    left = 0                    # 窗口左端，收缩时右移
     total = 0               # 窗口内元素之和
     ans = float('inf')      # 无穷大表示还没找到
 
@@ -320,7 +317,7 @@ def min_sub_array_len(target, nums):
             total -= nums[left]                 # 再试着移出左端
             left += 1
 
-    return 0 if ans == float('inf') else ans
+    return 0 if ans == float('inf') else ans     # 没满足过一次，按题意返回 0
 ```
 
 这是「求最短」模板的标准形态：**满足条件时先更新答案，再收缩**。
@@ -332,18 +329,20 @@ def min_sub_array_len(target, nums):
 
 ### 1. 至多 K 个不同字符
 
+用 `count` 维护窗口内每个字符的出现次数，`len(count)` 就是不同字符数。超过 `k` 时从左边一个个删；计数归零的键必须 `del`，否则 `len` 不会减少。
+
 ```python
 def longest_k_distinct(s, k):
     count = {}                  # 字符 -> 窗口内出现次数
     left = 0
-    ans = 0
+    ans = 0                     # 目前最长的合法窗口长度
 
-    for right, ch in enumerate(s):
+    for right, ch in enumerate(s):          # right 逐格右移，窗口跟着变大
         count[ch] = count.get(ch, 0) + 1    # 新字符进窗
 
         while len(count) > k:   # 不同字符数就是字典的键数
             count[s[left]] -= 1
-            if count[s[left]] == 0:
+            if count[s[left]] == 0:         # 这个字符在窗口里彻底没了
                 del count[s[left]]      # 计数归零要删键，len 才会减少
             left += 1
 
@@ -351,8 +350,6 @@ def longest_k_distinct(s, k):
 
     return ans
 ```
-
-`len(count)` 就是窗口内不同字符数。删除计数为 0 的键，才能让 `len` 正确减少。
 
 ### 2. 恰好 K 个不同字符
 
@@ -363,16 +360,16 @@ def count_at_most_k(s, k):
     if k < 0:           # 至多负数个不同字符，没有合法子串
         return 0
 
-    count = {}
+    count = {}                  # 字符 -> 窗口内出现次数
     left = 0
     total = 0           # 累计的合法子串个数
 
     for right, ch in enumerate(s):
-        count[ch] = count.get(ch, 0) + 1
-        while len(count) > k:
+        count[ch] = count.get(ch, 0) + 1    # 新字符进窗，没有的键按 0 起算
+        while len(count) > k:               # 不同字符超过 k 个，从左端收缩
             count[s[left]] -= 1
-            if count[s[left]] == 0:
-                del count[s[left]]
+            if count[s[left]] == 0:             # 这个字符彻底离开窗口
+                del count[s[left]]              # 必须删键，len(count) 才会真的变小
             left += 1
         total += right - left + 1      # 以 right 结尾的合法子串数
 
@@ -453,14 +450,14 @@ def longest_unique(s):
     ans = result = 0               # ans 是当前窗口长度，result 是历史最大
 
     for i, ch in enumerate(s):
-        if ch not in last:
+        if ch not in last:             # 第一次见，窗口直接变长
             ans += 1
         else:
             left = max(left, last[ch])   # 只能右移，不能回退
             ans = i - left               # 窗口是 (left, i]，长度是 i-left
 
         last[ch] = i
-        result = max(result, ans)
+        result = max(result, ans)      # 每轮都拿当前长度刷新历史最长
 
     return result
 ```

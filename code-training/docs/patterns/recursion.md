@@ -78,6 +78,8 @@ def dfs(node):
 
 ### 1. 线性递归（每层一个子问题）
 
+每层只调用一次自己，问题规模沿一条线递减，比如阶乘：
+
 ```python
 def factorial(n):
     # 0! 和 1! 都等于 1，所以这里用 <= 兜住两种最小情况
@@ -92,11 +94,13 @@ def factorial(n):
 
 ### 2. 树形递归（每层多个子问题）
 
+每层分裂成两个子问题，调用链是一棵树，比如斐波那契：
+
 ```python
 def fib(n):
     # 最小子问题直接给答案，不再往下拆
     if n <= 1:
-        return n
+        return n                    # fib(0)=0、fib(1)=1，值本身就是答案
     # 每层分裂成两个子问题；没有缓存时同一个 fib(k) 会被重复计算
     return fib(n - 1) + fib(n - 2)
 ```
@@ -111,22 +115,24 @@ def fib(n):
 
 ### 3. 分治（分解 + 合并）
 
+分治是递归的一种**策略**：把问题拆成若干个互不重叠的子问题，分别求解后再合并。归并排序、快速排序、二分查找都是分治。
+
 ```python
 def merge_sort(nums):
     # 只剩 0 个或 1 个元素时天然有序，直接返回
     if len(nums) <= 1:
-        return nums
+        return nums                     # 这半段已经有序，原样交给上一层去合并
 
-    mid = len(nums) // 2
+    mid = len(nums) // 2                # 左半是 [0, mid)，右半是 [mid, n)
     # 切片会复制出新列表，左右两半互不影响
     left = merge_sort(nums[:mid])
-    right = merge_sort(nums[mid:])
+    right = merge_sort(nums[mid:])  # 右半段长度是 n - mid，和左半没有重叠元素
     # 两半各自有序之后，合并成一个大有序表
     return merge(left, right)
 
 
 def merge(a, b):
-    out = []
+    out = []                     # 合并结果攒在这里，最后一次性返回
     i = j = 0                    # 链式赋值：i、j 同时置 0
     # 两个指针各走各的，每次取较小的那个
     while i < len(a) and j < len(b):
@@ -134,16 +140,13 @@ def merge(a, b):
             out.append(a[i])
             i += 1
         else:
-            out.append(b[j])
+            out.append(b[j])     # 右边更小，这一位先出
             j += 1
     # 有一边先走完，另一边剩下的已经有序，整段接上即可
     out.extend(a[i:])
     out.extend(b[j:])
-    return out
+    return out                   # 两边都取尽，合并完成
 ```
-
-分治是递归的一种**策略**：把问题拆成若干个互不重叠的子问题，
-分别求解后再合并。归并排序、快速排序、二分查找都是分治。
 
 ## 递归树与复杂度
 
@@ -203,11 +206,13 @@ def reverse_list(head):
 
 [104. 二叉树的最大深度](../problems/leetcode/0104_maximum_depth_of_binary_tree.md)
 
+后序：先拿到左右子树的高度，再取较大值加一。
+
 ```python
 def max_depth(root):
     # 空树深度为 0，这就是终止条件
     if not root:
-        return 0
+        return 0                        # 回溯时每往上一层就 +1，所以这里必须记 0
 
     # 先拿到左右子树的深度，回到这一层再比较
     left = max_depth(root.left)
@@ -223,18 +228,21 @@ def max_depth(root):
 [114. 二叉树展开为链表](../problems/leetcode/0114_flatten_binary_tree_to_linked_list.md)
 
 要求把二叉树原地展开成「只有右孩子」的链表，顺序与前序遍历一致。
-后序处理：先把左右子树分别展开，再把左子树接到右子树前面。
+后序处理：先把左右子树分别展开，再把左子树接到右子树前面。**返回「尾节点」是关键**：父节点需要知道把右子树接在哪里，这是后序递归常见的返回值设计。
 
 ```python
 def flatten(root):
     # 内层 dfs 返回「展开后链表的尾节点」，父节点靠它接右子树
     def dfs(node):
+        # 空节点没有子树可展开，也就没有尾节点可以交回
         if not node:
-            return None
+            return None                 # 交给上层用 or 兜住：谁非空就接谁
 
+        # 两棵子树各自展开成「只有右孩子」的链，各拿回自己的尾节点
         left_tail = dfs(node.left)
-        right_tail = dfs(node.right)
+        right_tail = dfs(node.right)    # 右子树的尾巴就是整合之后整条链的末尾
 
+        # 左子树为空时没有东西可搬，右子树已经在正确位置上
         if node.left:
             left_tail.right = node.right    # 左子树的末尾接上右子树
             node.right = node.left          # 左子树变成右子树
@@ -246,9 +254,6 @@ def flatten(root):
 
     dfs(root)
 ```
-
-返回「尾节点」是关键：父节点需要知道把右子树接在哪里。
-这是后序递归常见的返回值设计。
 
 ### 例 4：不同的二叉搜索树（LeetCode 96）
 
@@ -269,12 +274,12 @@ def num_trees(n):
     dp = [0] * (n + 1)      # dp[i] 表示 i 个节点能组成多少棵 BST
     dp[0] = dp[1] = 1
 
-    for i in range(2, n + 1):
+    for i in range(2, n + 1):    # 节点数从小到大递推，依赖的两个 dp 值都已经算好
         # 枚举根左边放 j-1 个节点，右边自然剩 i-j 个；两边方案数相乘
         for j in range(1, i + 1):
             dp[i] += dp[j - 1] * dp[i - j]
 
-    return dp[n]
+    return dp[n]                     # 表填完，n 个节点的方案数就在最后一格
 ```
 
 递归式直接翻译成递推就是 DP。这类「子问题重叠」的递归，加缓存或改递推都能避免指数爆炸。
@@ -282,6 +287,8 @@ def num_trees(n):
 ### 例 5：合并两个有序链表（LeetCode 21）
 
 [21. 合并两个有序链表](../problems/leetcode/0021_merge_two_sorted_lists.md)
+
+终止条件：有一条链表为空，直接返回另一条；递推：较小的头节点后面接「剩下两条链表合并的结果」。
 
 ```python
 def merge_two_lists(l1, l2):
@@ -293,15 +300,12 @@ def merge_two_lists(l1, l2):
 
     # 谁的头更小谁就当这一层的结果，它后面接「剩下两条链表合并的结果」
     if l1.val <= l2.val:
-        l1.next = merge_two_lists(l1.next, l2)
+        l1.next = merge_two_lists(l1.next, l2)   # 只推进 l1 一条链，l1 留在原位当这一层的头
         return l1
     else:
-        l2.next = merge_two_lists(l1, l2.next)
+        l2.next = merge_two_lists(l1, l2.next)   # 对称：l2 更小，下一次只把 l2 往后挪
         return l2
 ```
-
-终止条件：有一条链表为空，直接返回另一条。
-递推：较小的头节点后面接「剩下两条链表合并的结果」。
 
 ## 记忆化：消灭重复子问题
 
@@ -313,8 +317,9 @@ from functools import cache
 # 装饰器把「参数 -> 返回值」记下来，同一个参数只真正算一次
 @cache
 def fib(n):
+    # 与朴素版同一条终止条件：规模小到 1 就直接给答案
     if n <= 1:
-        return n
+        return n                    # 0 和 1 的答案就是自己，缓存也会把它记下来
     # 第二次遇到同一个 n 时直接取缓存，不再往下展开整棵树
     return fib(n - 1) + fib(n - 2)
 ```
@@ -333,33 +338,34 @@ def fib(n):
 
 ```python
 def factorial_iter(n):
-    result = 1
+    result = 1                  # 累加器起始值：0! 和 1! 都等于它，也是乘法的单位元
     # 用循环变量 i 代替递归的每一层，从 2 一路乘到 n
     for i in range(2, n + 1):
         result *= i
-    return result
+    return result               # 循环结束，result 里就是 n!
 ```
 
 ### 2. 树递归 → 显式栈
 
 ```python
 def preorder(root):
+    # 空树没有节点可访问，返回空列表而不是 None
     if not root:
         return []
 
-    ans = []
+    ans = []                    # 按访问顺序收集节点值
     stack = [root]              # 用列表当栈，只在末尾进出
 
     while stack:
-        node = stack.pop()
+        node = stack.pop()      # 弹最近压入的那个，保证左子树先被展开
         ans.append(node.val)
         # 栈是后进先出：先压右孩子，弹出时才是左孩子在前
         if node.right:
-            stack.append(node.right)
+            stack.append(node.right)    # 右孩子先进栈，压在下面
         if node.left:
-            stack.append(node.left)
+            stack.append(node.left)     # 左孩子后进栈，下一轮先出
 
-    return ans
+    return ans                  # 栈空即遍历完，顺序正好是前序
 ```
 
 ### 3. 尾递归
@@ -370,7 +376,7 @@ def preorder(root):
 def fact_tail(n, acc=1):
     # acc 是累加器，默认参数让调用方只传 n 也能直接用
     if n <= 1:
-        return acc
+        return acc                  # 累加器里已经装着 1..n 的乘积，不用再往上乘
     # 递归调用就是最后一步，它的返回值不再参与任何运算
     return fact_tail(n - 1, acc * n)
 ```

@@ -70,7 +70,7 @@ students.sort(key=lambda x: x[0])                 # 再按班级（稳定）
 
 ```python
 def bubble_sort(nums):
-    n = len(nums)
+    n = len(nums)                        # 元素个数：轮数和每轮的上界都由它推出来
 
     for i in range(n - 1):               # 最多 n-1 轮：每轮送一个最大值到末尾，剩下的一个自然就位
         swapped = False                  # 记录这一轮有没有发生过交换
@@ -94,15 +94,15 @@ def bubble_sort(nums):
 
 ```python
 def selection_sort(nums):
-    n = len(nums)
+    n = len(nums)                        # 每轮从未排序区 [i, n) 里挑出最小值
 
-    for i in range(n - 1):
+    for i in range(n - 1):               # 第 i 小的放到位置 i，最后一个自然就位
         min_idx = i                      # 先假设自己就是最小的
         for j in range(i + 1, n):        # 只在未排序部分里找，i 左边已经是最终结果
             if nums[j] < nums[min_idx]:
                 min_idx = j              # 只记下标，扫完才交换一次
         if min_idx != i:                 # 自己就是最小就不用换，省一次写操作
-            nums[i], nums[min_idx] = nums[min_idx], nums[i]
+            nums[i], nums[min_idx] = nums[min_idx], nums[i]   # 换完 [0, i] 就是全局最小的前 i+1 个
 ```
 
 - 比较次数永远是 `O(n²)`，与输入是否有序无关。
@@ -148,7 +148,7 @@ def insertion_sort(nums):
 
 ```python
 def shell_sort(nums):
-    n = len(nums)
+    n = len(nums)                        # gap 的初值和 for 的上界都从这里来
     gap = n // 2                         # 初始间隔取一半，之后每轮减半
 
     while gap > 0:                       # gap 折到 0 就说明增量用完了
@@ -191,8 +191,8 @@ def merge_sort(nums):
 
     mid = len(nums) // 2                # 从中间劈开
     left = merge_sort(nums[:mid])       # 切片复制出新列表，左右两半互不影响
-    right = merge_sort(nums[mid:])
-    return merge(left, right)
+    right = merge_sort(nums[mid:])      # 右半段同样递归到只剩一个元素
+    return merge(left, right)           # 两段都排好了，合并成一段往上返回
 
 
 def merge(a, b):
@@ -204,11 +204,11 @@ def merge(a, b):
             out.append(a[i])
             i += 1
         else:
-            out.append(b[j])
+            out.append(b[j])            # 左边更大，取右段的头
             j += 1
 
     out.extend(a[i:])                   # 一段取空了，另一段剩下的直接整体接上
-    out.extend(b[j:])
+    out.extend(b[j:])                   # 右段剩下的同理，顺序本来就是对的
     return out
 ```
 
@@ -239,24 +239,25 @@ def sort_list(head):
     slow, fast = head, head.next     # fast 先多走一步，slow 才会停在左半的末尾
     while fast and fast.next:        # 后面至少还有两个节点，fast 才能走两步
         slow = slow.next
-        fast = fast.next.next
+        fast = fast.next.next        # fast 两步、slow 一步，fast 到头时 slow 正好在左半末尾
 
     mid = slow.next                  # 右半段的头
     slow.next = None                 # 断开
 
+    # 两半各自递归排序，回到这里再做一次合并
     left = sort_list(head)
-    right = sort_list(mid)
+    right = sort_list(mid)           # 两段都已有序，下面直接合并
 
     dummy = ListNode(0)              # 哑节点，省掉「合并后的头是哪个」的判断
     tail = dummy                     # tail 始终指向已合并部分的最后一个节点
     while left and right:
         if left.val <= right.val:    # 相等先取左边，保持稳定
-            tail.next = left
+            tail.next = left         # 接到尾部，左半指针前移一格
             left = left.next
-        else:
-            tail.next = right
+        else:                        # 右半更小，同样摘过来接上
+            tail.next = right        # 接到尾部，右半指针前移一格
             right = right.next
-        tail = tail.next
+        tail = tail.next             # tail 停在已合并部分的末尾
 
     tail.next = left or right        # 剩下那段整体接上（or 返回非空的那一边）
     return dummy.next                # 哑节点本身不属于结果
@@ -266,8 +267,11 @@ def sort_list(head):
 
 ## 快速排序
 
-选一个基准值 `pivot`，把数组分成「小于 pivot」和「大于等于 pivot」两部分，
-再对两部分递归。与归并相反：**快排先排好再递归，归并先递归再合并**。
+快速排序的核心是**一次划分**：从区间里选一个元素当基准（pivot），把区间重排成「左边都不大于 pivot、右边都不小于 pivot」，pivot 自己落到最终位置上。此后左右两段互不影响，各自递归排序即可 —— 这也是它和归并排序最大的不同：归并要先递归再合并，快排先把 pivot 放对，再递归。
+
+划分只做三件事：把 pivot 暂存到区间末尾，让它退出扫描；用 `i` 守住「小于区」的右边界，`j` 从左往右扫，遇到比 pivot 小的就换进小于区；扫完后把 pivot 换到 `i` 的位置，它左边全比它小、右边全不比它小，位置就定死了。
+
+pivot 选得均不均衡，决定划分是不是「对半分」。固定取端点时，已经有序的数组会让每次划分只排除一个元素，退化成 `O(n²)`；随机选 pivot 让「大致对半分」成为期望行为，平均复杂度才是 `O(n log n)`。代价是不稳定，递归栈平均 `O(log n)`。
 
 ```python
 import random
@@ -279,23 +283,23 @@ def quick_sort(nums, left=0, right=None):
         return
 
     p = partition(nums, left, right)   # p 是 pivot 落定后的下标
-    quick_sort(nums, left, p - 1)
-    quick_sort(nums, p + 1, right)
+    quick_sort(nums, left, p - 1)      # 基准已就位，左段全部小于它
+    quick_sort(nums, p + 1, right)     # 右段全部不小于它，两段互不影响
 
 
 def partition(nums, left, right):
     # 随机选 pivot，避免已排序数组退化成 O(n²)
     idx = random.randint(left, right)  # randint 取的是闭区间，两端都能取到
-    nums[idx], nums[right] = nums[right], nums[idx]
-    pivot = nums[right]
+    nums[idx], nums[right] = nums[right], nums[idx]   # 把基准换到区间末尾，暂时退出扫描区
+    pivot = nums[right]                               # 用值保存基准；后面交换会覆盖 nums[right]
 
     i = left                     # i 指向「小于区」的下一个空位
     for j in range(left, right):  # 只扫到 right-1，right 位置暂存着 pivot
-        if nums[j] < pivot:
-            nums[i], nums[j] = nums[j], nums[i]
+        if nums[j] < pivot:       # 只有严格小于才进小于区，等于的留在右边
+            nums[i], nums[j] = nums[j], nums[i]   # 把较小值换到小于区末尾，i 右移
             i += 1
 
-    nums[i], nums[right] = nums[right], nums[i]
+    nums[i], nums[right] = nums[right], nums[i]   # 基准归位：左边全小、右边全不小
     return i                     # pivot 的最终位置
 ```
 
@@ -343,7 +347,7 @@ def quick_sort_bounded(nums, left=0, right=None):
             left = p + 1                  # 右边用循环继续
         else:
             quick_sort_bounded(nums, p + 1, right)
-            right = p - 1
+            right = p - 1                 # 左边更长，改成循环处理左边，栈深不变
 ```
 
 **Lomuto 不是唯一写法。** Hoare 版本从两端向中间扫，交换逆序的对，交换次数更少、常数更小，但 pivot 最后不一定落在分界点上，递归边界要写成 `[left, j]` 和 `[j+1, right]`，循环里的比较也不能随便改成 `<` / `>`，否则区间可能不缩小。本文的 Lomuto 胜在好懂；重复元素多的情况交给下一节的三路划分。
@@ -355,9 +359,9 @@ def quick_sort_bounded(nums, left=0, right=None):
 
 ```python
 def quick_sort_3way(nums, left=0, right=None):
-    if right is None:
+    if right is None:                     # 最外层调用没给右界，进来补成末位下标
         right = len(nums) - 1
-    if left >= right:
+    if left >= right:                     # 不足两个元素，不需要再划分
         return
 
     lt, gt = partition3(nums, left, right)   # [lt, gt] 全是等于 pivot 的，不用再排
@@ -374,7 +378,7 @@ def partition3(nums, left, right):
             nums[lt], nums[i] = nums[i], nums[lt]   # 换到小于区末尾，两个指针一起前进
             lt += 1
             i += 1
-        elif nums[i] > pivot:
+        elif nums[i] > pivot:            # 比基准大的甩到右端
             nums[i], nums[gt] = nums[gt], nums[i]   # 换到大于区头部；换回来的还没看过，i 不能动
             gt -= 1
         else:
@@ -419,13 +423,13 @@ def sift_down(nums, i, n):
 
         if left < n and nums[left] > nums[largest]:   # 先判越界，再看孩子是不是更大
             largest = left
-        if right < n and nums[right] > nums[largest]:
+        if right < n and nums[right] > nums[largest]:   # 右孩子越界检查和比较同上
             largest = right
 
         if largest == i:                 # 已经满足父 >= 子，下沉结束
             break
 
-        nums[i], nums[largest] = nums[largest], nums[i]
+        nums[i], nums[largest] = nums[largest], nums[i]   # 交换后父节点才大于两个孩子
         i = largest                      # 从刚换下去的位置继续往下比较
 ```
 
@@ -457,7 +461,7 @@ heapq.heappush(nums, x)             # 插入，O(log n)
 
 ```python
 def counting_sort(nums):
-    if not nums:
+    if not nums:                         # 没有元素就没有值域可算
         return []
 
     lo, hi = min(nums), max(nums)        # 值域上下界，决定计数数组开多大
@@ -474,7 +478,7 @@ def counting_sort(nums):
     # 从后往前填，保证稳定性
     for x in reversed(nums):
         count[x - lo] -= 1               # 先减 1 才是空位下标：count 里存的是「该值最后一格 + 1」
-        out[count[x - lo]] = x
+        out[count[x - lo]] = x           # 落到该值的最后一个空位，倒序填才保稳定
 
     return out
 ```
@@ -499,7 +503,7 @@ def counting_sort(nums):
 ```python
 # 先按值域把元素分到若干个桶，桶内各自排序，再按桶的顺序拼接
 def bucket_sort(nums, bucket_count=10):
-    if len(nums) <= 1:
+    if len(nums) <= 1:                   # 0 或 1 个元素不用分桶
         return nums[:]                   # 切片返回副本，不把入参原样交出去
 
     lo, hi = min(nums), max(nums)        # 需要值域才能算出每个元素进哪个桶
@@ -511,7 +515,7 @@ def bucket_sort(nums, bucket_count=10):
         idx = min(int((x - lo) / (hi - lo) * bucket_count), bucket_count - 1)   # min 把它夹到最后一个桶
         buckets[idx].append(x)
 
-    out = []
+    out = []                             # 按桶的先后收集结果
     for bucket in buckets:
         out.extend(sorted(bucket))       # 桶内排好序后，按桶的顺序拼接
     return out
@@ -528,7 +532,7 @@ def bucket_sort(nums, bucket_count=10):
 
 ```python
 def radix_sort(nums):
-    if not nums:
+    if not nums:                         # 空数组没有位可排
         return []
 
     out = nums[:]                        # 复制一份，不改动传入的列表
@@ -551,7 +555,7 @@ def counting_sort_by_digit(nums, exp):
     for x in reversed(nums):             # 从后往前填，同样的数字里后出现的仍排在后面
         digit = (x // exp) % 10
         count[digit] -= 1
-        out[count[digit]] = x
+        out[count[digit]] = x            # 放进这一位排序后的位置
     return out
 ```
 
@@ -588,7 +592,7 @@ from functools import cmp_to_key
 
 # 返回负数表示 a 排前面，正数表示 b 排前面，0 表示两者相等
 def compare(a, b):
-    if a[0] != b[0]:
+    if a[0] != b[0]:                 # 第一列不同时由第一列决定先后
         return a[0] - b[0]           # 第一列升序
     return b[1] - a[1]               # 第一列相同，第二列降序
 

@@ -40,6 +40,8 @@ DFS 访问顺序：1 → 2 → 4 → （回退）→ 5 → （回退）→ 3 →
 
 ### 递归模板
 
+递归写法把三个「位置」直接摆出来：刚进入节点（前序）、左子树返回（中序）、右子树返回（后序）。
+
 ```python
 def dfs(node):
     if not node:                 # 1. 终止条件
@@ -54,9 +56,11 @@ def dfs(node):
 
 ### 显式栈模板（前序）
 
+用列表模拟调用栈：先压右孩子、再压左孩子，弹出顺序才是前序。
+
 ```python
 def preorder(root):
-    if not root:
+    if not root:                # 空树直接给空序列
         return []          # 空树直接返回，别让 None 进栈
 
     ans = []
@@ -68,11 +72,11 @@ def preorder(root):
 
         # 栈是后进先出，所以先压右子树，保证左子树先被处理
         if node.right:
-            stack.append(node.right)
-        if node.left:
-            stack.append(node.left)
+            stack.append(node.right)    # 先压右：它会被后压的左子树压在下面
+        if node.left:               # 后压左，下一轮弹出来的就是它
+            stack.append(node.left)     # 它压在右孩子之上，先出栈
 
-    return ans
+    return ans                  # 前序序列：根排在最前
 ```
 
 ## 前序、中序、后序：到底该把代码放在哪
@@ -98,7 +102,7 @@ def preorder(root):
 
 ```python
 def max_depth(root):
-    if not root:
+    if not root:                # 空节点高度 0，这就是递归出口
         return 0                    # 空节点高度为 0，这是递归出口
     left = max_depth(root.left)     # 先把左右子树的高度各自算出来
     right = max_depth(root.right)
@@ -109,7 +113,7 @@ def max_depth(root):
 
 ```python
 def has_path_sum(root, target):
-    if not root:
+    if not root:            # 走到空节点，这条路径不成立
         return False        # 走到空节点，这条路径到此为止
     if not root.left and not root.right:     # 叶子
         return root.val == target           # 叶子处必须刚好凑齐
@@ -145,12 +149,13 @@ def dfs_graph(graph, start):
     order = []          # 按访问顺序记录
 
     def dfs(u):
-        if u in visited:
-            return
+        if u in visited:        # 有环会绕回来，这是唯一的出口
+            return              # 已访问过，不重复记录
         visited.add(u)          # 进入时标记，保证每个点只处理一次
         order.append(u)
+        # 逐个邻居往下走，一条路走到底才回头
         for v in graph[u]:
-            dfs(v)
+            dfs(v)          # 递归进入邻居，返回时自动回到这一行
 
     dfs(start)      # 只从 start 出发，只有和它连通的部分会被访问
     return order
@@ -161,7 +166,7 @@ def dfs_graph(graph, start):
 ```python
 # 外层再扫一遍：图不连通时，每个连通块各启动一次
 for u in range(n):
-    if u not in visited:
+    if u not in visited:        # 这是新连通块的第一个点
         dfs(u)
 ```
 
@@ -178,14 +183,14 @@ for u in range(n):
 
 ```python
 def can_finish(num_courses, prerequisites):
-    graph = [[] for _ in range(num_courses)]
-    for course, pre in prerequisites:
+    graph = [[] for _ in range(num_courses)]     # 邻接表：pre -> 它能解锁的课
+    for course, pre in prerequisites:           # 每条形如「修 course 之前要先修 pre」
         graph[pre].append(course)       # pre -> course
 
     state = [0] * num_courses           # 0 未访问 / 1 访问中 / 2 已完成
 
     def dfs(u):
-        if state[u] == 1:
+        if state[u] == 1:           # 先查状态 1：这是唯一的成环信号
             return False                # 回到当前路径上的点：有环
         if state[u] == 2:
             return True                 # 这个点已经确认安全
@@ -209,17 +214,17 @@ def can_finish(num_courses, prerequisites):
 
 ```python
 def num_islands(grid):
-    if not grid or not grid[0]:
-        return 0
+    if not grid or not grid[0]:      # 空矩阵连 grid[0] 都取不到
+        return 0                    # 没有格子就没有岛
 
     rows, cols = len(grid), len(grid[0])   # 提前取出来，判越界不必每次再算
 
     def dfs(r, c):
         # 越界、不是陆地、已经访问过，都直接返回
         if not (0 <= r < rows and 0 <= c < cols):
-            return
-        if grid[r][c] != '1':
-            return
+            return                  # 越界，这条分支断掉
+        if grid[r][c] != '1':           # 水，或已经被淹过的陆地
+            return                      # 不用再往里扩散
 
         grid[r][c] = '0'                # 原地标记为已访问
         dfs(r + 1, c)
@@ -227,9 +232,9 @@ def num_islands(grid):
         dfs(r, c + 1)
         dfs(r, c - 1)
 
-    count = 0
-    for r in range(rows):
-        for c in range(cols):
+    count = 0                       # 每启动一次 dfs 就多一个岛
+    for r in range(rows):           # 逐格找还没被淹的陆地
+        for c in range(cols):       # 同一行从左往右扫
             if grid[r][c] == '1':       # 每找到一块新陆地，就多一个岛
                 count += 1
                 dfs(r, c)               # 把与它相连的陆地全部标记掉
@@ -251,7 +256,7 @@ def subsets(nums):
     path = []       # 当前正在构造的子集
 
     def dfs(i):
-        if i == len(nums):
+        if i == len(nums):              # 每个数都做过「选 / 不选」的决定了
             ans.append(path.copy())     # 必须拷贝，否则后续修改会污染答案
             return
 
@@ -262,7 +267,7 @@ def subsets(nums):
         path.pop()                      # 撤销选择
 
     dfs(0)
-    return ans
+    return ans                      # 2^n 个方案，顺序是深度优先的枚举顺序
 ```
 
 「选 / 不选」的决策树有 `2^n` 个叶子，所以子集问题的复杂度是 `O(2^n)`。
@@ -274,9 +279,11 @@ def subsets(nums):
 
 [104. 二叉树的最大深度](../problems/leetcode/0104_maximum_depth_of_binary_tree.md)
 
+后序：空树高度为 0，否则取左右子树较大值加一。
+
 ```python
 def max_depth(root):
-    if not root:
+    if not root:            # 空树高度 0
         return 0        # 空树高度 0
     return max(max_depth(root.left), max_depth(root.right)) + 1   # 取深的一边再加自己这层
 ```
@@ -300,6 +307,8 @@ def max_depth(root):
 直径 = 任意两个节点之间最长路径的边数。它不一定经过根，所以不能只算「左高 + 右高」。
 正确做法是：对每个节点，算出「以它为最高点的路径长度」，取全局最大值。
 
+这里有两个不同的量：**返回值**是「以当前节点为端点、向下走的最长边数」，父节点只能接这一条；**答案**是「以当前节点为拐点的左右两条边之和」，它不需要返回给父节点。把这两个量分清楚，是树形 DFS 最关键的一步。
+
 ```python
 def diameter_of_binary_tree(root):
     ans = 0             # 全局最大值，在递归里更新
@@ -309,23 +318,16 @@ def diameter_of_binary_tree(root):
         if not node:
             return 0    # 空节点深度 0
 
-        left = depth(node.left)
-        right = depth(node.right)
+        left = depth(node.left)             # 先递归拿到左子树深度
+        right = depth(node.right)           # 右子树同样先算完
 
         # 后序位置：左右深度都已经知道，可以更新答案
         ans = max(ans, left + right)
         return max(left, right) + 1     # 返回给父节点的是「单边最大深度」
 
     depth(root)
-    return ans
+    return ans          # 全局最大，不一定经过根
 ```
-
-这里有两个不同的量：
-
-- **返回值**是「以当前节点为端点、向下走的最长边数」，父节点只能接这一条；
-- **答案**是「以当前节点为拐点的左右两条边之和」，它不需要返回给父节点。
-
-把这两个量分清楚，是树形 DFS 最关键的一步。
 
 ### 例 3：二叉树的最近公共祖先（LeetCode 236）
 
@@ -339,13 +341,13 @@ def diameter_of_binary_tree(root):
 
 ```python
 def lowest_common_ancestor(root, p, q):
-    if not root or root is p or root is q:
+    if not root or root is p or root is q:      # 出口合成一行：空节点与命中目标同样处理
         return root     # 走到空，或当前节点就是 p/q：直接把它交上去
 
-    left = lowest_common_ancestor(root.left, p, q)
-    right = lowest_common_ancestor(root.right, p, q)
+    left = lowest_common_ancestor(root.left, p, q)      # 先去左子树找 p / q
+    right = lowest_common_ancestor(root.right, p, q)    # 右子树同样找一遍
 
-    if left and right:
+    if left and right:          # 两侧都不为空：两个目标在这里第一次分居两边
         return root          # p、q 分居两侧，当前节点就是 LCA
     return left or right     # 都在同一侧，继续向上传
 ```
@@ -366,15 +368,15 @@ def lowest_common_ancestor(root, p, q):
 
 ```python
 def exist(board, word):
-    rows, cols = len(board), len(board[0])
+    rows, cols = len(board), len(board[0])      # 边界只算一次，递归里反复要用
 
     def dfs(r, c, i):
-        if i == len(word):
-            return True
-        if not (0 <= r < rows and 0 <= c < cols):
-            return False
-        if board[r][c] != word[i]:
-            return False
+        if i == len(word):          # 每个字符都对上了，这条路径成立
+            return True             # 找到一条就够，不用再找别的
+        if not (0 <= r < rows and 0 <= c < cols):    # 越界必须排在取格子之前
+            return False                # 走出棋盘，这条路断了
+        if board[r][c] != word[i]:      # 当前格子的字符不是要的那一个
+            return False                # 换方向，回到上一层继续试
 
         saved = board[r][c]               # 先存下原字符，等会儿要还回去
         board[r][c] = '#'                 # 标记为当前路径已使用

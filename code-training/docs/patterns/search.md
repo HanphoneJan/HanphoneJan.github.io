@@ -63,7 +63,7 @@ last_updated: 2026-12-01
 
 #### 写法一：闭区间 `[left, right]`
 
-循环条件是 `left <= right`，区间为空时 `left = right + 1`。
+循环条件是 `left <= right`，区间为空时 `left = right + 1`。**循环不变量：** 答案如果存在，一定在 `[left, right]` 里；每次排除 `mid` 后，新区间仍然满足这个不变量，所以循环结束时区间为空，答案不在数组里。
 
 ```python
 def binary_search(nums, target):
@@ -72,8 +72,8 @@ def binary_search(nums, target):
     while left <= right:                # 区间非空就继续；空时 left = right + 1
         mid = left + (right - left) // 2   # 等价于 (left+right)//2，但不会溢出
         if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
+            return mid                  # 下标就是答案
+        if nums[mid] < target:          # 中点偏小，答案只可能在右半
             left = mid + 1          # mid 已排除
         else:
             right = mid - 1         # mid 已排除
@@ -81,14 +81,10 @@ def binary_search(nums, target):
     return -1                           # 区间已空，说明目标不存在
 ```
 
-**循环不变量：** 答案如果存在，一定在 `[left, right]` 里。
-每次排除 `mid` 后，新区间仍然满足这个不变量，所以循环结束时区间为空，
-答案不在数组里。
-
 #### 写法二：左闭右开 `[left, right)`
 
 循环条件是 `left < right`，`right` 的初值是 `len(nums)`。
-这种写法天然适合「插入位置」类问题。
+这种写法天然适合「插入位置」类问题。**为什么 `right = len`？** 因为 `right` 是开区间端点，表示「候选范围的右边界」，而答案可能是「插在最后」，对应下标 `len`。
 
 ```python
 def lower_bound(nums, target):
@@ -96,16 +92,13 @@ def lower_bound(nums, target):
 
     while left < right:             # 区间里至少还有 1 个元素；左右相遇时就结束
         mid = left + (right - left) // 2
-        if nums[mid] < target:
-            left = mid + 1
+        if nums[mid] < target:      # 中点偏小，第一个 >= target 只可能在它右边
+            left = mid + 1          # mid 自己已经小于 target，可以排除
         else:
             right = mid             # mid 可能是答案，不能排除
 
     return left                     # 第一个 >= target 的位置
 ```
-
-**为什么 `right = len`？** 因为 `right` 是开区间端点，表示「候选范围的右边界」，
-而答案可能是「插在最后」，对应下标 `len`。
 
 把这个过程走一遍（`nums = [1,3,5,7,9,11,13]`、`target = 7`）：
 
@@ -139,22 +132,22 @@ def lower_bound(nums, target):
 def lower_bound(nums, target):
     left, right = 0, len(nums)      # right 是越界哨兵，本身不是元素，所以不能访问 nums[right]
     while left < right:
-        mid = left + (right - left) // 2
+        mid = left + (right - left) // 2   # 向下取整，mid 落在左半边
         if nums[mid] < target:      # 严格小于：等于时保留 mid
             left = mid + 1
         else:
-            right = mid
+            right = mid             # mid 可能是答案，不能排除
     return left                     # 循环结束时 left == right，即分界点
 
 
 def upper_bound(nums, target):      # 和 lower_bound 只差下面一处比较符
     left, right = 0, len(nums)
-    while left < right:
-        mid = left + (right - left) // 2
+    while left < right:             # 相遇时区间只剩一个候选
+        mid = left + (right - left) // 2   # 和上面同一个取法，mid 不会等于 right
         if nums[mid] <= target:     # 小于等于：等于时跳过 mid
             left = mid + 1
         else:
-            right = mid
+            right = mid             # mid 可能就是上界，保留它
     return left                     # 第一个 > target 的位置
 ```
 
@@ -203,12 +196,12 @@ def search_insert(nums, target):
 
 ```python
 def search(nums, target):
-    left, right = 0, len(nums) - 1
+    left, right = 0, len(nums) - 1            # 闭区间，right 指向最后一个元素
 
-    while left <= right:
-        mid = left + (right - left) // 2
+    while left <= right:                      # 区间非空就继续找
+        mid = left + (right - left) // 2      # 取中点，减法写法不会溢出
 
-        if nums[mid] == target:
+        if nums[mid] == target:               # 命中就直接返回下标
             return mid
 
         if nums[left] <= nums[mid]:              # 左半段有序
@@ -220,9 +213,9 @@ def search(nums, target):
             if nums[mid] < target <= nums[right]:   # 同样用链式比较判断右半段
                 left = mid + 1
             else:
-                right = mid - 1
+                right = mid - 1              # 右半段有序却没命中，只能去左边
 
-    return -1
+    return -1                                # 区间空了还没命中，说明不存在
 ```
 
 判断「左半段有序」用 `nums[left] <= nums[mid]`，等号不能少：
@@ -242,7 +235,7 @@ def find_min(nums):
     left, right = 0, len(nums) - 1       # 闭区间，但循环用 <，结束时 left == right
 
     while left < right:
-        mid = left + (right - left) // 2
+        mid = left + (right - left) // 2     # mid 落在左半边，right 才有机会收缩
         if nums[mid] > nums[right]:      # mid 在较大的一段，最小值一定在它右边
             left = mid + 1
         else:                            # 否则 mid 可能就是最小值，保留它
@@ -272,9 +265,9 @@ def search_matrix(matrix, target):
     i, j = 0, len(matrix[0]) - 1        # 右上角
 
     while i < len(matrix) and j >= 0:   # 走出矩阵边界就说明目标不存在
-        if matrix[i][j] == target:
+        if matrix[i][j] == target:      # 找到就直接返回
             return True
-        if matrix[i][j] > target:
+        if matrix[i][j] > target:       # 当前值偏大，这一列下面只会更大
             j -= 1                       # 排除这一列
         else:
             i += 1                       # 排除这一行
@@ -297,15 +290,15 @@ def search_matrix(matrix, target):
     left, right = 0, m * n - 1          # 把 m×n 个格子按行优先编号成一维
 
     while left <= right:
-        mid = left + (right - left) // 2
+        mid = left + (right - left) // 2     # 取中点，和普通一维二分完全一样
         value = matrix[mid // n][mid % n]   # 一维编号换回行列：// 得行号，% 得列号
 
-        if value == target:
+        if value == target:              # 命中就返回
             return True
-        if value < target:
+        if value < target:               # 偏小，答案在右半
             left = mid + 1
         else:
-            right = mid - 1
+            right = mid - 1              # 偏大，答案在左半
 
     return False
 ```
@@ -329,7 +322,7 @@ def minimize_max(nums, k):
         for x in nums:
             if current + x > limit:     # 装不下就另起一段
                 parts += 1
-                current = x
+                current = x             # 新的一段从 x 重新累加
                 if parts > k:           # 段数超了，说明 limit 太小
                     return False
             else:
@@ -361,10 +354,10 @@ def maximize_min(points, k):
         for x in points[1:]:            # 切片跳过第一个点
             if x - last >= dist:        # 距离够了就选它
                 count += 1
-                last = x
-                if count >= k:
+                last = x                # 参照点换成刚选中的这个点
+                if count >= k:          # 已经放下 k 个，这个距离可行
                     return True
-        return False
+        return False                    # 扫完所有点仍不足 k 个，距离太大
 
     left, right = 0, points[-1] - points[0]   # 答案范围：0 到首尾跨度
     while left < right:
@@ -372,7 +365,7 @@ def maximize_min(points, k):
         if ok(mid):
             left = mid                         # 可行，尝试更大
         else:
-            right = mid - 1
+            right = mid - 1                    # 不可行，距离必须更小
 
     return left
 ```
@@ -437,7 +430,7 @@ def find_kth_largest(nums, k):
 
 ```python
 def find_median_sorted_arrays(nums1, nums2):
-    if len(nums1) > len(nums2):
+    if len(nums1) > len(nums2):         # 只在较短的数组上二分，切点范围更小
         nums1, nums2 = nums2, nums1     # 元组解包交换：在短的那个数组上二分
 
     m, n = len(nums1), len(nums2)
@@ -450,7 +443,7 @@ def find_median_sorted_arrays(nums1, nums2):
 
         left1 = nums1[i - 1] if i > 0 else float('-inf')    # 越界就用无穷当哨兵，省掉特判
         right1 = nums1[i] if i < m else float('inf')
-        left2 = nums2[j - 1] if j > 0 else float('-inf')
+        left2 = nums2[j - 1] if j > 0 else float('-inf')    # nums2 左半最大值，越界用 -inf
         right2 = nums2[j] if j < n else float('inf')
 
         if left1 <= right2 and left2 <= right1:    # 两个交叉条件都满足，切割有效

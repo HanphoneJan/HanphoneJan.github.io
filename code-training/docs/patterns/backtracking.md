@@ -89,29 +89,29 @@ def subsets(nums):
             path.pop()                   # 撤销
 
     dfs(0)
-    return ans
+    return ans      # 2^n 个子集，顺序是深度优先的枚举顺序
 ```
 
 **写法 B：选或不选（二叉决策）**
 
 ```python
 def subsets(nums):
-    ans = []
-    path = []
+    ans = []        # 收集所有叶子上的子集
+    path = []       # 当前这条路径上做过的选择
 
     def dfs(i):                          # i：正在决定第 i 个数选不选
         if i == len(nums):               # 每个数都决定过了，path 已是完整子集
             ans.append(path.copy())
-            return
+            return                  # 到叶子，退回一层去试另一支
 
         dfs(i + 1)                       # 不选 nums[i]
 
         path.append(nums[i])             # 选 nums[i]
         dfs(i + 1)
-        path.pop()
+        path.pop()                      # 撤销选择，回到「没选」的状态
 
     dfs(0)
-    return ans
+    return ans      # 2^n 个叶子，对应 2^n 个子集
 ```
 
 两种写法都能得到全部 `2^n` 个子集，区别在决策树的形状：
@@ -144,14 +144,14 @@ dfs(0), path=[]
 
 ```python
 def permute(nums):
-    ans = []
-    path = []
+    ans = []        # n! 个排列
+    path = []       # 当前正在拼的排列
     used = [False] * len(nums)      # 记录每个下标是否已在当前排列里
 
     def dfs():
         if len(path) == len(nums):      # 选够 n 个，得到一个排列
             ans.append(path.copy())
-            return
+            return                  # 长度够了，退回上一层换末尾元素
 
         for i in range(len(nums)):      # 每层都从全部元素里挑
             if used[i]:
@@ -164,7 +164,7 @@ def permute(nums):
             used[i] = False             # 再取消标记
 
     dfs()
-    return ans
+    return ans      # 每个叶子是一个完整排列
 ```
 
 [46. 全排列](../problems/leetcode/0046_permutations.md)
@@ -182,7 +182,7 @@ N 皇后按行放置，每行选一列；分割回文串按起点选一个结束
 
 ```python
 def solve_n_queens(n):
-    ans = []
+    ans = []                    # 收集所有合法棋盘
     cols = set()                 # 已占用的列
     diag1 = set()                # 已占用的主对角线：r - c
     diag2 = set()                # 已占用的副对角线：r + c
@@ -191,7 +191,7 @@ def solve_n_queens(n):
     def dfs(r):                                 # r 是当前要放皇后的行
         if r == n:                              # n 行都放好了，得到一个解
             ans.append([''.join(row) for row in board])
-            return
+            return                  # 这一盘记完，回退换下一行的列
 
         for c in range(n):                      # 本行逐列试
             if c in cols or (r - c) in diag1 or (r + c) in diag2:
@@ -199,18 +199,18 @@ def solve_n_queens(n):
 
             cols.add(c)                 # 记录这三样占用
             diag1.add(r - c)
-            diag2.add(r + c)
+            diag2.add(r + c)            # 副对角线同理，用坐标和做键
             board[r][c] = 'Q'           # 落子
 
             dfs(r + 1)                  # 去下一行
 
             board[r][c] = '.'    # 撤销
             cols.remove(c)
-            diag1.remove(r - c)
-            diag2.remove(r + c)
+            diag1.remove(r - c)         # 撤销占用，与上面的 add 一一对应
+            diag2.remove(r + c)         # 副对角线同样撤销
 
     dfs(0)
-    return ans
+    return ans      # 每行都放下一个皇后才算一个解
 ```
 
 用三个集合做 `O(1)` 冲突检测，比每次扫描棋盘快得多。
@@ -221,13 +221,13 @@ def solve_n_queens(n):
 
 ```python
 def partition(s):
-    ans = []
-    path = []
-    n = len(s)
+    ans = []        # 每一种切法是一个字符串列表
+    path = []       # 当前已经切好的段
+    n = len(s)      # 长度反复要用，先存下来
 
     def is_palindrome(l, r):        # 双指针从两端往中间收
         while l < r:
-            if s[l] != s[r]:
+            if s[l] != s[r]:        # 两端对不上，这一段立刻否决
                 return False        # 有一对不等就不是回文
             l += 1
             r -= 1
@@ -236,17 +236,17 @@ def partition(s):
     def dfs(start):                     # start：这一段还没切的第一个字符
         if start == n:                  # 切到末尾，path 里是一种完整切法
             ans.append(path.copy())
-            return
+            return                  # 本层没有别的选择，退回上一层
 
         for end in range(start, n):     # 枚举这一段的结束位置
             if not is_palindrome(start, end):
                 continue                # 这一段不是回文，换更长的
             path.append(s[start:end + 1])   # 切片左闭右开，所以写 end + 1
             dfs(end + 1)                    # 下一段从 end + 1 开始
-            path.pop()
+            path.pop()                      # 撤销这一段，好让 end 再往后挪
 
     dfs(0)
-    return ans
+    return ans      # 所有切法，上界 2^(n-1)
 ```
 
 每一层决定「下一段取到哪里」，因此 `start` 一直向后推进，不会重复。
@@ -257,54 +257,52 @@ def partition(s):
 
 ### 组合去重：同一层跳过相同值
 
+先排序，让相同值相邻；递归时同一层只从 `start` 往后选。`i > start` 表示「不是本层的第一个选择」，如果当前值和本层前一个值相同，那条分支已经被前一个值走过了，直接跳过。**注意：不能写成 `i > 0`**，否则会把「不同层使用相同值」也误杀；例如 `[1, 1, 2]` 选 `[1, 1]` 是合法的，第二个 1 在下一层。
+
 ```python
 def combination_sum2(candidates, target):
     candidates.sort()
-    ans = []
-    path = []
+    ans = []        # 收集所有和为 target 的组合
+    path = []       # 当前组合
 
     def dfs(start, remain):
         if remain == 0:                      # 正好凑够，记录一种组合
             ans.append(path.copy())
-            return
+            return                  # 凑够了一种，回退换下一个数
 
-        for i in range(start, len(candidates)):
-            if candidates[i] > remain:
+        for i in range(start, len(candidates)):      # 只能从 start 往后选，换顺序不算新组合
+            if candidates[i] > remain:              # 当前数已经超过剩余额度
                 break                        # 后面的更大，都不用试
             if i > start and candidates[i] == candidates[i - 1]:
                 continue                     # 同一层跳过重复值
 
             path.append(candidates[i])
-            dfs(i + 1, remain - candidates[i])
-            path.pop()
+            dfs(i + 1, remain - candidates[i])      # i + 1：每个数只能用一次
+            path.pop()                  # 撤销，试下一个起点
 
     dfs(0, target)
-    return ans
+    return ans      # 每个数最多用一次，所以不会重复
 ```
 
-`i > start` 表示「不是本层的第一个选择」。如果当前值和本层前一个值相同，
-那一条分支已经被前一个值走过了，直接跳过。
-
-**注意：不能写成 `i > 0`**，否则会把「不同层使用相同值」也误杀。
-例如 `[1, 1, 2]` 选 `[1, 1]` 是合法的，第二个 1 在下一层，不是同一层。
-
 ### 排列去重：`used[i-1]` 判断
+
+`not used[i-1]` 的含义：前一个相同值**刚被撤销**，说明当前是在同一层做第二次相同选择，跳过；如果 `used[i-1]` 为真，说明前一个相同值在**上一层**，当前是往下递归，必须保留。
 
 ```python
 def permute_unique(nums):
     nums.sort()                     # 相同的数排在一起，才谈得上跳过前一个
     ans = []
-    path = []
+    path = []                       # 当前排列，填满 n 个就是一个答案
     used = [False] * len(nums)      # 记录下标是否已在当前排列里
 
     def dfs():
-        if len(path) == len(nums):
-            ans.append(path.copy())
-            return
+        if len(path) == len(nums):      # n 个位置都填满了
+            ans.append(path.copy())     # 存快照，path 后面还会被改
+            return                      # 回退，换最后一个位置的候选
 
-        for i in range(len(nums)):
-            if used[i]:
-                continue            # 这个下标已经用过
+        for i in range(len(nums)):      # 每个位置都可能放任何一个没用过的数
+            if used[i]:                 # 这个下标已经在当前排列里
+                continue            # 跳过，换下一个下标
             if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]:
                 continue            # 同一层已经用相同值开过头，跳过
 
@@ -315,11 +313,8 @@ def permute_unique(nums):
             used[i] = False
 
     dfs()
-    return ans
+    return ans      # 去重之后剩下的排列
 ```
-
-`not used[i-1]` 的含义：前一个相同值**刚被撤销**，说明当前是在同一层做第二次相同选择，跳过。
-如果 `used[i-1]` 为真，说明前一个相同值在**上一层**，当前是往下递归，必须保留。
 
 ### 两种去重的区别
 
@@ -339,7 +334,7 @@ def permute_unique(nums):
 当前选择已经不可能满足约束，直接停止：
 
 ```python
-if candidates[i] > remain:
+if candidates[i] > remain:      # 当前数已经大于剩余额度：这一支不可行
     break            # 数组已排序，后面的更大，整层都可以结束
 ```
 
@@ -373,16 +368,16 @@ if n - i + 1 < k - len(path):
 ```python
 def combination_sum(candidates, target):
     candidates.sort()
-    ans = []
-    path = []
+    ans = []        # 收集所有和为 target 的组合
+    path = []       # 当前组合，同一个数可以反复放
 
     def dfs(start, remain):
         if remain == 0:                      # 正好凑够，记录一种组合
             ans.append(path.copy())
-            return
+            return                  # 凑够就收工，别在这一支里继续加数
 
-        for i in range(start, len(candidates)):
-            if candidates[i] > remain:
+        for i in range(start, len(candidates)):      # start 之前的元素不再回头，[2,1] 与 [1,2] 只留一个
+            if candidates[i] > remain:              # 剩余额度装不下这个数
                 break            # 数组已排序，后面的更大，整层都不用试
 
             path.append(candidates[i])
@@ -390,7 +385,7 @@ def combination_sum(candidates, target):
             path.pop()                       # 撤销，换下一个起点
 
     dfs(0, target)
-    return ans
+    return ans      # 输出敏感：个数由实际解的数量决定
 ```
 
 - `i + 1` → 每个数最多一次（0-1）；
@@ -407,7 +402,7 @@ def combination_sum(candidates, target):
 
 ```python
 def generate_parenthesis(n):
-    ans = []
+    ans = []        # 所有合法的括号串
 
     def dfs(path, open_count, close_count):
         if len(path) == 2 * n:          # n 对括号一共 2n 个字符
@@ -432,15 +427,15 @@ def generate_parenthesis(n):
 
 ```python
 def letter_combinations(digits):
-    if not digits:
+    if not digits:          # 空输入返回空列表，不是含空串的列表
         return []       # 空输入返回空列表，不是空字符串
 
     phone = {           # 数字到字母的映射
         '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',
         '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz',
     }
-    ans = []
-    path = []
+    ans = []        # 所有字母组合
+    path = []       # 当前正在拼的字母序列
 
     def dfs(i):                             # i 是当前处理到第几个数字
         if i == len(digits):                # 每个数字都选过一个字母了
@@ -453,7 +448,7 @@ def letter_combinations(digits):
             path.pop()                      # 撤销，换下一个字母
 
     dfs(0)
-    return ans
+    return ans      # 每个组合长度等于数字个数
 ```
 
 这是「多个集合各选一个」的笛卡尔积，没有去重问题，也不需要 `start`。
@@ -462,21 +457,21 @@ def letter_combinations(digits):
 
 [79. 单词搜索](../problems/leetcode/0079_word_search.md)
 
-网格回溯的代表。访问过的格子要临时标记，返回时恢复：
+网格回溯的代表。访问过的格子要临时标记，返回时恢复。**为什么不能像岛屿数量那样永久标记？** 岛屿数量只关心连通块，一个格子访问一次就够；单词搜索要试很多条路径，同一条路径不能重复用格子，但不同路径可以。所以标记只对「当前路径」有效，必须撤销。
 
 ```python
 def exist(board, word):
-    rows, cols = len(board), len(board[0])
+    rows, cols = len(board), len(board[0])      # 边界只算一次
 
     def dfs(r, c, i):
-        if i == len(word):
+        if i == len(word):          # 递归出口：下标越过了最后一个字符
             return True         # 单词的每个字符都匹配上了
-        if not (0 <= r < rows and 0 <= c < cols):
+        if not (0 <= r < rows and 0 <= c < cols):    # 越界必须排在取格子之前
             return False        # 越界，这条路径走不通
-        if board[r][c] != word[i]:
+        if board[r][c] != word[i]:      # 这一格接不上当前路径
             return False        # 当前字符不对，换方向
 
-        saved = board[r][c]
+        saved = board[r][c]               # 先存原字符，等会儿要还回去
         board[r][c] = '#'                 # 标记当前路径已使用
         found = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1)
                  or dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))
@@ -484,12 +479,8 @@ def exist(board, word):
 
         return found
 
-    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))
+    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))    # 每一格都能当起点
 ```
-
-**为什么不能像岛屿数量那样永久标记？** 岛屿数量只关心连通块，一个格子访问一次就够；
-单词搜索要试很多条路径，同一条路径不能重复用格子，但不同路径可以。
-所以标记只对「当前路径」有效，必须撤销。
 
 ## 复杂度分析
 

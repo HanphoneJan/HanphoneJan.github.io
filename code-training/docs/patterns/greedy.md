@@ -76,10 +76,13 @@ DP：枚举所有选择，保留每个子问题的最优解
 
 给一堆区间，问最多能选出多少个互不重叠的区间。
 
-**按结束时间升序排序**，每次选结束最早且与上一个不冲突的区间。
+**为什么按结束时间，而不是开始时间？** 结束越早，留给后面的空间越大。按开始时间排序时，一个「开始很早但结束很晚」的区间会占住大量空间，挤掉后面好几个短区间。
+
+所以**按结束时间升序排序**，每次选结束最早且与上一个不冲突的区间。
 
 ```python
 def erase_overlap_intervals(intervals):
+    # 空输入没有区间可删，直接返回
     if not intervals:
         return 0
 
@@ -91,15 +94,10 @@ def erase_overlap_intervals(intervals):
     for left, right in intervals:           # 元组解包，一次取出两个端点
         if left >= end:                     # 与上一个区间不重叠
             kept += 1
-            end = right
+            end = right                     # 已占用边界右移，后面的区间要越过它才算不冲突
 
     return len(intervals) - kept            # 最少需要移除的个数
 ```
-
-**为什么按结束时间，而不是开始时间？**
-
-结束越早，留给后面的空间越大。按开始时间排序时，一个「开始很早但结束很晚」的区间
-会占住大量空间，挤掉后面好几个短区间。
 
 ![区间调度：按结束时间排序，起点接得上就选](/diagrams/interval-scheduling.png)
 
@@ -121,6 +119,7 @@ def merge(intervals):
     intervals.sort(key=lambda x: x[0])      # 按起点排序，重叠的区间会挨在一起
     ans = []
 
+    # 已按起点排好，会重叠的区间一定挨在一起，扫一遍就能合并完
     for left, right in intervals:
         if ans and left <= ans[-1][1]:      # 与上一个区间重叠或相接
             # 右端点取更远的那个，区间只会变长不会缩短
@@ -140,16 +139,19 @@ def merge(intervals):
 
 ### 3. 用最少的箭引爆气球（LeetCode 452）
 
-按结束位置排序，一支箭放在当前区间的右端点，能覆盖所有左端点不超过它的区间：
+按结束位置排序，一支箭放在当前区间的右端点，能覆盖所有左端点不超过它的区间。
+
+**交换论证：** 设最优解里射中第一个区间（右端点最早）的那支箭在位置 `p`。这个区间包含 `p`，所以 `p ≤ r`（`r` 是第一个区间的右端点），而所有区间的右端点都不早于 `r`。任何被 `p` 射中的区间都满足 `left ≤ p ≤ r ≤ right`，把箭挪到 `r` 后，原来射中的区间仍然全部被射中。对剩下的区间归纳，贪心最优。
 
 ```python
 def find_min_arrow_shots(points):
+    # 没有气球就不用射箭
     if not points:
         return 0
 
-    points.sort(key=lambda x: x[1])
-    arrows = 1
-    pos = points[0][1]              # 第一支箭放在第一个区间的右端点
+    points.sort(key=lambda x: x[1])     # 按右端点升序：右端点越小，越急着被打掉
+    arrows = 1                          # 至少一支箭，先分给最左那一段
+    pos = points[0][1]                  # 第一支箭放在第一个区间的右端点
 
     for left, right in points[1:]:  # 切片跳过第一个，从第二个区间开始
         if left > pos:              # 这支箭够不到
@@ -158,8 +160,6 @@ def find_min_arrow_shots(points):
 
     return arrows
 ```
-
-**交换论证：** 设最优解里射中第一个区间（右端点最早）的那支箭在位置 `p`。这个区间包含 `p`，所以 `p ≤ r`（`r` 是第一个区间的右端点），而所有区间的右端点都不早于 `r`。任何被 `p` 射中的区间都满足 `left ≤ p ≤ r ≤ right`，把箭挪到 `r` 后，原来射中的区间仍然全部被射中。对剩下的区间归纳，贪心最优。
 
 ### 4. 会议室 II（LeetCode 253）
 
@@ -189,7 +189,9 @@ def min_meeting_rooms(intervals):
 
 [55. 跳跃游戏](../problems/leetcode/0055_jump_game.md)
 
-维护「当前能到达的最远位置」`reach`。遍历每个位置：
+维护「当前能到达的最远位置」`reach`。**为什么只看最远位置就够？** 如果当前位置 `i` 可达，那么 `0..reach` 之间的所有位置都可达（因为可以一步步跳过来），所以不需要记录具体路径。
+
+遍历每个位置：
 
 - 如果 `i > reach`，说明这个位置根本到不了，返回 `False`；
 - 否则用 `i + nums[i]` 更新 `reach`。
@@ -206,24 +208,21 @@ def can_jump(nums):
     return True                     # 每一步都可达，终点自然可达
 ```
 
-**为什么贪心正确？** 如果当前位置 `i` 可达，那么 `0..reach` 之间的所有位置都可达
-（因为可以一步步跳过来）。所以只需要维护「最远能到哪」，不需要记录具体路径。
-
 ### 2. 最少跳跃次数（LeetCode 45）
 
 [45. 跳跃游戏 II](../problems/leetcode/0045_jump_game_ii.md)
 
-把「一次跳跃能覆盖的范围」看成一圈 BFS 的层：
+把「一次跳跃能覆盖的范围」看成一圈 BFS 的层。**为什么只保留跳得最远的那个？** 在「跳 `k` 次能到达的所有位置」里，只需要保留能跳到最远的那个，因为它覆盖的下一层范围最大，不会比别的选择差。
 
 ```python
 def jump(nums):
-    jumps = 0
+    jumps = 0             # 已经走过的层数，也就是跳跃次数
     current_end = 0       # 当前这一跳能到的最远位置
     farthest = 0          # 下一跳能到的最远位置
 
     # 最后一格不需要再起跳，所以只遍历到倒数第二格
     for i in range(len(nums) - 1):
-        farthest = max(farthest, i + nums[i])
+        farthest = max(farthest, i + nums[i])   # 这一层里哪一格起跳能到最远
 
         if i == current_end:        # 当前层走完了
             jumps += 1
@@ -232,14 +231,13 @@ def jump(nums):
     return jumps
 ```
 
-**为什么是贪心？** 在「跳 `k` 次能到达的所有位置」里，只需要保留能跳到最远的那个，
-因为它覆盖的下一层范围最大，不会比别的选择差。
-
 ## 经典模型三：分配与双指针
 
 ### 分发饼干（LeetCode 455）
 
 每个孩子有胃口 `g[i]`，每块饼干有大小 `s[j]`。问最多能满足多少个孩子。
+
+**为什么这样贪心？** 如果一块小饼干能满足当前孩子，用它一定不亏；如果不能满足，这块饼干对后面的孩子更不可能满足，直接丢弃。
 
 排序后，用最小的饼干去满足最容易满足的孩子：
 
@@ -257,22 +255,20 @@ def find_content_children(g, s):
     return i                    # i 就是被满足的孩子数
 ```
 
-**为什么贪心正确？** 如果一块小饼干能满足当前孩子，用它一定不亏；
-如果不能满足，这块饼干对后面的孩子更不可能满足，直接丢弃。
-
 ### 分发糖果（LeetCode 135）
 
-每个孩子至少 1 颗糖；相邻孩子中评分更高的必须拿更多。两边各扫一遍：
+每个孩子至少 1 颗糖；相邻孩子中评分更高的必须拿更多。**为什么不能只扫一遍？** 一个孩子同时受左右邻居约束：从左往右只能保证「右 > 左」，从右往左补上「左 > 右」，两次取最大值才能同时满足。所以两边各扫一遍：
 
 ```python
 def candy(ratings):
-    n = len(ratings)
+    n = len(ratings)            # 人数：两轮扫描靠它定位首尾和边界
     candies = [1] * n           # 每人先发一颗，满足「至少 1 颗」
 
     # 从左往右：处理「右边比左边大」
     for i in range(1, n):
+        # 严格高于左邻居才需要多给，评分相等时两边互不约束
         if ratings[i] > ratings[i - 1]:
-            candies[i] = candies[i - 1] + 1
+            candies[i] = candies[i - 1] + 1     # 只按左边这一侧定数，右边还没看
 
     # 从右往左：处理「左边比右边大」
     for i in range(n - 2, -1, -1):      # 从 n-2 起，步长 -1，不取 -1
@@ -280,11 +276,8 @@ def candy(ratings):
             # 取 max：这一位可能已被从左往右那一轮抬高了
             candies[i] = max(candies[i], candies[i + 1] + 1)
 
-    return sum(candies)
+    return sum(candies)         # 所有人手里的糖加起来，就是最少需要的总数
 ```
-
-**为什么不能只扫一遍？** 一个孩子同时受左右邻居约束。
-从左往右只能保证「右 > 左」，从右往左补上「左 > 右」，两次取最大值才能同时满足。
 
 ## 经典模型四：维护极值
 
@@ -292,7 +285,9 @@ def candy(ratings):
 
 [121. 买卖股票的最佳时机](../problems/leetcode/0121_best_time_to_buy_and_sell_stock.md)
 
-只允许买卖一次。遍历价格，维护「到目前为止的最低买入价」：
+只允许买卖一次。**为什么维护最低价就够了？** 对每个卖出日，最佳买入日一定是它之前价格最低的那天；枚举卖出日，答案就覆盖了所有买卖组合。
+
+遍历价格，维护「到目前为止的最低买入价」：
 
 ```python
 def max_profit(prices):
@@ -306,13 +301,9 @@ def max_profit(prices):
     return ans
 ```
 
-**为什么贪心正确？** 对每个卖出日，最佳买入日一定是它之前价格最低的那天。
-枚举卖出日，答案就覆盖了所有买卖组合。
-
 ### 加油站（LeetCode 134）
 
-油箱里的油量 `cur` 一旦为负，说明从当前起点到 `i` 都不可行，
-起点直接跳到 `i + 1`，`cur` 清零：
+**为什么可以跳过一整段？** 如果从 `start` 出发，到 `i` 时累计油量为负，那么从 `start` 到 `i` 之间的任何一个加油站出发，油量只会更少（少掉了前面积累的油），同样到不了 `i + 1`。所以一旦 `cur` 为负，起点直接跳到 `i + 1`，`cur` 清零：
 
 ```python
 def can_complete_circuit(gas, cost):
@@ -321,7 +312,7 @@ def can_complete_circuit(gas, cost):
     start = 0       # 当前正在尝试的起点
 
     for i in range(len(gas)):
-        diff = gas[i] - cost[i]
+        diff = gas[i] - cost[i]     # 这一站自己净赚（或净亏）多少油
         total += diff
         cur += diff
 
@@ -332,18 +323,17 @@ def can_complete_circuit(gas, cost):
     return start if total >= 0 else -1
 ```
 
-**为什么可以跳过一整段？** 如果从 `start` 出发，到 `i` 时累计油量为负，
-那么从 `start` 到 `i` 之间的任何一个加油站出发，油量只会更少（少掉了前面积累的油），
-同样到不了 `i + 1`。所以可以直接把起点设为 `i + 1`。
-
 ## 经典模型五：计数与构造
 
 ### 任务调度器（LeetCode 621）
 
 [621. 任务调度器](../problems/leetcode/0621_task_scheduler.md)
 
-相同任务之间必须间隔 `n`。设出现次数最多的任务出现了 `max_f` 次，
-这样的任务有 `max_count` 个，则最短时间为：
+相同任务之间必须间隔 `n`。设出现次数最多的任务出现了 `max_f` 次，这样的任务有 `max_count` 个。
+
+**为什么是这个公式（下界）：** 出现 `max_f` 次的那个任务，任意两次之间都要隔 `n` 个位置，所以至少需要 `(max_f - 1) × (n + 1) + 1` 个位置；如果并列最多的任务有 `max_count` 个，最后一轮要并排放它们，再加 `max_count - 1`，得到 `(max_f - 1)(n + 1) + max_count`。
+
+**为什么取 `max`？** 其他任务足够多、能把每个空档填满时，这个下界小于任务总数，答案就是 `len(tasks)`；只有当「最高频任务 + 冷却」占主导时，才需要用公式。所以最短时间为：
 
 ```python
 from collections import Counter
@@ -357,11 +347,6 @@ def least_interval(tasks, n):
     return max(len(tasks), (max_f - 1) * (n + 1) + max_count)
 ```
 
-**为什么取 `max`？** 当任务种类很多、冷却时间能被其他任务填满时，总时间就是任务总数；
-只有当「最高频任务 + 冷却」占主导时，才需要用公式。
-
-**为什么是这个公式（下界）：** 出现 `max_f` 次的那个任务，任意两次之间都要隔 `n` 个位置，所以至少需要 `(max_f - 1) × (n + 1) + 1` 个位置；如果并列最多的任务有 `max_count` 个，最后一轮要并排放它们，再加 `max_count - 1`，得到 `(max_f - 1)(n + 1) + max_count`。其他任务足够多、能把每个空档填满时，这个下界小于任务总数，答案就是 `len(tasks)`，所以两者取较大值。
-
 ### 下一个排列（LeetCode 31）
 
 [31. 下一个排列](../problems/leetcode/0031_next_permutation.md)
@@ -371,15 +356,16 @@ def least_interval(tasks, n):
 
 ```python
 def next_permutation(nums):
-    n = len(nums)
+    n = len(nums)           # 右端下标由它算：最后一个位置是 n-1
     i = n - 2               # 从倒数第二个位置开始找升序对
 
     # 从右往左找第一个 nums[i] < nums[i+1]；此时 i 右边是降序
     while i >= 0 and nums[i] >= nums[i + 1]:
         i -= 1
 
+    # 整个数组降序说明已经是最大的排列，没有更大的数可换，只反转成最小
     if i >= 0:
-        j = n - 1
+        j = n - 1           # 从后缀最右端（最大值）开始往回找候选
         # 右边降序，从右往左第一个比 nums[i] 大的就是该换的那个
         while nums[j] <= nums[i]:
             j -= 1
