@@ -310,8 +310,10 @@ React root 里：
   模式页「相关题目」里那些别的题解也不算：改一次就让几百页同时「今天更新」，
   真正的变更反而被淹掉。口径与例外写在 `.vuepress/updated-time.ts` 文件头。
 - **`pnpm start` 里页脚没有这个时间**：hope 只在构建时挂
-  `@vuepress/plugin-git`，开发服务器下 `page.data.git` 是空的。不是坏了，
-  用 `pnpm build` 看。
+  `@vuepress/plugin-git`，开发服务器下 `page.data.git` 是空的。所以
+  `page-updated` 的 `onInitialized` 只在 `app.env.isBuild` 时写题库时间 ——
+  dev 下一旦有 `updatedTime`，hope 的 `PageMeta` 会去读没有注入的
+  `latestUpdateAt`，整页白屏。不是坏了，用 `pnpm build` 看。
 - **浅克隆会毁掉题库那一路**：blame 拿不到历史时所有条目都算同一次提交，
   `fetch-depth: 0` 又多一个必须。
 - 改口径后跑 `pnpm test:updated`（9 项：组件 / tracer / 题库行区间 /

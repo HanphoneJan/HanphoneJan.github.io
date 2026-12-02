@@ -62,6 +62,12 @@ export const pageUpdatedPlugin = (app: App) => {
     },
 
     onInitialized(app) {
+      // 开发服务器里没有 git 插件注入的 locale：一旦这里给 page.data.git 写上
+      // updatedTime，hope 的 PageMeta 会去读 `latestUpdateAt`，而 dev 下
+      // useGitLocale() 是 undefined，整页渲染直接崩（白屏）。
+      // 页脚时间本来只在构建产物里有意义，dev 下跳过。
+      if (!app.env.isBuild) return
+
       const quizTimes = quizEntryUpdatedTimes(sourceDir)
       if (quizTimes.size === 0) return
 
