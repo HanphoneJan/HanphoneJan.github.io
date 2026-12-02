@@ -19,7 +19,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import {analyzeSnippet, parseParams, samplesFit, splitTopLevel} from '../src/components/training/pyrunner/snippet';
+import {analyzeSnippet, parseParams, samplesFit, splitTopLevel, usesFullCodeLocals} from '../src/components/training/pyrunner/snippet';
 import {buildCallDriver, buildPrelude} from '../src/components/training/pyrunner/driver';
 import {compare, isUsableExpected} from '../src/components/training/pyrunner/compare';
 import {errorLinesOf} from '../src/components/training/pyrunner/exec';
@@ -671,6 +671,78 @@ check('正常期望值可用', isUsableExpected('[0, 1]'));
     manualCase('null', strAnn).join('|'),
     '"null"',
   );
+}
+
+/* ---------------- 5d. 思路片段借用完整代码的局部名 ---------------- */
+
+{
+  const fullCode = `
+def solve():
+    cur = [0] * n
+    lines = []
+
+    def dfs(i, rest):
+        if i == n - 1:
+            cur[i] = rest
+            return
+        for x in range(rest + 1):
+            cur[i] = x
+            dfs(i + 1, rest - x)
+`;
+  check(
+    '借用了完整代码里的 cur：判定为片段',
+    usesFullCodeLocals(
+      `def dfs(i, rest):
+    for x in range(rest + 1):
+        cur[i] = x
+        dfs(i + 1, rest - x)
+`,
+      fullCode,
+    ),
+  );
+  check(
+    '自己定义了 cur：不是片段',
+    !usesFullCodeLocals(
+      `def fill(i):
+    cur = [0] * 3
+    cur[i] = 1
+    return cur
+`,
+      fullCode,
+    ),
+  );
+  check(
+    '只用内建函数：不是片段',
+    !usesFullCodeLocals(
+      `def total(nums):
+    return sum(nums) + len(nums)
+`,
+      fullCode,
+    ),
+  );
+  check(
+    '缺 import 的 deque 也算片段',
+    usesFullCodeLocals(
+      `def q(n):
+    d = deque()
+    return d
+`,
+      `from collections import deque\n`,
+    ),
+  );
+  check(
+    'prelude 会补的 ListNode 不算片段',
+    !usesFullCodeLocals(
+      `class Solution:
+    def f(self, head):
+        return ListNode(0, head)
+`,
+      `class ListNode:
+    pass
+`,
+    ),
+  );
+  check('没有完整代码时不做判断', !usesFullCodeLocals('def f():\n    return 1\n', ''));
 }
 
 /* ---------------- 5c. stdin 样例 -> 调用实参 ---------------- */

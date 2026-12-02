@@ -1059,6 +1059,13 @@ stdin 那个框用 `<textarea>`：HJ24 的样例是「一行 n，一行数组」
 函数就报 `missing 1 required positional argument`；反过来 `1 2 3` 喂给两参数
 函数仍是单数组，不会被硬拆成三个。
 
+**「有顶层函数」不等于「能单独运行」**：思路小节里的教学骨架常写成
+`def dfs(i, rest): cur[i] = x`，而 `cur` / `n` / `lines` 定义在下面的完整代码里，
+单独跑必然 `NameError`。`plugins/training.ts` 注入运行条前会用本页
+「完整代码实现」的源码对照（`snippet.ts` 的 `usesFullCodeLocals`）：这个块用了、
+自己没定义、而完整代码里有的名字，就不给按钮。缺 `typing` import 的注解
+（`List` / `Optional`）也会这样被挡住 —— 它们在 `class` 定义时就会 NameError。
+
 **样例只在「调用的是这道题的入口」时才给**（`matchesDocEntry`）。
 入口名是**整篇**的属性：一篇题解里常有几个「别的函数」，0300 的
 `lengthOfLIS_with_path(nums)` 收同样的参数，返回的却是那条递增子序列本身

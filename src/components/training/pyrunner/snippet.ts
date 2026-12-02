@@ -267,6 +267,147 @@ export function splitTopLevelWhitespace(s: string): string[] {
   return parts.map((p) => p.trim()).filter(Boolean);
 }
 
+/** Python 关键字：它们不是变量，不能当成「用了某个名字」。 */
+const PY_KEYWORDS = new Set(
+  (
+    'False None True and as assert async await break class continue def del ' +
+    'elif else except finally for from global if import in is lambda ' +
+    'nonlocal not or pass raise return try while with yield'
+  ).split(' '),
+);
+
+/** 去掉注释与字符串，剩下的才按标识符扫。 */
+function stripLiterals(code: string): string {
+  return code
+    .replace(/#[^\n]*/g, '')
+    .replace(/"""[\s\S]*?"""/g, '""')
+    .replace(/'''[\s\S]*?'''/g, "''")
+    .replace(/"(?:[^"\\\n]|\\.)*"/g, '""')
+    .replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
+}
+
+/**
+ * 这个块自己定义（或赋值）过哪些名字。
+ *
+ * 故意**宽松**：多收几个名字只会让下面的判定更保守（少藏按钮），
+ * 收漏了才会把能跑的函数误判成片段。
+ */
+function definedNames(code: string): Set<string> {
+  const text = stripLiterals(code);
+  const names = new Set<string>();
+  /**
+   * 赋值目标里的名字。
+   *
+   * 下标/属性赋值（`cur[i] = x`、`self.val = x`）**不**绑定 `cur` / `self`：
+   * 它们读写的是已有的对象。把 `cur` 当成「本块定义过」，正好会漏掉
+   * 「思路片段借用完整代码里的 cur」这一整类。
+   */
+  const add = (raw: string) => {
+    for (const part of splitTopLevel(raw)) {
+      let target = part.trim();
+      if (!target) continue;
+      if (target.startsWith('*')) target = target.slice(1).trim();
+      if (!/^[A-Za-z_[\]()]/.test(target)) continue;
+      // 元组/列表模式：(a, b) / [a, b] 里的名字都是绑定
+      if (target.startsWith('(') || target.startsWith('[')) {
+        for (const m of target.matchAll(/[A-Za-z_]\w*/g)) names.add(m[0]);
+        continue;
+      }
+      const m = target.match(/^([A-Za-z_]\w*)/);
+      if (!m) continue;
+      const rest = target.slice(m[1].length).trim();
+      // 下标 / 属性 / 调用：不是绑定
+      if (rest.startsWith('[') || rest.startsWith('.') || rest.startsWith('(')) {
+        continue;
+      }
+      names.add(m[1]);
+    }
+  };
+
+  for (const m of text.matchAll(/^\s*(?:async\s+)?(?:def|class)\s+([A-Za-z_]\w*)/gm)) {
+    names.add(m[1]);
+  }
+  for (const m of text.matchAll(/def\s+\w+\s*\(([^)]*)\)/g)) {
+    for (const part of m[1].split(',')) {
+      const name = part
+        .split('=')[0]
+        .split(':')[0]
+        .trim()
+        .replace(/^\*+/, '');
+      if (/^[A-Za-z_]\w*$/.test(name)) names.add(name);
+    }
+  }
+  // lambda 的参数
+  for (const m of text.matchAll(/lambda\s+([^:\n]*):/g)) add(m[1]);
+  // 行首 / 元组赋值目标：a, (b, c) = ...
+  for (const m of text.matchAll(/^\s*([A-Za-z_][\w\s,()\[\].]*?)\s*(?::[^=\n]+)?=(?!=)/gm)) {
+    add(m[1]);
+  }
+  // 链式赋值 / 关键字实参（宽松收；后者本来也不算变量，收了无害）
+  for (const m of text.matchAll(/\b([A-Za-z_]\w*)\s*=(?!=)/g)) names.add(m[1]);
+  // for / as / import / global
+  for (const m of text.matchAll(/\bfor\s+([^:\n]+?)\s+in\b/g)) add(m[1]);
+  for (const m of text.matchAll(/\bas\s+([A-Za-z_]\w*)/g)) names.add(m[1]);
+  for (const m of text.matchAll(
+    /^\s*(?:from\s+\S+\s+)?import\s+(.+)$/gm,
+  )) {
+    for (const part of m[1].split(',')) {
+      const bits = part.trim().split(/\s+as\s+/);
+      const name = (bits[1] ?? bits[0].split('.')[0]).trim();
+      if (/^[A-Za-z_]\w*$/.test(name)) names.add(name);
+    }
+  }
+  for (const m of text.matchAll(/\b(?:global|nonlocal)\s+([^\n]+)/g)) add(m[1]);
+  return names;
+}
+
+/** 这个块用了哪些名字（跳过属性、赋值目标与关键字）。 */
+function usedNames(code: string): Set<string> {
+  const text = stripLiterals(code);
+  const names = new Set<string>();
+  for (const m of text.matchAll(/[A-Za-z_]\w*/g)) {
+    const name = m[0];
+    if (PY_KEYWORDS.has(name)) continue;
+    // obj.attr 里的 attr 不是全局名
+    let i = m.index! - 1;
+    while (i >= 0 && /\s/.test(text[i])) i--;
+    if (i >= 0 && text[i] === '.') continue;
+    // 赋值目标 / 关键字实参，不是「读」
+    const after = text.slice(m.index! + name.length);
+    if (/^\s*=(?!=)/.test(after)) continue;
+    names.add(name);
+  }
+  return names;
+}
+
+/** 运行前 prelude 会补上的名字：思路块直接用它们也跑得起来。 */
+const PRELUDE_NAMES = new Set(['ListNode', 'TreeNode', 'Node']);
+
+/**
+ * 这个块是不是在借用「本页完整代码」里的局部名字。
+ *
+ * 思路小节里的教学骨架常写成 `def dfs(i, rest): cur[i] = x`：它有顶层函数、
+ * 看起来能跑，但 `cur`、`n`、`lines` 其实定义在下面的完整代码里。自动判定
+ * 只看「有没有可调用入口」，于是给了按钮，读者一跑就是 `NameError`。
+ *
+ * 判据刻意做得**保守**：只有「这个块用了、自己没定义、而本页完整代码里有」
+ * 的名字才算。这样不会因为一个不相干的第三方名字把正常块藏掉；
+ * 反过来，真引用了完整代码局部变量的块，本来也不可能单独运行。
+ */
+export function usesFullCodeLocals(code: string, fullCode: string): boolean {
+  if (!fullCode) return false;
+  const full = definedNames(fullCode);
+  if (full.size === 0) return false;
+  const here = definedNames(code);
+  for (const name of usedNames(code)) {
+    if (PRELUDE_NAMES.has(name)) continue;
+    if (!here.has(name) && full.has(name)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** 双下划线开头的是魔法方法，不该当入口（__init__ 尤其常见） */
 function isDunder(name: string): boolean {
   return name.startsWith('__') && name.endsWith('__');

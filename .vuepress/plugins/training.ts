@@ -5,7 +5,7 @@ import {
   INLINE_TRACER_PLACEMENT,
   placementsOf,
 } from '../../src/components/training/visualizer/inlinePlacement'
-import { analyzeSnippet } from '../../src/components/training/pyrunner/snippet'
+import { analyzeSnippet, usesFullCodeLocals } from '../../src/components/training/pyrunner/snippet'
 import { judgeIdOf } from '../../src/components/training/judge/id'
 import { docIdOf, trainingData } from '../data/training-data'
 import { readFrontMatter } from '../paths'
@@ -77,6 +77,31 @@ export const trainingPlugin = (app: App) => {
 
         const data = trainingData(sourceDir)
         const tokens = state.tokens
+        /**
+         * 本页「完整代码实现」的源码（如果只有思路页就没有）。
+         *
+         * 思路小节里的教学骨架常有 `def dfs(i, rest): cur[i] = x` 这种写法 —
+         * `cur` / `n` / `lines` 定义在完整代码里，这个块单独跑必然 NameError。
+         * 自动判定只看「有没有入口」，所以要在注入前拿完整代码对一下。
+         */
+        const fullCode = (() => {
+          let sec = ''
+          let pending = false
+          for (const token of tokens) {
+            if (token.type === 'heading_open' && token.tag === 'h2') {
+              pending = true
+            } else if (pending && token.type === 'inline') {
+              sec = token.content.trim()
+              pending = false
+            } else if (token.type === 'fence' && sec === '完整代码实现') {
+              const lang = (token.info || '').trim().split(/\s+/)[0]
+              if (lang === 'python' || lang === 'py') {
+                return token.content
+              }
+            }
+          }
+          return ''
+        })()
         const output: typeof tokens = []
         const makeHtml = (html: string) => {
           const token = new state.Token('html_block', '', 0)
@@ -119,7 +144,13 @@ export const trainingPlugin = (app: App) => {
           if (token.type === 'fence') {
             const lang = (token.info || '').trim().split(/\s+/)[0]
             const inFullCode = section === '完整代码实现'
-            const canMount = Boolean(hasRunnableSamples) || (inFullCode && judgeId !== '')
+            // 思路块借用了完整代码里的局部名（cur / n / lines）时不给运行条：
+            // 它本来就不可能单独运行，按钮只会换来一条 NameError。
+            const borrowsFullCode =
+              !inFullCode && usesFullCodeLocals(token.content, fullCode)
+            const canMount =
+              !borrowsFullCode &&
+              (Boolean(hasRunnableSamples) || (inFullCode && judgeId !== ''))
             if ((lang === 'python' || lang === 'py') && canMount) {
               const analysis = analyzeSnippet(token.content, py?.method ?? null)
               if (analysis.runnable) {
