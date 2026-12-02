@@ -633,6 +633,33 @@ check('正常期望值可用', isUsableExpected('[0, 1]'));
     manualCase('[2,7,11,15], 9', two).join('|'),
     '[2,7,11,15]|9',
   );
+  // 读者常直接抄题面的 stdin 样例（`1 1`）。按逗号切只有一段，若不再按空白
+  // 切，asCallArgument 会把它当成单数组 [1, 1]，两个参数的函数报缺参数。
+  eq(
+    '空格分隔的多个参数（1 1 -> 1, 1）',
+    manualCase('1 1', two).join('|'),
+    '1|1',
+  );
+  eq(
+    '连续空格也只切一次',
+    manualCase('1   1', two).join('|'),
+    '1|1',
+  );
+  eq(
+    '数组实参 + 空格 + 第二个参数',
+    manualCase('[1, 2] 3', two).join('|'),
+    '[1, 2]|3',
+  );
+  eq(
+    '引号里的空格不算参数分隔',
+    manualCase('"John Doe" 30', two).join('|'),
+    '"John Doe"|30',
+  );
+  eq(
+    '空白段数与参数个数对不上时退回逗号切法（仍是单数组）',
+    manualCase('1 2 3', two).join('|'),
+    '[1, 2, 3]',
+  );
 
   const strAnn = analyzeSnippet(
     `def f(a: str):

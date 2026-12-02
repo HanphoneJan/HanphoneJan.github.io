@@ -15,6 +15,7 @@ import {
   callTarget,
   nodeParams,
   splitTopLevel,
+  splitTopLevelWhitespace,
   type SnippetEntry,
 } from './snippet';
 import {loadPyodideRuntime, type PyodideRuntime} from './runtime';
@@ -139,9 +140,28 @@ function emptyOutcome(): RunOutcome {
  * `"null"` —— 标注说了算，不猜长相。
  */
 export function manualCase(argsText: string, entry: SnippetEntry): string[] {
-  return splitTopLevel(argsText).map((a, i) =>
+  return splitManualArgs(argsText, entry).map((a, i) =>
     toPythonLiteral(asCallArgument(a, entry.annotations[i])),
   );
+}
+
+/**
+ * 手动输入的实参切分。
+ *
+ * 常规写法是逗号分隔（`1, 1`），但读者常直接抄题面的 stdin 样例（`1 1`）。
+ * 按逗号切只有一段时，再按顶层空白切一次；**只有段数与入口参数个数正好相等
+ * 才采用**，否则退回逗号切法（`1 2 3` 仍是单数组实参，不是三个参数）。
+ *
+ * 这条规则只在手动输入这条路上：样例走 `asCallArgument` 的数组解释不变
+ * （ACM 样例 `7 2 1 10` 喂给单参数函数时仍然是数组）。
+ */
+function splitManualArgs(argsText: string, entry: SnippetEntry): string[] {
+  const byComma = splitTopLevel(argsText);
+  if (byComma.length > 1 || entry.paramNames.length <= 1) {
+    return byComma;
+  }
+  const bySpace = splitTopLevelWhitespace(argsText);
+  return bySpace.length === entry.paramNames.length ? bySpace : byComma;
 }
 
 /**

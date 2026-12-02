@@ -8,8 +8,9 @@
  * 接管，之后 `pre` 被隐藏。**没有再点「改代码」换渲染器这回事** —— 代码颜色、
  * 字号、行号列、复制/运行控件始终是同一套。
  *
- * 默认只读：代码块长在正文里，手机滑过就弹键盘很烦；点工具栏「编辑」才通过
- * Compartment 打开输入。只读和可编辑是同一个 view。
+ * 默认只读：代码块长在正文里，手机滑过就弹键盘很烦。鼠标设备（hover + fine
+ * pointer）例外 —— 加载即 `editable`，点进代码就能改；触屏仍只读，双击代码
+ * 或点工具栏「编辑」才通过 Compartment 打开输入。只读和可编辑是同一个 view。
  *
  * ## 其余块：只保留右上角 ▶
  *
@@ -20,7 +21,7 @@
  * ## 控件位置
  *
  * 编辑器工具栏吸顶在代码块里（`position: sticky`）：51 行的块滚到第 40 行，
- * 「运行 / 还原 / 完成」也够得到。运行条只留「跑样例 / 自定义输入 / 提交评测」，
+ * 「运行 / 还原 / 编辑」也够得到。运行条只留「跑样例 / 自定义输入 / 提交评测」，
  * 不再重复一套改代码按钮。
  */
 
@@ -81,10 +82,11 @@ interface Props {
 type Phase = 'idle' | 'loading' | 'running';
 
 /**
- * 工具栏状态位里的 ✔ / ✗。
+ * 工具栏 / 结果卡片里的 ✔ / ✗。
  *
  * 直接用 `✓` 文本时，站点的衬线字体把它排成一条长斜线，看起来像根号。
  * 这里用 16×16 的 SVG 折线，端点圆角，勾/叉的形状稳定，不受字体影响。
+ * 结果卡片里的槽位宽度、行高对齐见 styles.module.css 的 `.mark`。
  */
 function VerdictIcon({pass}: {pass: boolean}): ReactNode {
   return (
@@ -106,6 +108,44 @@ function VerdictIcon({pass}: {pass: boolean}): ReactNode {
   );
 }
 
+/**
+ * 鼠标设备：`hover: hover` + `pointer: fine`。
+ *
+ * 桌面默认直接可编辑；触屏（以 pointer 为准）保持只读，免得手指滑过代码就
+ * 弹键盘。React 孤岛只在浏览器挂载，初始化时读一次 matchMedia 不会造成
+ * SSR / hydration 不一致；下面仍然订阅变化，插拔鼠标、旋转屏幕都能跟上。
+ */
+function useFinePointer(): boolean {
+  const query = '(hover: hover) and (pointer: fine)';
+  const [fine, setFine] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(query).matches,
+  );
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mql = window.matchMedia(query);
+    const update = () => setFine(mql.matches);
+    update();
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', update);
+      return () => mql.removeEventListener('change', update);
+    }
+    // 老 Safari 只有 addListener
+    mql.addListener(update);
+    return () => mql.removeListener(update);
+  }, []);
+
+  return fine;
+}
+
 export default function SnippetBar({
   code,
   samples,
@@ -121,6 +161,8 @@ export default function SnippetBar({
   const [edited, setEdited] = useState<string | null>(null);
   /** 主编辑器是否接受输入；只读/可编辑是同一个 view */
   const [editing, setEditing] = useState(false);
+  /** 鼠标设备直接可编辑，触屏走 `editing` 开关 */
+  const finePointer = useFinePointer();
   /** 「自定义输入」是否展开。默认收起，见下面的 customVisible */
   const [customOpen, setCustomOpen] = useState(false);
   /**
@@ -141,7 +183,7 @@ export default function SnippetBar({
   const [editorMinHeight, setEditorMinHeight] = useState(0);
   const [ready, setReady] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{
-    line: number;
+    line?: number;
     nonce: number;
   } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -450,6 +492,17 @@ export default function SnippetBar({
 
   const errorLine = errorLines[0];
 
+  /** 只聚焦、不动光标：进入编辑时用（带行号的跳转见 jumpToError） */
+  const requestFocus = useCallback(() => {
+    focusNonce.current += 1;
+    setFocusRequest({nonce: focusNonce.current});
+  }, []);
+
+  const enterEdit = useCallback(() => {
+    setEditing(true);
+    requestFocus();
+  }, [requestFocus]);
+
   const jumpToError = useCallback(() => {
     if (!errorLine) {
       return;
@@ -499,8 +552,12 @@ export default function SnippetBar({
   }, []);
 
   const toggleEditing = useCallback(() => {
-    setEditing((value) => !value);
-  }, []);
+    if (editing) {
+      setEditing(false);
+      return;
+    }
+    enterEdit();
+  }, [editing, enterEdit]);
 
   const handleEditorReady = useCallback(() => {
     setReady(true);
@@ -649,13 +706,15 @@ export default function SnippetBar({
           还原
         </button>
       )}
-      <button
-        type="button"
-        className={styles.editorBtn}
-        onClick={toggleEditing}
-        aria-pressed={editing}>
-        {editing ? '完成' : '编辑'}
-      </button>
+      {!finePointer && (
+        <button
+          type="button"
+          className={styles.editorBtn}
+          onClick={toggleEditing}
+          aria-pressed={editing}>
+          {editing ? '完成' : '编辑'}
+        </button>
+      )}
     </div>
   );
 
@@ -713,11 +772,12 @@ export default function SnippetBar({
             {toolbar}
             <Editor
               value={currentCode}
-              editable={editing}
+              editable={finePointer || editing}
               errorLines={errorLines}
               onChange={handleEditorChange}
               onRun={runCurrent}
               onReady={handleEditorReady}
+              onRequestEdit={enterEdit}
               focusRequest={focusRequest}
             />
           </div>,
@@ -806,7 +866,9 @@ export default function SnippetBar({
               placeholder={
                 entry.paramNames.length === 1
                   ? `${entry.paramNames[0]}，如 "abcabcbb"`
-                  : `依次填 ${entry.paramNames.join(', ')}`
+                  : `依次填 ${entry.paramNames.join(
+                      ', ',
+                    )}，用逗号或空格隔开`
               }
               onChange={(e) => {
                 touchedRef.current = true;
@@ -849,8 +911,8 @@ export default function SnippetBar({
           */}
           {judged && (
             <p className={styles.summary}>
-              <span className={styles.verdictMark}>
-                {allPass ? '✓' : '✗'}
+              <span className={styles.verdictMark} aria-hidden="true">
+                <VerdictIcon pass={allPass} />
               </span>
               <span>
                 {result.passCount} / {result.total} 组通过
@@ -867,8 +929,10 @@ export default function SnippetBar({
                     <span
                       className={`${styles.mark} ${
                         pass ? styles.pass : styles.fail
-                      }`}>
-                      {pass ? '✓' : '✗'}
+                      }`}
+                      role="img"
+                      aria-label={pass ? '通过' : '未通过'}>
+                      <VerdictIcon pass={pass} />
                     </span>
                   )}
                   <div className={styles.rowBody}>

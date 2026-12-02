@@ -290,11 +290,16 @@
 /* ---------- 结果 ---------- */
 .results {
   --verdict: var(--vp-c-text-mute, #666);
+  /* 摘要与逐行共用的图标槽：宽度固定，每行代码的左边缘才会对齐 */
+  --mark-slot: 1.1em;
+  --mark-gap: 0.45rem;
   padding: 0.5rem 0.65rem 0.6rem;
   margin: 0.55rem var(--bar-x) 0;
   border: 1px solid color-mix(in srgb, var(--verdict) 28%, transparent);
   border-radius: 6px;
   background: color-mix(in srgb, var(--verdict) 8%, transparent);
+  /* 图标槽按这个行高定高，勾/叉才能落在第一行文字的中线上 */
+  line-height: 1.6;
 }
 
 .results[data-verdict='pass'] {
@@ -307,22 +312,39 @@
 
 .summary {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--mark-gap);
   align-items: center;
-  font-size: 0.95em;
+  /* 与逐行同一字号：em 槽宽 / 间距一致，摘要文字和代码左边缘在一条竖线上 */
+  font-size: 1em;
   font-weight: 600;
 }
 
-.summary .verdictMark {
+/*
+ * 勾叉：裸 SVG，不再用白字压饱和圆。
+ * 槽位固定宽 1.1em、高 1.6em（= 卡片行高），图标居中 —— 勾和叉的视觉中心
+ * 都落在第一行文字的中线上。`align-self: flex-start` 让多行调用换行时图标
+ * 留在第一行，而不是漂到整块中间。
+ */
+.summary .verdictMark,
+.mark {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
-  width: 1.15em;
-  height: 1.15em;
-  font-size: 0.85em;
-  font-weight: 700;
-  color: var(--vp-c-bg, #fff);
-  background: var(--verdict);
-  border-radius: 50%;
+  width: var(--mark-slot);
+  height: 1.6em;
+  color: var(--tone, var(--verdict));
+}
+
+.summary .verdictMark .verdictIcon,
+.mark .verdictIcon {
+  width: 0.88em;
+  height: 0.88em;
+  /* 结果卡片里的字号比工具栏小，描边略粗一点才不糊 */
+  stroke-width: 2.1;
+}
+
+.mark {
+  align-self: flex-start;
 }
 
 .list {
@@ -333,7 +355,8 @@
 
 .row {
   display: flex;
-  gap: 0.45rem;
+  gap: var(--mark-gap);
+  align-items: flex-start;
   padding: 0.24rem 0;
   border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
 }
@@ -342,25 +365,12 @@
   border-top: none;
 }
 
-.mark {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 1.1em;
-  height: 1.1em;
-  margin-top: 0.2em;
-  font-size: 0.8em;
-  font-weight: 700;
-  color: var(--vp-c-bg, #fff);
-  border-radius: 50%;
-}
-
 .pass {
-  background: var(--vp-c-green-text, #2f855a);
+  --tone: var(--vp-c-green-text, #2f855a);
 }
 
 .fail {
-  background: var(--vp-c-red-text, #c53030);
+  --tone: var(--vp-c-red-text, #c53030);
 }
 
 .rowBody {
@@ -387,6 +397,20 @@
   font-family: var(--code-font-family, monospace);
   font-size: 0.95em;
   word-break: break-all;
+}
+
+/*
+ * 调用 / 返回值是普通代码文本，不是正文那种行内 code 芯片。
+ * 主题给 `code` 的 padding 会把文字从左边推 6px、从上边推 3px：
+ * 摘要文字与行首代码对不齐，勾叉也会显得偏高。差异块里的 `code`
+ * 有自己的背景和 padding（见 `.diff code`），不受这条影响。
+ */
+.call,
+.actual {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 0;
 }
 
 .note {

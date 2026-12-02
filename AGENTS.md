@@ -950,8 +950,8 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   shiki `<pre>` 只做 SSR / 无 JS / 加载中的兜底；代码块进入视口前 800px 时
   `SnippetBar` 懒加载 `CodeEditor` 并接管，之后 `data-editor-mounted` 把
   pre、行号、复制按钮藏掉。工具栏吸在块顶（语言 / 行数 / 状态、复制、运行、
-  还原、编辑 / 完成），默认只读，点「编辑」才通过 Compartment 打开输入。
-  运行条只留「跑样例 / 自定义输入 / 提交评测」。
+  还原），桌面（hover + fine pointer）直接可编辑；触屏默认只读，双击代码或点
+  「编辑」才通过 Compartment 打开输入。运行条只留「跑样例 / 自定义输入 / 提交评测」。
 - `inline`（思路 / 暴力 / 易错点）：条子**高度为 0**，只在代码块右上角留一个 ▶
   图标（portal 进 `div.language-*`，位置在复制按钮左边 3.25rem），hover 代码块
   才淡入，形状/尺寸沿用 `.vp-copy-code-button`。跑过之后图标变 ✓/✗ 并常亮，
@@ -975,7 +975,9 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   写进面板；`onReady` 后摘掉。工具栏那 1.75rem 的高度变化因此落在视口外
   （800px 提前量）。
 - **文档末尾的换行要抹掉**（`snippet.ts` 的 `normalizeCode`）：shiki 不画结尾空行，
-  CM 会画；两边高度差一行。
+  CM 会画；两边高度差一行。**外部 value 灌回前要过 `needsExternalSync`**：只差
+  文末换行不算改动，否则末尾回车 / 删掉最后一行会整篇替换，光标和滚动条一起
+  跳回块顶，还多一条无意义的编辑历史。
 - **几何要复刻静态块**：字号 `--code-font-size`、行高 1.6、行号列 2.25rem、
   内容留白 `8px 1.25rem 1rem 0.5rem`；行号列还要 `border-right` 和**居中**
   （静态块 `.line-numbers` 与 CM 的 `.cm-lineNumbers .cm-gutterElement` 都是
@@ -988,8 +990,11 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   在 TextMate 里是另外的作用域。`syntax.ts` 的 `collectColorTokens` 从语法树
   里挑出来，CodeEditor 用内联 `color: var(--sx-*)` 的 mark 补上；否则 `dict`
   在静态块是青色、编辑态是蓝色。异常类单独走 `--sx-class`，别混进内建函数。
-- **默认只读**：代码块在正文里，手机滑过就弹键盘；`EditorView.editable` /
-  `EditorState.readOnly` 放在 Compartment 里，「编辑」只重配，不重建 view。
+- **只读与编辑**：桌面（hover + fine pointer）加载即 `editable`；触屏默认只读
+  （手机滑过就弹键盘），双击代码或「编辑」才打开输入。`EditorView.editable` /
+  `EditorState.readOnly` 放在 Compartment 里，切换只重配、不重建 view。
+  **别在 `editable` 变化时 focus**：桌面端一进页面就会被滚到代码块；聚焦走
+  `focusRequest`（进入编辑 / 跳到出错行时才发）。
 - **改代码就清掉上一次结果**：旧结果的红行 /「第 N 行有错」指到新代码上会误导。
 - **补全**：`python()` 已经注册 `globalCompletion` / `localCompletionSource`，
   必须显式装 `autocompletion()` 才会弹窗；额外词表（typing / collections / …）
@@ -1045,6 +1050,12 @@ pnpm sync:pyodide    # 下载 12.9MB 运行时到 static/pyodide/
 `Number('') === 0` 给出「数值不符：期望 0」。runner 里对空 expected 直接放行。
 stdin 那个框用 `<textarea>`：HJ24 的样例是「一行 n，一行数组」，
 `<input type="text">` 装不下换行，第一行的 `8` 会和第二行首尾粘成 `8186`。
+
+**手动输入的参数用逗号或空格隔开都行**，但空格切分只在「切出来的段数正好等于
+入口参数个数」时启用（`runner.ts` 的 `splitManualArgs`）：读者常直接抄题面的
+`1 1`，按逗号切只有一段，`asCallArgument` 会把它当单数组 `[1, 1]`，两个参数的
+函数就报 `missing 1 required positional argument`；反过来 `1 2 3` 喂给两参数
+函数仍是单数组，不会被硬拆成三个。
 
 **样例只在「调用的是这道题的入口」时才给**（`matchesDocEntry`）。
 入口名是**整篇**的属性：一篇题解里常有几个「别的函数」，0300 的

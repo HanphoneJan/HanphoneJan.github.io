@@ -6,6 +6,7 @@ import {
   collectColorTokens,
   collectSyntaxDiagnostics,
 } from '../src/components/training/pyrunner/syntax'
+import {needsExternalSync} from '../src/components/training/pyrunner/snippet'
 
 const stateOf = (doc: string) =>
   EditorState.create({doc, extensions: [python()]})
@@ -47,6 +48,29 @@ for (const doc of good) {
 
 // 空文档不产生诊断（linter 在空编辑器上不该闪红）
 assert.deepEqual(collectSyntaxDiagnostics(stateOf('')), [])
+
+// ── 外部 value 是否灌回编辑器 ──────────────────────────────────────────────
+// 只差文末换行不算外部改动：否则「末尾回车 / 删掉最后一行」会整篇替换，
+// 光标和滚动条一起跳回块顶。
+const syncCases: Array<[string, string, boolean, string]> = [
+  ['a\nb', 'a\nb', false, '自己刚敲的那一版不该回灌'],
+  ['a\nb\n', 'a\nb\n', false, '结尾换行同样是自己的输入'],
+  ['a\nb\n', 'a\nb', false, '只差一个文末换行'],
+  ['a\nb\n\n', 'a\nb', false, '多个文末空行也不该回灌'],
+  ['', '', false, '空文档'],
+  ['a\nc', 'a\nb', true, '还原：内容真的变了'],
+  ['', 'a', true, '从空文档灌入源码'],
+]
+
+for (const [current, incoming, expected, why] of syncCases) {
+  assert.equal(
+    needsExternalSync(current, incoming),
+    expected,
+    `${why}：needsExternalSync(${JSON.stringify(current)}, ${JSON.stringify(
+      incoming,
+    )}) 应为 ${expected}`,
+  )
+}
 
 // ── 按词着色 ───────────────────────────────────────────────────────────────
 const colored = stateOf(
@@ -99,5 +123,5 @@ assert.ok(!BUILTIN_NAMES.has('ValueError'), '异常类混进了 BUILTIN_NAMES')
 
 console.log(
   `✔ test:editor 通过（${broken.length} 个坏例子 / ${good.length} 个好消息，` +
-    `${tokens.length} 个着色词）`,
+    `${tokens.length} 个着色词，${syncCases.length} 条同步判定）`,
 )

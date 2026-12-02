@@ -11,10 +11,15 @@
  * SSR / 无 JS / 加载中的兜底，挂载后就被隐藏。显示和编辑是同一个 view，没有
  * 切换渲染器这回事。
  *
- * ## 默认只读
+ * ## 只读与编辑
  *
- * 代码块长在正文里，手机滑过就弹键盘很烦，所以 view 建出来是只读的；点工具栏
- * 「编辑」才通过 Compartment 打开输入。只读和可编辑是同一个 CM，不换渲染器。
+ * 桌面（hover + fine pointer）加载即 `editable`：点进代码就能改，没有「编辑 /
+ * 完成」这一层。触屏设备仍是只读 —— 代码块长在正文里，手机滑过就弹键盘很烦；
+ * 双击代码（见下面的 pointerup 判定）才通过 Compartment 打开输入。只读和可编辑
+ * 是同一个 CM，不换渲染器。
+ *
+ * 挂载时**不抢焦点**：`editable` 变化只重配，聚焦由父组件的 `focusRequest` 发；
+ * 否则桌面端一进页面，页面就会被滚到代码块。
  *
  * ## 着色对齐 shiki
  *
@@ -30,7 +35,7 @@
  * `⚠` 节点，不需要 Pyodide，敲 `def f(:` 就能标出来。
  */
 
-import React, {useEffect, useRef, type ReactNode} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, type ReactNode} from 'react';
 import {
   Compartment,
   EditorState,
@@ -76,7 +81,7 @@ import {
   type Completion,
 } from '@codemirror/autocomplete';
 import {linter} from '@codemirror/lint';
-import {normalizeCode} from './snippet';
+import {needsExternalSync, normalizeCode} from './snippet';
 import {
   collectColorTokens,
   collectSyntaxDiagnostics,
@@ -96,8 +101,13 @@ export interface CodeEditorProps {
   onRun?: () => void;
   /** 第一次量完视口后回调；父组件用它交还高度 */
   onReady?: () => void;
-  /** 「第 N 行有错」跳转；nonce 保证同一行点两次也会触发 */
-  focusRequest?: {line: number; nonce: number} | null;
+  /** 只读时双击 / 双击触摸：请求父组件切到可编辑 */
+  onRequestEdit?: () => void;
+  /**
+   * 聚焦请求。带行号时选中该行并滚到视口中间；不带行号时只聚焦、
+   * 保持当前光标（「进入编辑」用）。nonce 保证重复请求也会触发。
+   */
+  focusRequest?: {line?: number; nonce: number} | null;
 }
 
 /** 传进来的行号变化时 dispatch 这个 effect，让 StateField 重算装饰 */
@@ -340,7 +350,9 @@ const editorTheme = EditorView.theme({
     backgroundColor: 'rgba(127,127,127,0.25)',
   },
   '.cm-cursor': {borderLeftColor: 'var(--code-c-text)'},
-  '.cm-scroller': {overflow: 'auto'},
+  // touch-action: manipulation 只去掉双击缩放，保留平移与双指缩放：
+  // 触屏上的「双击进入编辑」不能被浏览器的双击放大抢走。
+  '.cm-scroller': {overflow: 'auto', touchAction: 'manipulation'},
 
   // ── 补全弹窗 ────────────────────────────────────────────────
   '.cm-tooltip': {
@@ -385,6 +397,7 @@ export default function CodeEditor({
   onChange,
   onRun,
   onReady,
+  onRequestEdit,
   focusRequest,
 }: CodeEditorProps): ReactNode {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -392,11 +405,13 @@ export default function CodeEditor({
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
   const onReadyRef = useRef(onReady);
+  const onRequestEditRef = useRef(onRequestEdit);
   const editableRef = useRef(editable);
   const applyingExternalRef = useRef(false);
   onChangeRef.current = onChange;
   onRunRef.current = onRun;
   onReadyRef.current = onReady;
+  onRequestEditRef.current = onRequestEdit;
   editableRef.current = editable;
 
   const compartmentRef = useRef<Compartment | null>(null);
@@ -500,8 +515,13 @@ export default function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 只读 <-> 可编辑：同一个 view 重新配置，不重建、不换渲染器
-  useEffect(() => {
+  // 只读 <-> 可编辑：同一个 view 重新配置，不重建、不换渲染器。
+  // 这里**不 focus**：桌面端加载即 `editable`，挂载时抢焦点会把页面滚到代码块；
+  // 需要光标时由父组件发 focusRequest（进入编辑 / 跳到出错行）。
+  //
+  // 用 layout effect：触屏双击进入编辑时，重配与聚焦要在同一个用户手势里完成，
+  // iOS 才会把键盘打开；放到 passive effect 里已经出了手势窗口。
+  useLayoutEffect(() => {
     const view = viewRef.current;
     if (!view) {
       return;
@@ -509,22 +529,56 @@ export default function CodeEditor({
     view.dispatch({
       effects: editableCompartment.reconfigure(editableExtensions(editable)),
     });
-    if (editable) {
-      view.focus();
-    }
   }, [editable, editableCompartment]);
 
-  // 外部（还原 / 运行后回填）改了 value —— 用 replace 覆盖
+  /**
+   * 触屏双击进入编辑。
+   *
+   * 不用 `dblclick`：iOS Safari 对触摸的双击事件并不可靠，而且双击缩放会抢在
+   * 前面。这里自己数 `pointerup`（触屏指针、320ms 内、位移 <12px），编辑器又设了
+   * `touch-action: manipulation`，所以双击既不会放大，也能稳定触发。
+   */
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) {
+      return;
+    }
+    let lastTap = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') {
+        return;
+      }
+      const now = Date.now();
+      const sameSpot =
+        Math.hypot(event.clientX - lastX, event.clientY - lastY) < 12;
+      if (now - lastTap < 320 && sameSpot) {
+        lastTap = 0;
+        onRequestEditRef.current?.();
+        return;
+      }
+      lastTap = now;
+      lastX = event.clientX;
+      lastY = event.clientY;
+    };
+    host.addEventListener('pointerup', onPointerUp);
+    return () => host.removeEventListener('pointerup', onPointerUp);
+  }, []);
+
+  // 外部（还原）改了 value —— 用 replace 覆盖。
+  // 只差文末换行不算改动：否则在末尾回车 / 删掉最后一行会整篇替换，
+  // 光标和滚动条一起跳回块顶（见 snippet.ts 的 needsExternalSync）。
   useEffect(() => {
     const view = viewRef.current;
     if (!view) {
       return;
     }
     const cur = view.state.doc.toString();
-    const next = normalizeCode(value);
-    if (cur === next) {
+    if (!needsExternalSync(cur, value)) {
       return;
     }
+    const next = normalizeCode(value);
     applyingExternalRef.current = true;
     try {
       view.dispatch({
@@ -543,10 +597,16 @@ export default function CodeEditor({
     viewRef.current?.dispatch({effects: setErrorLines.of(errorLines)});
   }, [errorLines]);
 
-  // 「第 N 行有错」：选中该行并滚到视口中间
-  useEffect(() => {
+  // 聚焦请求：带行号时选中该行并滚到视口中间；不带行号时只聚焦，
+  // 保持当前光标（「进入编辑」用）。
+  // 同样用 layout effect：与上面的重配在同一个手势里完成，触屏才会弹键盘。
+  useLayoutEffect(() => {
     const view = viewRef.current;
     if (!view || !focusRequest) {
+      return;
+    }
+    if (focusRequest.line == null) {
+      view.focus();
       return;
     }
     const lineNo = Math.max(

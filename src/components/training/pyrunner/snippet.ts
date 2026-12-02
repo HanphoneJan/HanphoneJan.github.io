@@ -27,6 +27,27 @@
  */
 export const normalizeCode = (text: string): string => text.replace(/\n+$/, '');
 
+/**
+ * 外部 value 要不要灌回编辑器。
+ *
+ * 编辑器每敲一个字符都会 onChange 上来，父组件再原样作为 value 灌回来；
+ * 这时 doc 与 value 已经完全一致，不需要任何 dispatch。更隐蔽的是文末换行：
+ * normalizeCode 会砍掉它，于是「在末尾回车」「删掉最后一行」的瞬间
+ * doc = "x\n"、value = "x"，旧逻辑会当成外部改动整篇替换，光标和滚动条
+ * 一起弹回块顶，历史里还多一条无意义的替换记录。
+ *
+ * 只有「真的换了内容」才同步；只差文末换行也放过 —— 那对显示和运行都没有影响。
+ */
+export const needsExternalSync = (
+  current: string,
+  incoming: string,
+): boolean => {
+  if (current === incoming) {
+    return false;
+  }
+  return normalizeCode(current) !== normalizeCode(incoming);
+};
+
 /** LeetCode 风格：Solution 类的方法 */
 export interface MethodEntry {
   kind: 'method';
@@ -190,6 +211,51 @@ export function splitTopLevel(s: string): string[] {
     }
     if (ch === ',' && depth === 0) {
       parts.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur.trim()) {
+    parts.push(cur);
+  }
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+/**
+ * 按顶层空白切分，括号/引号里的空格不算。
+ *
+ * 只在「手动输入的参数个数正好对得上」时用（见 runner.ts 的 splitManualArgs）：
+ * 读者常直接抄题面的 stdin 样例 `1 1`，按逗号切只得到一段，再被
+ * `asCallArgument` 当成单个数组 `[1, 1]`，于是两个参数的函数报缺参数。
+ */
+export function splitTopLevelWhitespace(s: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let cur = '';
+  for (const ch of s) {
+    if (quote) {
+      cur += ch;
+      if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+      continue;
+    }
+    if ('([{'.includes(ch)) {
+      depth++;
+    } else if (')]}'.includes(ch)) {
+      depth--;
+    }
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur.trim()) {
+        parts.push(cur);
+      }
       cur = '';
       continue;
     }
