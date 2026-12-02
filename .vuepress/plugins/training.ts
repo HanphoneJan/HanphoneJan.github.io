@@ -5,7 +5,7 @@ import {
   INLINE_TRACER_PLACEMENT,
   placementsOf,
 } from '../../src/components/training/visualizer/inlinePlacement'
-import { analyzeSnippet, usesFullCodeLocals } from '../../src/components/training/pyrunner/snippet'
+import { analyzeSnippet, usesPageLocals } from '../../src/components/training/pyrunner/snippet'
 import { judgeIdOf } from '../../src/components/training/judge/id'
 import { docIdOf, trainingData } from '../data/training-data'
 import { readFrontMatter } from '../paths'
@@ -78,30 +78,21 @@ export const trainingPlugin = (app: App) => {
         const data = trainingData(sourceDir)
         const tokens = state.tokens
         /**
-         * 本页「完整代码实现」的源码（如果只有思路页就没有）。
+         * 本页所有 python 块的源码拼在一起。
          *
          * 思路小节里的教学骨架常有 `def dfs(i, rest): cur[i] = x` 这种写法 —
-         * `cur` / `n` / `lines` 定义在完整代码里，这个块单独跑必然 NameError。
-         * 自动判定只看「有没有入口」，所以要在注入前拿完整代码对一下。
+         * `cur` / `n` / `lines` 定义在完整代码里（一页也可能有两版完整代码），
+         * 或者借用前一个思路块里的辅助函数。自动判定只看「有没有入口」，
+         * 所以要在注入前拿本页其它块的源码对一下。
          */
-        const fullCode = (() => {
-          let sec = ''
-          let pending = false
-          for (const token of tokens) {
-            if (token.type === 'heading_open' && token.tag === 'h2') {
-              pending = true
-            } else if (pending && token.type === 'inline') {
-              sec = token.content.trim()
-              pending = false
-            } else if (token.type === 'fence' && sec === '完整代码实现') {
-              const lang = (token.info || '').trim().split(/\s+/)[0]
-              if (lang === 'python' || lang === 'py') {
-                return token.content
-              }
-            }
-          }
-          return ''
-        })()
+        const pageCode = tokens
+          .filter((token) => token.type === 'fence')
+          .filter((token) => {
+            const lang = (token.info || '').trim().split(/\s+/)[0]
+            return lang === 'python' || lang === 'py'
+          })
+          .map((token) => token.content)
+          .join('\n\n')
         const output: typeof tokens = []
         const makeHtml = (html: string) => {
           const token = new state.Token('html_block', '', 0)
@@ -144,12 +135,12 @@ export const trainingPlugin = (app: App) => {
           if (token.type === 'fence') {
             const lang = (token.info || '').trim().split(/\s+/)[0]
             const inFullCode = section === '完整代码实现'
-            // 思路块借用了完整代码里的局部名（cur / n / lines）时不给运行条：
-            // 它本来就不可能单独运行，按钮只会换来一条 NameError。
-            const borrowsFullCode =
-              !inFullCode && usesFullCodeLocals(token.content, fullCode)
+            // 思路块借用了本页其它块里的名字（cur / n / 前一个思路块的辅助函数）
+            // 时不给运行条：运行条执行的是单个块，它本来就不可能单独运行。
+            const borrowsOtherBlock =
+              !inFullCode && usesPageLocals(token.content, pageCode)
             const canMount =
-              !borrowsFullCode &&
+              !borrowsOtherBlock &&
               (Boolean(hasRunnableSamples) || (inFullCode && judgeId !== ''))
             if ((lang === 'python' || lang === 'py') && canMount) {
               const analysis = analyzeSnippet(token.content, py?.method ?? null)

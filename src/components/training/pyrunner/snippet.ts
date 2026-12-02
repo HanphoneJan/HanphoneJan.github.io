@@ -340,11 +340,15 @@ function definedNames(code: string): Set<string> {
   // lambda 的参数
   for (const m of text.matchAll(/lambda\s+([^:\n]*):/g)) add(m[1]);
   // 行首 / 元组赋值目标：a, (b, c) = ...
-  for (const m of text.matchAll(/^\s*([A-Za-z_][\w\s,()\[\].]*?)\s*(?::[^=\n]+)?=(?!=)/gm)) {
+  // 目标字符集**不能包含换行**（用空格/制表符而不是 \s）：否则 `^\s*`
+  // 加上非贪婪目标会把整个函数体吞到第一个 `=`，后面的 dummy = / cur = 全被跳过。
+  for (const m of text.matchAll(/^\s*([A-Za-z_][\w \t,()\[\].]*?)\s*(?::[^=\n]+)?=(?!=)/gm)) {
     add(m[1]);
   }
-  // 链式赋值 / 关键字实参（宽松收；后者本来也不算变量，收了无害）
-  for (const m of text.matchAll(/\b([A-Za-z_]\w*)\s*=(?!=)/g)) names.add(m[1]);
+  // 链式赋值要取**整条链**：i = j = k = 0，只配对 a = b 会漏掉最后一个 k。
+  for (const m of text.matchAll(/^\s*((?:[A-Za-z_]\w*\s*=\s*)+)(?!=)/gm)) {
+    for (const n of m[1].matchAll(/[A-Za-z_]\w*/g)) names.add(n[0]);
+  }
   // for / as / import / global
   for (const m of text.matchAll(/\bfor\s+([^:\n]+?)\s+in\b/g)) add(m[1]);
   for (const m of text.matchAll(/\bas\s+([A-Za-z_]\w*)/g)) names.add(m[1]);
@@ -363,7 +367,12 @@ function definedNames(code: string): Set<string> {
 
 /** 这个块用了哪些名字（跳过属性、赋值目标与关键字）。 */
 function usedNames(code: string): Set<string> {
-  const text = stripLiterals(code);
+  // `from collections import Counter` 里的 collections 是模块名，不是被读的变量。
+  // 不抹掉的话，页面另一块只要 import 过 collections，这个块就会被误判成片段。
+  const text = stripLiterals(code).replace(
+    /\bfrom\s+[A-Za-z_][\w.]*\s+import\b/g,
+    'import',
+  );
   const names = new Set<string>();
   for (const m of text.matchAll(/[A-Za-z_]\w*/g)) {
     const name = m[0];
@@ -384,28 +393,37 @@ function usedNames(code: string): Set<string> {
 const PRELUDE_NAMES = new Set(['ListNode', 'TreeNode', 'Node']);
 
 /**
- * 这个块是不是在借用「本页完整代码」里的局部名字。
+ * 这个块是不是在借用「本页其它代码块」里的名字。
  *
  * 思路小节里的教学骨架常写成 `def dfs(i, rest): cur[i] = x`：它有顶层函数、
  * 看起来能跑，但 `cur`、`n`、`lines` 其实定义在下面的完整代码里。自动判定
  * 只看「有没有可调用入口」，于是给了按钮，读者一跑就是 `NameError`。
  *
- * 判据刻意做得**保守**：只有「这个块用了、自己没定义、而本页完整代码里有」
+ * 对照范围是**本页所有 python 块**，不只看「完整代码实现」：一页可以有两版
+ * 完整代码，教学块也可能借用前一个思路块里的辅助函数（`solve_segment`）。
+ * 运行条执行的是**单个块**，不把整页拼起来，所以这些名字都不可用。
+ *
+ * 判据刻意做得**保守**：只有「这个块用了、自己没定义、而本页别的块里有」
  * 的名字才算。这样不会因为一个不相干的第三方名字把正常块藏掉；
- * 反过来，真引用了完整代码局部变量的块，本来也不可能单独运行。
+ * 反过来，真引用了别的块里局部变量的块，本来也不可能单独运行。
  */
-export function usesFullCodeLocals(code: string, fullCode: string): boolean {
-  if (!fullCode) return false;
-  const full = definedNames(fullCode);
-  if (full.size === 0) return false;
+export function usesPageLocals(code: string, pageCode: string): boolean {
+  return pageNamesBorrowed(code, pageCode).length > 0;
+}
+
+/** 诊断用：这个块借用了本页其它块里的哪些名字。 */
+export function pageNamesBorrowed(code: string, pageCode: string): string[] {
+  if (!pageCode) return [];
+  const page = definedNames(pageCode);
   const here = definedNames(code);
+  const out: string[] = [];
   for (const name of usedNames(code)) {
     if (PRELUDE_NAMES.has(name)) continue;
-    if (!here.has(name) && full.has(name)) {
-      return true;
+    if (!here.has(name) && page.has(name)) {
+      out.push(name);
     }
   }
-  return false;
+  return out;
 }
 
 /** 双下划线开头的是魔法方法，不该当入口（__init__ 尤其常见） */
@@ -682,6 +700,14 @@ export function analyzeSnippet(
 
   if (!code) {
     return not('空代码块');
+  }
+
+  // 作者显式标注的片段：`# no-run` 放在第一行（或任意注释行）。
+  // 自动判据只认「有没有入口」「借没借用本页的名字」，像只看思路的
+  // `rotate_left` 调用一个本页没定义的 `rotate_right` 时兜不住；
+  // 这种块用一行注释标死，别给读者一个必然 NameError 的按钮。
+  if (/^\s*#\s*no-run\b/im.test(code)) {
+    return not('显式标记为不可运行（# no-run）');
   }
 
   const third = thirdPartyImports(code);

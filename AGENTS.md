@@ -1061,10 +1061,13 @@ stdin 那个框用 `<textarea>`：HJ24 的样例是「一行 n，一行数组」
 
 **「有顶层函数」不等于「能单独运行」**：思路小节里的教学骨架常写成
 `def dfs(i, rest): cur[i] = x`，而 `cur` / `n` / `lines` 定义在下面的完整代码里，
-单独跑必然 `NameError`。`plugins/training.ts` 注入运行条前会用本页
-「完整代码实现」的源码对照（`snippet.ts` 的 `usesFullCodeLocals`）：这个块用了、
-自己没定义、而完整代码里有的名字，就不给按钮。缺 `typing` import 的注解
-（`List` / `Optional`）也会这样被挡住 —— 它们在 `class` 定义时就会 NameError。
+单独跑必然 `NameError`。`plugins/training.ts` 注入运行条前会把**本页所有 python 块**
+的源码拼起来对照（`snippet.ts` 的 `usesPageLocals`）：这个块用了、自己没定义、
+而本页别的块里有的名字，就不给按钮。一页有两版完整代码、或思路块借用前一个
+思路块的辅助函数时同样适用；缺 `typing` import 的注解（`List` / `Optional`）
+也会这样被挡住 —— 它们在 `class` 定义时就会 NameError。自动判据兜不住的名字
+（例如 `rotate_left` 调用一个本页根本没定义的 `rotate_right`）在代码块第一行
+写 `# no-run` 显式标成片段，`analyzeSnippet` 会直接拒绝它。
 
 **样例只在「调用的是这道题的入口」时才给**（`matchesDocEntry`）。
 入口名是**整篇**的属性：一篇题解里常有几个「别的函数」，0300 的

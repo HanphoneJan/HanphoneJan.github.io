@@ -243,6 +243,7 @@ while left < right:  # 不是 <=
 
 向左轮转 k 位等价于向右轮转 n-k 位：
 ```python
+# no-run：rotate_right 就是本题的 rotate；这段只看等价关系，不能单独运行
 def rotate_left(nums, k):
     n = len(nums)
     # 向左转 k 位等于向右转 n-k 位；先对 k 取模，n-k 才不会为负或超过 n

@@ -19,7 +19,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import {analyzeSnippet, parseParams, samplesFit, splitTopLevel, usesFullCodeLocals} from '../src/components/training/pyrunner/snippet';
+import {analyzeSnippet, parseParams, samplesFit, splitTopLevel, usesPageLocals} from '../src/components/training/pyrunner/snippet';
 import {buildCallDriver, buildPrelude} from '../src/components/training/pyrunner/driver';
 import {compare, isUsableExpected} from '../src/components/training/pyrunner/compare';
 import {errorLinesOf} from '../src/components/training/pyrunner/exec';
@@ -133,6 +133,17 @@ hashtable[num] = i`;
 {
   const single = `ans = i - left  # 不是 i - left + 1`;
   check('单行片段不可运行', !analyzeSnippet(single).runnable);
+}
+
+{
+  const marked = `# no-run：这段只讲等价关系
+def rotate_left(nums, k):
+    return nums`;
+  check('显式标记 # no-run 的块不可运行', !analyzeSnippet(marked).runnable);
+  check(
+    '普通注释不会误伤',
+    analyzeSnippet(`# 正常注释\ndef f():\n    return 1\n`).runnable,
+  );
 }
 
 {
@@ -691,7 +702,7 @@ def solve():
 `;
   check(
     '借用了完整代码里的 cur：判定为片段',
-    usesFullCodeLocals(
+    usesPageLocals(
       `def dfs(i, rest):
     for x in range(rest + 1):
         cur[i] = x
@@ -702,7 +713,7 @@ def solve():
   );
   check(
     '自己定义了 cur：不是片段',
-    !usesFullCodeLocals(
+    !usesPageLocals(
       `def fill(i):
     cur = [0] * 3
     cur[i] = 1
@@ -713,7 +724,7 @@ def solve():
   );
   check(
     '只用内建函数：不是片段',
-    !usesFullCodeLocals(
+    !usesPageLocals(
       `def total(nums):
     return sum(nums) + len(nums)
 `,
@@ -722,7 +733,7 @@ def solve():
   );
   check(
     '缺 import 的 deque 也算片段',
-    usesFullCodeLocals(
+    usesPageLocals(
       `def q(n):
     d = deque()
     return d
@@ -732,7 +743,7 @@ def solve():
   );
   check(
     'prelude 会补的 ListNode 不算片段',
-    !usesFullCodeLocals(
+    !usesPageLocals(
       `class Solution:
     def f(self, head):
         return ListNode(0, head)
@@ -742,7 +753,40 @@ def solve():
 `,
     ),
   );
-  check('没有完整代码时不做判断', !usesFullCodeLocals('def f():\n    return 1\n', ''));
+  check(
+    '借用前一个思路块的辅助函数：也算片段',
+    usesPageLocals(
+      `def min_total_tokens(priorities):
+    return solve_segment(priorities, 0, 1)
+`,
+      `def solve_segment(a, l, r):
+    return 0
+`,
+    ),
+  );
+  check(
+    'from import 里的模块名不算使用',
+    !usesPageLocals(
+      `from collections import Counter
+
+def f(tasks):
+    return Counter(tasks)
+`,
+      `from collections import deque\n`,
+    ),
+  );
+  check(
+    '类型注解里的 int 不算使用',
+    !usesPageLocals(
+      `def f(x: int) -> int:
+    return x
+`,
+      `def g(n: int) -> int:
+    return n
+`,
+    ),
+  );
+  check('没有本页代码时不做判断', !usesPageLocals('def f():\n    return 1\n', ''));
 }
 
 /* ---------------- 5c. stdin 样例 -> 调用实参 ---------------- */
