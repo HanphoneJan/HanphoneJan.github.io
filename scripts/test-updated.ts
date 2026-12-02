@@ -68,12 +68,8 @@ check('三个整页孤岛的 md 都挂到页面实现上', () => {
   assert.ok(depsOf('projects.md').includes('src/pages/projects/index.tsx'))
 })
 
-check('算法模式页挂到放置表指定的 tracer 模块', () => {
+check('算法模式页把正文里的关键帧图算进依赖', () => {
   const deps = depsOf('code-training/docs/patterns/sorting.md')
-  assert.ok(
-    deps.includes('src/components/training/visualizer/tracers/sorting.ts'),
-  )
-  // 正文里的关键帧图也算这一页的依赖
   assert.ok(deps.includes('static/diagrams/merge-two-sorted.png'))
 })
 

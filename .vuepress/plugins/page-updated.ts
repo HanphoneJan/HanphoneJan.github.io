@@ -12,7 +12,7 @@ import { pageContentFiles, quizEntryUpdatedTimes } from '../updated-time'
  * 取时间。**md 之外**的内容它一概看不见，于是 `settings.md`（整页是
  * `<CacheSettings />`）在组件改了十几轮之后仍显示 10/26。
  *
- * - **文件依赖**（组件、轨迹、tracer）：写进 frontmatter 的 `gitInclude`，
+ * - **文件依赖**（md 里手写的组件、引用的图片）：写进 frontmatter 的 `gitInclude`，
  *   这是 plugin-git 自己的官方开关（`extendsPage` 里会把这些路径的提交
  *   一起合并，取最新的那次）。必须在 `extendsPageOptions` 里写 —— 页面对象
  *   创建时 `extendsPage` 就会读它，晚一步就来不及。

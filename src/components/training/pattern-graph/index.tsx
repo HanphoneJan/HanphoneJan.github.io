@@ -18,9 +18,9 @@ import styles from './styles.module.css';
  *
  * ## 为什么渲染在正文之外
  *
- * 与自测、手写 tracer 同一个接缝（`DocItem/Layout` 的 `</DocItemContent>` 之后）：
+ * 与自测同一个接缝（`DocItem/Layout` 的 `</DocItemContent>` 之后）：
  * 这批文档走 `markdown.format: 'detect'`，md 里写 JSX 会被小写成 HTML 标签
- * （见 AGENTS.md「算法可视化挂在哪」），所以组件只能挂在已 swizzle 的布局里。
+ * （见 AGENTS.md「组件注入」一节），所以组件只能挂在已 swizzle 的布局里。
  * 数据来自构建期插件 `pattern-graph` 的 globalData，md 一行都不用改。
  *
  * ## 为什么标题用显式 id

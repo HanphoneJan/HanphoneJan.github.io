@@ -22,7 +22,6 @@ import SelfTestMount from './components/SelfTestMount.vue'
 import ProjectsMount from './components/ProjectsMount.vue'
 import SnippetBarMount from './components/SnippetBarMount.vue'
 import StarsMount from './components/StarsMount.vue'
-import TracerVisualizerMount from './components/TracerVisualizerMount.vue'
 
 /**
  * 搜索（slimsearch）的默认查询语义对中文太宽，这里收两道。
@@ -107,7 +106,6 @@ export default defineClientConfig({
     app.component('SelfTestMount', SelfTestMount)
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
-    app.component('TracerVisualizerMount', TracerVisualizerMount)
     app.component('StarsMount', StarsMount)
     app.component('ProjectsMount', ProjectsMount)
     app.component('HomePage', HomePage)

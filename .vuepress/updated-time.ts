@@ -1,8 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { placementsOf } from '../src/components/training/visualizer/inlinePlacement'
-import { docIdOf } from './data/training-data'
 
 /**
  * 「这一页的正文到底由哪些文件拼出来」。
@@ -15,8 +13,7 @@ import { docIdOf } from './data/training-data'
  * - `settings.md` 只有 12 行，整页是 `<CacheSettings />`：离线包的板块、
  *   体积、版本提示全来自组件与插件；
  * - `stars.md` / `projects.md` / `index.md` 同理，正文是 React 孤岛；
- * - 题解的自测题来自 `static/quiz/bank.json` 里那几条；
- * - 算法模式页的播放器来自 `tracers/*.ts`。
+ * - 题解的自测题来自 `static/quiz/bank.json` 里那几条。
  *
  * 只认 md 的后果是：11 月把设置页的离线包改了十几轮，页脚还停在 10/26
  * （`settings.md` 从那次之后一个字没动）。也就是说这个时间不是「页面
@@ -31,8 +28,7 @@ import { docIdOf } from './data/training-data'
  * 2. md 里**手写**的组件（`<CacheSettings />`、`<HomePage />`），
  *    以及这些组件按相对路径 import 到的本地文件（递归）；
  * 3. 正文里引用的本地图片（`/img/...` 或相对路径）；
- * 4. 这一页内嵌的 tracer 模块（放置表 `INLINE_TRACER_PLACEMENT`）；
- * 5. 自测题库里属于这一页的条目（按行 blame，见 `quizEntryUpdatedTimes`）。
+ * 4. 自测题库里属于这一页的条目（按行 blame，见 `quizEntryUpdatedTimes`）。
  *
  * **刻意不包含**的东西：
  *
@@ -76,7 +72,6 @@ interface IndexedFile {
 }
 
 const componentIndexCache = new Map<string, Map<string, string>>()
-const tracerIndexCache = new Map<string, Map<string, string>>()
 
 function walkFiles(dir: string, out: string[]): void {
   if (!fs.existsSync(dir)) return
@@ -122,34 +117,6 @@ function componentIndex(sourceDir: string): Map<string, string> {
     }
   }
   componentIndexCache.set(sourceDir, index)
-  return index
-}
-
-/**
- * tracer id -> 模块文件。
- *
- * 从 `tracers/*.ts` 里扫 `id: 'xxx'`，**不 import 那个注册表** —— 它会把
- * 所有 tracer 的实现（以及它们的类型依赖）拉进构建期的这次统计里，而这里
- * 只需要「哪个文件定义了哪个 id」。
- */
-function tracerIndex(sourceDir: string): Map<string, string> {
-  const cached = tracerIndexCache.get(sourceDir)
-  if (cached) return cached
-
-  const dir = path.join(sourceDir, 'src/components/training/visualizer/tracers')
-  const index = new Map<string, string>()
-  const files: string[] = []
-  walkFiles(dir, files)
-  for (const file of files) {
-    if (!file.endsWith('.ts') || file.endsWith('index.ts') || file.endsWith('.d.ts')) {
-      continue
-    }
-    const text = fs.readFileSync(file, 'utf8')
-    for (const match of text.matchAll(/\bid:\s*'([^']+)'/g)) {
-      if (!index.has(match[1])) index.set(match[1], file)
-    }
-  }
-  tracerIndexCache.set(sourceDir, index)
   return index
 }
 
@@ -317,17 +284,6 @@ export function pageContentFiles(sourceDir: string, filePath: string): string[] 
   // ── 正文引用的本地图片 ──────────────────────────────────────────
   for (const image of referencedImages(sourceDir, filePath, markdown)) {
     deps.add(image)
-  }
-
-  // ── 内嵌 tracer 的模块 ──────────────────────────────────────────
-  const relative = path.relative(sourceDir, filePath).split(path.sep).join('/')
-  const docId = docIdOf(relative)
-  if (docId) {
-    const tracers = tracerIndex(sourceDir)
-    for (const placement of placementsOf(docId)) {
-      const file = tracers.get(placement.tracerId)
-      if (file) deps.add(file)
-    }
   }
 
   // md 自己由插件处理；万一被组件 import 绕回来也剔掉

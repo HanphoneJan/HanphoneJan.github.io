@@ -1,10 +1,6 @@
 import path from 'node:path'
 import type { App } from 'vuepress/core'
 import type { Markdown } from 'vuepress/markdown'
-import {
-  INLINE_TRACER_PLACEMENT,
-  placementsOf,
-} from '../../src/components/training/visualizer/inlinePlacement'
 import { analyzeSnippet, usesPageLocals } from '../../src/components/training/pyrunner/snippet'
 import { judgeIdOf } from '../../src/components/training/judge/id'
 import { docIdOf, trainingData } from '../data/training-data'
@@ -23,7 +19,6 @@ import { readFrontMatter } from '../paths'
  * | 位置 | 组件 |
  * |---|---|
  * | 每个可运行的 python 代码块之后 | 运行条（Pyodide） |
- * | 正文末尾 | 手写 tracer（算法模式 / 数据结构页） |
  * | 正文末尾 | 相关题目（算法模式页） |
  * | 正文末尾 | 自测题（题解页） |
  *
@@ -50,20 +45,14 @@ export const trainingPlugin = (app: App) => {
     name: 'training-inject',
 
     // 客户端只需要「模式 -> 相关题目」这一张反面表（几十 KB）。
-    // 题库、轨迹帧仍然按需 fetch，不进主 bundle。
+    // 题库仍然按需 fetch，不进主 bundle。
     define: () => {
       const data = trainingData(sourceDir)
-      const tracerCount = Object.values(INLINE_TRACER_PLACEMENT).reduce(
-        (sum, list) => sum + list.length,
-        0,
-      )
       return {
         __SITE_DATA__: JSON.stringify({
           'pattern-graph': { byPattern: data.byPattern },
-          // 首页要的几个数字。只发清单，不发正文：题库只发 docId，
-          // 播放器数量按放置表算。
+          // 首页要的几个数字。只发清单，不发正文：题库只发 docId。
           'doc-permalinks': {map: data.permalinks},
-          'visualizers': { count: tracerCount },
           'self-test': {docIds: [...data.selfTest]},
         }),
       }
@@ -186,16 +175,8 @@ export const trainingPlugin = (app: App) => {
 
         state.tokens = output
 
-        // ── 正文末尾：手写 tracer / 相关题目 / 自测 ────────────────────
+        // ── 正文末尾：相关题目 / 自测 ──────────────────────────────────
         const tail: string[] = []
-        const placements = placementsOf(docId)
-        if (placements.length > 0) {
-          tail.push(
-            `<TracerVisualizerMount placements-b64="${b64(
-              JSON.stringify(placements),
-            )}" />`,
-          )
-        }
         if (!hasRelatedHeading && (data.byPattern[docId] ?? []).length > 0) {
           tail.push(
             `<PatternGraphMount doc-id="${escapeAttr(docId)}" />`,

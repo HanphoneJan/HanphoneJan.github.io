@@ -117,8 +117,8 @@ problems/nowcoder/华为机试/HJ48.从…节点.md (id: HJ48)  -> /code-trainin
 
 ### 1. 前端交互件：React 孤岛
 
-`src/components/**` 是 React，代码量一万行以上（Pyodide 执行协议、tracer
-帧、题库）。核心逻辑与框架无关，只有渲染层是 React，所以**没有重写**，
+`src/components/**` 是 React，代码量一万行以上（Pyodide 执行协议、
+题库）。核心逻辑与框架无关，只有渲染层是 React，所以**没有重写**，
 而是让它们跑在自己的 React root 里。
 
 ```
@@ -149,7 +149,7 @@ Vue 页面
 |---|---|
 | 每个「能跑」的 python 代码块之后 | `SnippetBarMount` |
 | 「完整代码实现」块 | `SnippetBarMount`（额外带 `judge-id`，渲染提交评测） |
-| 正文末尾 | `TracerVisualizerMount`、`PatternGraphMount`、`SelfTestMount` |
+| 正文末尾 | `PatternGraphMount`、`SelfTestMount` |
 
 `PatternGraphMount` 只在文档**没有自己写** `## 相关题目` 时注入 ——
 现有 11 篇模式页都手写了这一节，所以页面上看到的通常是手写列表，
@@ -217,8 +217,7 @@ frontmatter。**必须在这个钩子做**：blog 插件的 `extendsPage` 读
 
 hope 自带 `@vuepress/plugin-git`，页脚的时间只按**页面 md** 的
 `git log --follow` 算。可站上有相当一批页面的正文不在 md 里：`settings.md`
-整页是 `<CacheSettings />`，自测题来自 `static/quiz/bank.json` 的条目，
-模式页的播放器来自 `tracers/*.ts`。
+整页是 `<CacheSettings />`，自测题来自 `static/quiz/bank.json` 的条目。
 
 `.vuepress/updated-time.ts` 算依赖集合，`.vuepress/plugins/page-updated.ts`
 把它接进两条现成的链路：
@@ -554,7 +553,7 @@ oxc: { jsx: { runtime: 'automatic' } }
 3. 我们的代码依赖了几处内部行为（`inferRoutePath` 自动补 `.html`、
    `extendsPageOptions` 改写 `page.path`、hope 的 `userStyle` 缺口），
    升 rc 前必须在分支上跑一遍：
-   `pnpm build` / `pnpm typecheck` / `pnpm check:docs` / `pnpm test:tracers`。
+   `pnpm build` / `pnpm typecheck` / `pnpm check:docs`。
 
 ## 还没做完 / 已知缺失
 
@@ -569,7 +568,7 @@ oxc: { jsx: { runtime: 'automatic' } }
   （或 `id` / `slug`），侧边栏会自动出现，URL 自动按规则生成。
 - **加一个算法模式**：`tags` 写进题解 frontmatter，跑 `pnpm patterns:gen`，
   `patterns/` 下那篇页面末尾会自动出现「相关题目」。
-- **加一个内嵌播放器**：在 `src/components/training/visualizer/inlinePlacement.ts`
-  的放置表里加一行，`.vuepress/components/TracerVisualizerMount.vue` 会自动挂。
+- **加一张关键帧图**：源文件放 `static/diagrams/src/<slug>.drawio`，导出
+  `static/diagrams/<slug>.png`，正文按 `/diagrams/<slug>.png` 引用。
 - **加一个整页 React 页面**：新建 `.vuepress/components/XxxMount.vue`（照抄
   `StarsMount.vue`），在 `.vuepress/client.ts` 注册，页面 md 里写 `<XxxMount />`。

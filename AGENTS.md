@@ -14,7 +14,7 @@ the separate site `hanphone.cn`.**
 > 「为什么这么做」**都在 `.vuepress/README.md`。本文件的下半部分（
 > `### Content sources and data flow` 之后）是迁移前写的，凡是提到
 > swizzle / globalData / MDX / `build/` / `trailingSlash` 的地方都属于
-> **Docusaurus 时代的历史记录**；内容管线、算法可视化、题库、Pyodide
+> **Docusaurus 时代的历史记录**；内容管线、关键帧图解、题库、Pyodide
 > 那些章节描述的是数据与算法本身，现在仍然有效。
 
 ## Commands
@@ -50,7 +50,7 @@ pnpm test:judge      # judgeId 归一化契约
 >
 > **不要并行跑多个 `pnpm build`**：构建峰值 4–6GB，两三个并发会压满 15GB 内存，
 > 内核可能先杀 `gnome-shell`。`pnpm build` 已用 `scripts/build.sh` + `flock` 串行，
-> 但后台 agent 仍应只跑 `check:docs` / `check:runbar` / `test:tracers`；
+> 但后台 agent 仍应只跑 `check:docs` / `check:runbar`；
 > 完整构建由主会话在最后跑一次。
 
 ## Architecture (VuePress)
@@ -74,7 +74,7 @@ code-training/docs/         # 算法训练：/code-training/**
   markdown/                 # markdown-it 规则（转义尖括号、代码块行数注入）
   components/*.vue          # 首页 HomePage + React 孤岛壳子 + 沉浸阅读 LayoutToggle + 导航图标
   styles/                   # config.scss / palette.scss / index.scss
-src/components/             # 交互件（React：Pyodide 运行条、算法播放器、自测）
+src/components/             # 交互件（React：Pyodide 运行条、自测）
 src/pages/stars|projects/   # 整页 React 组件（Stars / 项目，通过孤岛挂载）
 src/vuepress/               # React 孤岛的挂载器 + Docusaurus API 替身
 ```
@@ -165,8 +165,8 @@ GitHub Pages 兜住（`X.html` 优先于同名目录）。规则写在 `paths.ts
 
 ### React 孤岛（为什么页面里还有 React）
 
-交互件（Pyodide 运行条、手写算法播放器、自测题、Stars/Projects）
-是 React 写的，核心逻辑（执行协议、tracer 帧、题库校验）与框架无关，
+交互件（Pyodide 运行条、自测题、Stars/Projects）
+是 React 写的，核心逻辑（执行协议、题库校验）与框架无关，
 只有渲染层是 React。迁移没有把它们重写成 Vue，而是让它们跑在自己的
 React root 里：
 
@@ -185,7 +185,7 @@ React root 里：
 | 位置 | 组件 |
 |---|---|
 | 每个可运行的 python 代码块之后 | `SnippetBarMount` |
-| 正文末尾 | `TracerVisualizerMount`、`PatternGraphMount`、`SelfTestMount` |
+| 正文末尾 | `PatternGraphMount`、`SelfTestMount` |
 
 数据在构建期算好（`.vuepress/data/training-data.ts`），只有「模式 -> 相关题目」
 这一张表通过 Vite `define` 进客户端；题库按需 `fetch`。
@@ -286,8 +286,8 @@ React root 里：
 页脚那行 `最近更新` 来自 hope 自带的 `@vuepress/plugin-git`，默认只对
 **页面 md** 跑 `git log --follow`。但站上一批页面的正文并不在 md 里：
 `settings.md` 只有 12 行、整页是 `<CacheSettings />`；自测题来自
-`static/quiz/bank.json` 里的那几条；模式页的播放器来自 `tracers/*.ts`。
-只认 md 的后果是设置页在离线包改了十几轮之后仍显示 10/26 —— 这个时间会从
+`static/quiz/bank.json` 里的那几条。只认 md 的后果是设置页在离线包改了
+十几轮之后仍显示 10/26 —— 这个时间会从
 「内容什么时候变过」退化成「壳文件什么时候被碰过」。
 
 `.vuepress/updated-time.ts` + `.vuepress/plugins/page-updated.ts` 把它补成
@@ -296,7 +296,6 @@ React root 里：
 | 依赖 | 怎么进来 |
 |---|---|
 | md 里手写的组件（`<CacheSettings />`） | `extendsPageOptions` 写 frontmatter 的 `gitInclude`；组件按相对 import 递归展开 |
-| 内嵌 tracer | 放置表 `INLINE_TRACER_PLACEMENT` 的 id -> `tracers/*.ts` |
 | 自测题库条目 | `git blame --line-porcelain` 一次，按条目占的行区间取 max |
 
 几个别改的地方：
@@ -316,7 +315,7 @@ React root 里：
   `latestUpdateAt`，整页白屏。不是坏了，用 `pnpm build` 看。
 - **浅克隆会毁掉题库那一路**：blame 拿不到历史时所有条目都算同一次提交，
   `fetch-depth: 0` 又多一个必须。
-- 改口径后跑 `pnpm test:updated`（9 项：组件 / tracer / 题库行区间 /
+- 改口径后跑 `pnpm test:updated`（9 项：组件 / 关键帧图 / 题库行区间 /
   设置页依赖确实比 `settings.md` 新……）。
 
 ### 外观（首页 / 字体 / 沉浸阅读）
@@ -536,8 +535,8 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   - 「最近场次」看题库分组的 `groups`（日期 + 方向 + pids），不要只看 `/contest` 的模拟赛。选择题（`title: "选择题"`）不生成题解。
 - **自测题库** (`static/quiz/bank.json`): 主动回忆题，加在题解正文末尾。`plugins/self-test/index.ts` 只把「哪些题解有题」的清单放进 globalData，`src/theme/DocItem/Layout/index.tsx`（已 swizzle）在正文末尾渲染 `<SelfTest>`，题目数据由组件在用户点开时 fetch。**题解 md 一行都不用改** —— 题库是唯一事实来源。详见「自测题库」小节。
 - **知识图谱（题解 → 算法模式）** (`plugins/pattern-graph/index.ts`): 题解 frontmatter 的 `patterns` 是「题解 → 算法模式文档」的边，由 `scripts/gen-patterns.js`（`pnpm patterns:gen`）从 `tags` 机械推导（映射表在脚本里，`.agents/skills/leetcode-processor/SKILL.md` 有一份同步的）。插件在 `allContentLoaded` 里用 docs 插件给出的 `source`/`permalink`/`frontMatter` 建**反向索引**（pattern 文档 → 题目列表），只把标题/链接/难度发进 globalData；`src/components/training/pattern-graph/` 由已 swizzle 的 `DocItem/Layout` 在算法模式页末尾渲染「相关题目」，**md 一行都不用改**。改了题解 `tags` 后跑一次 `pnpm patterns:gen`。详见「知识图谱」小节。
-- **算法可视化（手写 tracer，内嵌模式/数据结构文档）**: `src/components/training/visualizer/tracers/` 下每个算法是一个 tracer，只负责「跑一遍并记录状态」，播放/暂停/单步/换输入全部由通用 `AlgoPlayer` 提供。放置表在 `visualizer/inlinePlacement.ts`，**独立页已删除**（16 个 tracer 覆盖 16 篇文档）。录制式逐行回放（题解内嵌那份）已于 2026-11 删除，原因见「算法可视化」一节。
-- **文档 permalink 映射** (`plugins/doc-permalinks/index.ts`): 全站 code-training 文档的「md 相对路径 → 真实 permalink」。自测与手写 tracer 两处都用它跳转。
+- **关键帧图解（内嵌模式/数据结构文档）**: `static/diagrams/src/*.drawio` 是源文件，导出成 `static/diagrams/*.png` 由正文引用。2026-12 之前还有一层手写 tracer 播放器，已整体删除，原因见「关键帧图解」一节。
+- **文档 permalink 映射** (`plugins/doc-permalinks/index.ts`): 全站 code-training 文档的「md 相对路径 → 真实 permalink」。自测题用它跳转。
 - **静态重定向** (`plugins/static-redirects/index.ts`): 页面搬家后 `postBuild` 写一个 `<meta refresh>` HTML，保住已上线的旧地址。详见「板块根路径与旧地址」。
 
 ### 板块根路径与旧地址
@@ -831,56 +830,22 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
 （`toc` 读到 `undefined`）。两种 import 写法（本仓库其它插件用的
 `path.join(__dirname, '...index.ts')`）都试过，一样。
 
-### 算法可视化（tracer + 关键帧图解）
+### 关键帧图解（静态图）
 
-站点只保留**手写 tracer**：16 个算法 / 数据结构，挂在 16 篇模式与数据结构文档里
-（放置表 `src/components/training/visualizer/inlinePlacement.ts`，共 22 个播放器）。
-每个 tracer 30~60 行，只负责「跑一遍并记录状态帧」，播放/暂停/单步/回退/
-调速/改输入全部由通用 `AlgoPlayer` 提供。
+站上的算法可视化只有一种形态：**draw.io 画的关键帧静态图**，放在讲那一步的
+正文里。手写 tracer 播放器已于 2026-12 整体删除（16 篇 / 23 个播放器 / 18 个
+文件、4300 行）：其中 15 篇文档本来就有关键帧图，且多数画的就是同一个机制
+（`binary-tree-traversal`、`dfs-traversal-orders`、`sliding-window-keyframes`、
+`lower-bound-steps`…），播放器唯一多出来的「改输入重跑」撑不起一套只测数据、
+不测画面的渲染管线。树的渲染器还把绝对位置写成了 flex 的百分比 `margin-left`，
+七个节点散成几行 —— 这类自绘视图的错不会让构建或单测失败，只能靠人眼发现。
 
-**录制式逐行回放（题解页那份）已于 2026-11 整体删除**：`visualizer/recorder/`、
-`visualizer/adapters/`、`static/traces/`（249 份 / 13.2MB）、题解页的注入与
-离线包板块、`trace:record` / `test:adapters` / `check:vis` 全部移除。
+录制式逐行回放更早（2026-11）就删了，理由同一条：**错的可视化比没有更糟**。
+所以现在的规则是「先补关键帧图」，不要为了「能玩」再引入播放器。
 
-删掉的原因是实测出来的，不是口味：
-
-| 指标 | 删除前 |
-|---|---|
-| 轨迹 / 体积 | 249 份 / 13.2MB，进 git、进离线包 |
-| 能播放 | 239 份（10 份 adapter 认不出） |
-| 总帧数 → 不同画面 | 20,012 → 2,905（冗余 6.9×） |
-| 超过 65% 帧重复的题 | 124 / 239 |
-| 极端 | 0095 是 273 帧 / 4 张画面；HJ16 是 1500 帧（上限）/ 4 张画面 |
-
-逐行录制的输入是**局部变量**，不是算法的概念状态：谁是窗口边界、DP 当前
-算哪格，全靠变量名与取值形状猜。猜错不报错，只画错 —— 0104 递归深度 3 之后
-高亮丢失、0042 接雨水只画了 left 一根指针、0072 编辑距离 124 帧里 99 帧
-画面不动。这些都不会让构建或单测失败。**错的可视化比没有更糟**，所以整条
-管线砍掉，而不是继续修。
-
-规则就一条：**只画「状态本身就是算法」的东西**（窗口、栈、指针、DP 表、树、
-并查集、排序过程）。讲「什么时候能贪心」「递归三要素」这类判断标准的页面
-不摆播放器，硬摆只会添乱 —— `patterns/greedy.md`、`patterns/recursion.md`
-至今没有。
-
-#### 播放器长什么样
-
-- md 里是**普通 Markdown 标题** `## 算法可视化`，播放器渲染在正文末尾
-  （`plugins/training.ts` 往 token 流末尾插 `TracerVisualizerMount`）。
-  这批文档走 `markdown.format: 'detect'`，实测被当作 CommonMark 解析，
-  **不能写 JSX**（`<ProbeMarker />` 会被小写成 `<probemarker>`）。
-- 每个播放器是一层 `<details>`：**一页里第一个默认展开，其余收起**。
-  排序那一页有三个算法，全展开会把正文顶下去；全部收起又会让这节看起来
-  只有一行标题。
-- 折叠壳上的标题来自放置表的 `title`，不用 tracer 自己的 —— 壳是同步渲染的
-  （SSR 里就要出现），而 `tracers/index.ts` 只能懒加载。
-- 播放器与 tracer 模块都是 `React.lazy`：不展开就不下载。
-
-#### 关键帧图解（静态图，优先于播放器）
-
-不是所有算法都值得一个播放器。流程型的概念（窗口怎么缩、指针怎么排除、
-区间怎么选、DP 表怎么填）用 **4~6 张关键帧 + 一句不变式** 就够，
-而且静态图在 SSR 产物里、能搜索、手机能读、离线能看。
+流程型的概念（窗口怎么缩、指针怎么排除、区间怎么选、DP 表怎么填）用
+**4~6 张关键帧 + 一句不变式**就够，而且静态图在 SSR 产物里、能搜索、手机能读、
+离线能看。
 
 - **位置**：放在讲那一步的正文里，不放页尾。图前一句「看什么」，
   图后一句「所以为什么成立」；图里不要写大段说明。
@@ -905,37 +870,6 @@ TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之�
   只有 24 个设备像素，配 3x 才不发虚。所以 `check_diagrams.py` 要用
   `--min-font 12 --scale 3`，**默认参数会把整个目录判红**（14px/2x 只适合数据结构那批），
   那个红说明不了新图好坏。
-
-#### 新增一个算法
-
-1. 在 `visualizer/tracers/` 写 30~60 行 trace 函数，注册到 `tracers/index.ts`；
-2. 在 `tracers/index.ts` 的 `INPUT_HINTS` 补输入提示（`formatInput` 必须由
-   tracer 自己提供，播放器不能用 `String(value)` 兜底）；
-3. 在 `inlinePlacement.ts` 加一条放置（`tracerId` + 可读 `title`）；
-4. 在目标 md 里加 `## 算法可视化` 小节（有这一节才显得出播放器在讲什么）；
-5. 跑 `pnpm test:tracers`。
-
-**放置表、注册表、文档标题是同一件事的三个副本**，`test:tracers` 双向断言：
-注册了没放置、放置了没标题、已经写了 `## 算法可视化` 却没放播放器，任何一条
-都会红。少写一行，那个算法从此在任何页面上都不出现 —— 没有别的单测会失败。
-
-#### 已经踩过的坑
-
-- **`formatInput` 必须由 tracer 提供**：内部用 `String(value)` 兜底时，对象
-  类型的 `defaultInput` 会变成 `"[object Object]"`，首屏 0 帧。
-- **滑动窗口的 `left` 约定必须与题解一致**：题解是「left 指向被排除的重复
-  字符、`ans = i - left`」。曾写成 `left = prev + 1` 却仍算 `i - left`，
-  结果比正确答案少 1；断言「abcbbad = 3」抓住了它。
-- **`frame.note` 是给读者看的纯文本，不是 markdown**；写 `**强调**` 会原样
-  显示星号。
-- **网格类 tracer 找到答案后不要再补「不可达」的尾帧**，画面会自相矛盾。
-- **帧数上限 1500**（`MAX_FRAMES`），超限截断并插入提示帧。快排在 50 个元素上就可能几百帧。
-- **`AlgoPlayer` 的 note 用 `[data-testid="note"]`**（`RecordedPlayer` 的
-  `vis-note` 已不存在）。CSS module 类名是哈希过的，按类名查格子一个都
-  查不到 —— 浏览器里验页面时一律按 `data-testid` 查
-  （`cell` / `grid > *` / `tree-node` / `aux-array > *` / `dp-table td`）。
-- **单测断言的是「最后一帧 == 独立参考实现的输出」**，不是「画面动过」。
-  tracer 的状态记录错与算法本身写错都不报错，这套对拍是唯一的闸门。
 
 ### 浏览器内跑代码（Pyodide）
 
@@ -1183,7 +1117,7 @@ webpack 打浏览器 bundle 时会连这些分支一起解析。**与体积无�
   把它们报成 error 的话这个脚本会**永久是红的**，而红着红的脚本等于没有。
 
 现状以 `pnpm check:docs` 的输出为准（`error 0` 才算过）；4 篇 SQL 题没有
-python 块，不计入。它只管 `problems/`，模式/数据结构页的播放器归 `test:tracers`。
+python 块，不计入。它只管 `problems/`，模式/数据结构页没有这类派生检查。
 
 **原来的端到端扫描脚本 `bars.mjs` / `sweep2.mjs` 已不在仓库里**，
 `check:runbar` 在 Node 里跑同一条路径，不必开浏览器。要在浏览器里点真实

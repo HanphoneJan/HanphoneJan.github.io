@@ -16,7 +16,6 @@
     "tags:fetch": "node scripts/fetch-leetcode-tags.js --write",
     "solutions:fetch": "node .agents/skills/leetcode-processor/scripts/fetch-solutions.js",
     "tags:normalize": "node scripts/normalize-tags.js --write",
-    "test:tracers": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' ts-node scripts/test-tracers.ts",
     "test:taxonomy": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' ts-node scripts/test-taxonomy.ts",
     "test:markdown": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\",\"paths\":{\"vuepress/markdown\":[\"node_modules/vuepress/dist/markdown.d.ts\"]}}' ts-node scripts/test-markdown.ts",
     "test:bold": "node scripts/test-bold.mjs",

@@ -7,7 +7,7 @@
           <p :class="$style.subtitle">{{ tagline }}</p>
           <p :class="$style.lead">
             技术文档与算法训练场 —— 静态笔记之外，还放得下可运行的代码、
-            可回放的算法动画，以及看完就忘不了的自测题。
+            就地展开的关键帧图解，以及看完就忘不了的自测题。
           </p>
           <div :class="$style.buttons">
             <a href="/docs.html" :class="$style.heroButton">开始阅读</a>
@@ -92,10 +92,6 @@ interface DocPermalinkData {
   map: Record<string, string>
 }
 
-interface VisualizersData {
-  count: number
-}
-
 interface SelfTestData {
   docIds: string[]
 }
@@ -137,7 +133,7 @@ const ENTRIES: Entry[] = [
     to: '/code-training/category/题库.html',
     icon: '🧮',
     title: '代码训练',
-    desc: '力扣 / 牛客题解，每道题都能跑样例、提交服务器评测；算法模式页可逐帧看状态变化。',
+    desc: '力扣 / 牛客题解，每道题都能跑样例、提交服务器评测。',
     cta: '开始刷题',
   },
   {
@@ -164,12 +160,6 @@ const FEATURES: Feature[] = [
     desc: '题解里点一下就能运行样例；完整代码可提交到服务器，用 10~25 个测试点判 AC / WA / TLE。',
   },
   {
-    to: '/code-training/category/算法模式.html',
-    icon: '🎬',
-    title: '算法动画演示',
-    desc: '在讲这个算法的文档里改输入重跑，逐帧看状态怎么变：窗口怎么收缩、指针怎么走、DP 表怎么填。',
-  },
-  {
     to: '/code-training/category/题库.html',
     icon: '🧠',
     title: '主动回忆自测',
@@ -178,18 +168,15 @@ const FEATURES: Feature[] = [
 ]
 
 const docData = usePluginData<DocPermalinkData>('doc-permalinks')
-const visData = usePluginData<VisualizersData>('visualizers')
 const selfTestData = usePluginData<SelfTestData>('self-test')
 
 const problemCount = Object.keys(docData?.map ?? {}).filter((key) =>
   key.startsWith('problems/'),
 ).length
-const visCount = visData?.count ?? 0
 const selfTestCount = selfTestData?.docIds?.length ?? 0
 
 const stats = [
   { value: problemCount, label: '篇题解' },
-  { value: visCount, label: '个算法动画' },
   { value: selfTestCount, label: '篇带自测题' },
 ].filter((stat) => stat.value > 0)
 </script>

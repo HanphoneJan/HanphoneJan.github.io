@@ -175,7 +175,32 @@ def length_of_longest_substring(s):
 > 这里 `left` 是**窗口左端**，窗口是 `[left, right]`，长度 `right - left + 1`。
 > 还有一种写法让 `left` 指向「被排除的那个字符」，窗口是 `(left, right]`，
 > 长度就是 `right - left`。两种写法都对，**但不要在同一个函数里混用**。
-> 可视化播放器用的是后一种，详见文末。
+
+### 另一种 `left` 约定：指向被排除的字符
+
+不维护窗口计数，用 `last` 直接跳到最近一次出现的位置：
+
+```python
+def length_of_longest_substring(s):
+    last = {}                      # 字符 -> 最近一次出现的位置
+    left = -1                      # 被排除字符的下标，-1 表示还没排除过任何字符
+    ans = 0
+
+    for i, ch in enumerate(s):
+        if last.get(ch, -1) > left:
+            left = last[ch]        # 撞车：左界跳到上一次出现的位置
+        ans = max(ans, i - left)   # 窗口是 (left, i]，长度 i - left
+        last[ch] = i
+
+    return ans
+```
+
+两种写法的对应关系：
+
+| 写法 | `left` 的含义 | 窗口 | 长度 |
+| --- | --- | --- | --- |
+| 计数法 | 窗口左端（包含） | `[left, i]` | `i - left + 1` |
+| 最近位置法 | 被排除字符的下标 | `(left, i]` | `i - left` |
 
 ## 例 2：最小覆盖子串（LeetCode 76）
 
@@ -437,39 +462,3 @@ def count_exactly_k(s, k):
 - [哈希映射](hash_map.md)：维护窗口计数、前缀和。
 - [查找算法](search.md)：答案二分有时可以替代滑窗。
 - [数组](../data-structures/array.md)、[字符串](../data-structures/string.md)。
-
-## 算法可视化
-
-下面的播放器演示「最长无重复子串」，输入里的数字当作字符看待。
-它使用的是**另一种 `left` 约定**：
-
-```python
-def longest_unique(s):
-    last = {}                      # 字符 -> 最近出现的位置
-    left = 0                       # left 是「被排除的那个字符」的下标
-    ans = result = 0               # ans 是当前窗口长度，result 是历史最大
-
-    for i, ch in enumerate(s):
-        if ch not in last:             # 第一次见，窗口直接变长
-            ans += 1
-        else:
-            left = max(left, last[ch])   # 只能右移，不能回退
-            ans = i - left               # 窗口是 (left, i]，长度是 i-left
-
-        last[ch] = i
-        result = max(result, ans)      # 每轮都拿当前长度刷新历史最长
-
-    return result
-```
-
-两种写法的对应关系：
-
-| 写法 | `left` 的含义 | 窗口 | 长度 |
-| --- | --- | --- | --- |
-| 计数法 | 窗口左端（包含） | `[left, i]` | `i - left + 1` |
-| 最近位置法 | 被排除字符的下标 | `(left, i]` | `i - left` |
-
-输入框里是逗号分隔的数字（每个数字当作一个字符），默认是 `1,2,3,2,2,1,4`。
-播放器里 `left` 指针停在「上一个重复字符」的位置，所以它和 `i` 之间的格子数
-正好是 `i - left`。把输入改成重复很多的序列（例如 `1,1,1,1`），
-会看到 `left` 一路右移、窗口长度始终为 1；再改成全部不同，窗口会一直变长。

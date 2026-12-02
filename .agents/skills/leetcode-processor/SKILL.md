@@ -586,9 +586,9 @@ node scripts/check-docs.ts  # 体检：运行条样例数 / 自测题 / frontmat
 - **运行条**：`plugins/py-samples` 自动扫 `problems/**/*.md`，没有额外命令 ——
   但它抽不出样例时同样**不报错**，所以要以 `check-docs.ts` 的报告为准。
 
-> `patterns` / `data-structures` 那两页若也要播放器，放置表
-> `src/components/training/visualizer/inlinePlacement.ts` 要手动加一行 ——
-> 那是代码不是文档，`check-docs.ts` 管不到。
+> `patterns` / `data-structures` 那两页的图解不归这道流程管：图在
+> `static/diagrams/src/`，正文按 `/diagrams/<slug>.png` 引用 —— 那是文档
+> 加静图，`check-docs.ts` 管不到。
 
 ### 题库同步
 

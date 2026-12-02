@@ -164,7 +164,7 @@ export default defineUserConfig({
 
   theme,
 
-  // 静态资源仍然放在仓库根目录的 static/（图片、题库、轨迹、Pyodide）
+  // 静态资源仍然放在仓库根目录的 static/（图片、题库、Pyodide）
   public: path.resolve(__dirname, '../static'),
 
   pagePatterns: [
