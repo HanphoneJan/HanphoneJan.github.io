@@ -507,7 +507,7 @@ killall gzserver gzclient
 
 [使用 ROS 2 与 Gazebo 交互 — Gazebo ionic 文档，适用于 Harmonic](https://gazebosim.org/docs/latest/ros2_integration/)
 
-[【Gazebo 入门教程】 Gazebo 的安装、UI 界面、SDF 文件介绍_gazebo 教程-CSDN 博客](https://blog.csdn.net/lc1852109/article/details/126082238#:~:text=【Gazebo入门教程】第一讲 Gazebo 的安装、UI 界面、SDF 文件介绍一、Gazebo 的简介与安装)
+[【Gazebo 入门教程】 Gazebo 的安装、UI 界面、SDF 文件介绍_gazebo 教程-CSDN 博客](<https://blog.csdn.net/lc1852109/article/details/126082238#:~:text=【Gazebo入门教程】第一讲 Gazebo 的安装、UI 界面、SDF 文件介绍一、Gazebo 的简介与安装>)
 
 [gz_ros2_control — ROS2_Control：Jazzy 2025 年 5 月文档](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html)
 
