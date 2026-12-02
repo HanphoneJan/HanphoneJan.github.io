@@ -310,6 +310,100 @@ tar -xvf test.rar
 tar -xzvf test.rar
 ```
 
+### 软链接与硬链接
+
+一个文件名并不是文件本身，它只是目录里的一条记录：名字 → inode 号。inode（index node，索引节点）保存权限、属主、大小、时间戳和数据块位置，唯独不保存名字。硬链接和软链接改的正是这条记录的不同部分，所以它们在「能不能跨文件系统」「目标删了会怎样」上的表现完全相反。
+
+#### 硬链接
+
+```bash
+ln report.txt report.bak        # 建一个硬链接
+ls -li report.txt report.bak    # 第一列是 inode，第三列是链接计数
+```
+
+两条目录项指向同一个 inode，inode 里的链接计数（link count）加一。两个名字完全平等，没有「原件」和「副本」之分：从任意一个名字编辑，另一个立刻看到；`chmod`、`chown` 改的也是同一份元数据。这也是 `ls -l` 看不出区别的原因 —— 硬链接在目录里长得和普通文件一模一样。
+
+限制有两条，都在文件系统层面：
+
+- **不能跨文件系统**：inode 号只在单个文件系统内唯一，`ln /data/a.txt /home/b.txt` 会报 `Invalid cross-device link`。跨盘只能复制。
+- **不能给目录建**：内核直接拒绝（`Operation not permitted`）。允许的话目录树会出现环，`fsck` 和 `find` 都判断不出哪里是尽头。目录下的 `.` 和 `..` 是内核自己维护的硬链接，普通用户建不了。
+
+删除只是把计数减一：
+
+```bash
+rm report.txt        # 计数 2 -> 1，数据还在
+rm report.bak        # 计数归零，且没有进程打开它，数据块才真正释放
+```
+
+反过来也成立：文件被 `rm` 之后如果还有进程握着它的 fd，空间不会释放 —— 这就是「`df` 满了但 `du` 加起来对不上」的经典原因，排查办法见「故障排查」里的磁盘那一节。
+
+#### 软链接
+
+```bash
+ln -s /var/log/nginx/access.log current.log   # 建软链接
+ls -l current.log                             # 首字符是 l，末尾 -> 目标
+```
+
+软链接（symbolic link，也叫 symlink）是独立的一个 inode，类型为 `l`，内容就是目标路径那串字节。它不是「指向 inode」，而是「指向另一个路径」，因此可以跨文件系统，也可以指向目录；代价是多一次路径解析，以及目标一旦改名或删除，链接就断了。
+
+目标被删掉之后链接本身仍然存在，这种叫悬空链接（dangling link）：
+
+```bash
+ls -l broken.log        # 通常显示为红色或闪烁，取决于 LS_COLORS 和终端
+test -e broken.log      # 假：顺着链接读不到目标
+test -L broken.log      # 真：链接本身还在
+readlink broken.log     # 仍然打印它保存的那串路径
+```
+
+脚本里判断「链接能不能用」要用 `-e`（顺着链接去 stat 目标），判断「这个路径是不是链接」才用 `-L`。**别靠 `ls` 的颜色**：颜色来自 `LS_COLORS` 的环境配置，换一台机器、换一个终端、或者把输出重定向到文件，红色就没了。
+
+几个常用命令：
+
+```bash
+readlink current.log        # 打印链接里存的路径，不做解析
+readlink -f current.log     # 逐级解析到最终的真实路径
+readlink -e current.log     # 同上，但要求每一段都存在；悬空链接返回非零
+find . -type l              # 找出当前目录下所有软链接
+find . -xtype l             # 只找悬空的那几个
+```
+
+`find . -xtype l` 是个省事的写法：`-xtype` 对软链接判断的是解引用之后的类型，目标不存在时它匹配 `l`，正好筛出悬空链接。
+
+**相对路径是最常见的坑。** `ln -s` 不会把你写的路径转成绝对路径，它原样存进去；解析时相对的是链接所在目录，不是你执行命令时的当前目录：
+
+```bash
+cd /opt/app
+ln -s ../config/app.yml conf.yml    # 存进去的就是 ../config/app.yml
+# 链接在 /opt/app 下，../config/app.yml 从 /opt/app 出发 -> /opt/config/app.yml
+mv conf.yml /etc/app/               # 链接本身没变，目标却变成 /etc/config/app.yml
+```
+
+也就是说，同一段相对目标，链接放在哪个目录，解析结果就跟着变。跨目录建链接时用绝对路径最稳，或者让 shell 先算好：
+
+```bash
+ln -s "$(realpath ../config/app.yml)" conf.yml
+```
+
+另外两个容易踩的点：
+
+- **目标已经是目录时，链接会建到目录里面**：`ln -s /data backup` 在 `backup` 是目录时得到 `backup/data`，不是覆盖 `backup`。要覆盖同名链接用 `-f`，但 `-f` 只删文件，遇到真目录照样往里建。
+- **`chmod` 会顺着链接改到目标**：Linux 上 `chmod` 对软链接是解引用的，改链接本身的权限没有意义，访问权限由目标决定。
+
+#### 对比
+
+| 维度 | 硬链接 | 软链接 |
+|---|---|---|
+| inode | 与源文件共用同一个 | 独立，内容是目标路径 |
+| `ls -l` 首字符 | `-`，看起来就是普通文件 | `l` |
+| 链接计数 | 每个名字各加一 | 不影响目标的计数 |
+| 跨文件系统 | 不行 | 可以 |
+| 指向目录 | 不行 | 可以 |
+| 目标删除后 | 数据仍在，另一个名字照常读写 | 变成悬空链接，访问报错 |
+| 源文件改名/移动 | 不受影响，仍指向同一个 inode | 断开，存的是旧路径 |
+| 典型用途 | 同一份数据多个入口、增量备份（`rsync --link-dest`）、省空间 | 版本切换、把配置或数据目录指到别处、`/usr/bin` 下的命令 |
+
+拷贝和备份时注意：`cp -a` 与 `rsync -a` 都会保留权限、属主和时间戳，软链接默认都原样复制（加 `-L` 才展开成目标内容），但硬链接只有 `cp -a` 会保留，`rsync` 要额外加 `-H`。
+
 ### 文件内容查看
 
 | 命令              | 用途           | 示例                                       |
@@ -702,7 +796,7 @@ Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 - 改完 `sudo apt update`；报签名错误多半是 `Signed-By` 路径不对或镜像还没同步完。
 
 ### 创建桌面快捷方式
-本质上创建的是符号链接
+本质上创建的是符号链接；相对路径怎么解析、目标删了会怎样，见上面的「软链接与硬链接」。
 
 [『ubuntu使用」在桌面建立一个文件夹的快捷方式 - 奥卡修罗 - 博客园](https://www.cnblogs.com/aocshallo1/p/18718667)
 
@@ -721,3 +815,209 @@ ln -s /home/hanphone/ros2_ws /home/hanphone/桌面/ros2_ws
 3. 删除相关的安装：`sudo apt-get --purge remove postgresql*`
 4. 删除配置及文相关件：`sudo rm -r /etc/postgresql/`
 5. 删除用户和所在组：`sudo userdel -r postgres`
+
+## 故障排查
+
+排障的顺序比命令本身重要：先确认现象的范围（一台机器、一个进程，还是一条连接），再选工具；先看一段时间的趋势（连续采样），而不是拿 `top` 扫一眼的瞬时值下结论。下面按「症状 → 先看什么 → 命令」组织，只说该看哪一列，不贴输出。
+
+### 负载高但 CPU 不高
+
+**症状**：`uptime` 的 load average 长期在两位数，`top` 里 CPU 却有大半 idle，机器照样卡。
+
+第一件事是把 load 和核数放在一起看：
+
+```bash
+uptime
+nproc
+```
+
+load average 是「过去 1、5、15 分钟处于可运行（runnable）或不可中断睡眠（uninterruptible sleep）状态的进程平均数」，它统计的是有多少任务在排队，不是 CPU 有多忙。4 核机器上 load 4.0 大约等于刚好跑满，load 8.0 表示平均有一半任务在排队；但排队的原因可能是等磁盘，不是等 CPU。所以看的是 `load / nproc` 的比值，不是绝对值。
+
+```bash
+vmstat 1
+```
+
+`vmstat` 的第一行是开机以来的平均值，从第二行起才是当前采样，拿第一行下结论是最常见的误判。看三组列：
+
+- `r`：等待运行队列的长度。持续大于核数，说明 CPU 真的排不上队，这时通常 `us` 或 `sy` 也高。
+- `b`：处于不可中断睡眠的进程数。大于 0 且持续不掉，说明有进程卡在 IO 上，典型的是磁盘或者 NFS（Network File System，网络文件系统）挂载。
+- `wa`：CPU 花在等待 IO 上的时间百分比。`wa` 高配 `b` 高是 IO 瓶颈；`wa` 很低而 load 很高，往下看内存（`si`、`so` 是否非零）和锁竞争。
+
+三条路各自的去向：CPU 排队看「CPU 高」；IO 等待看「磁盘」；`si`、`so` 持续非零且 `free` 的 `available` 很低，看「内存」。
+
+**坑**：load 把不可中断睡眠也算进去，所以一块坏盘或者一个卡住的 NFS 挂载就能把 load 拉到几十，而 CPU 完全空闲。这时找 D 状态进程比看 CPU 有用：
+
+```bash
+ps -eo pid,stat,wchan:32,cmd | awk '$2 ~ /^D/'
+```
+
+`wchan` 是进程睡在内核的哪个函数里，一眼能看出是文件系统、块设备还是网络。
+
+### CPU 高
+
+**症状**：`top` 里 `%Cpu(s)` 的 `us` 或 `sy` 贴着 100，命令敲下去要等。
+
+```bash
+top                 # 进去按 P 按 CPU 排序，按 1 展开每个核
+top -Hp <pid>       # 把这个进程拆成线程看
+pidstat -u 1        # 每秒一行，适合留证据
+```
+
+- `top` 里按 `P` 按 CPU 占用排序（默认就是，被按过 `M` 之后要按回来），按 `1` 展开成每个逻辑核，能看出是单核打满还是全部打满。单核打满往往是单线程死循环或者一把大锁。
+- `top -Hp <pid>` 把目标进程展开成线程。Linux 的线程在调度器眼里就是一个个 task，吃满一个核的 TID 拿到后可以 `printf '%x\n' <tid>` 转成十六进制，去 `jstack`（Java）或 `gdb`（C/C++）里对栈。
+- `pidstat -u 1` 每秒输出一行，能看出是持续跑满还是周期性尖峰，比 `top` 的滚动屏幕适合贴进事故记录。
+
+```bash
+perf top
+```
+
+`perf top` 按函数聚合采样，直接看时间花在哪个符号上；需要装 `perf`，并且 `kernel.perf_event_paranoid` 太严时普通用户看不到内核符号。
+
+判断方向：`us` 高是用户态代码在烧 CPU；`sy` 高多半是系统调用太频繁（大量小 `read`、`write`，频繁上下文切换），`vmstat 1` 的 `cs`（上下文切换）和 `in`（中断）会同步变高；`st` 高是虚拟机被宿主机抢走了 CPU，客户机里怎么优化都没用，这一条在云主机和 VMware 里很常见。
+
+### 内存
+
+**症状**：`free` 显示剩余很少；或者进程莫名其妙消失，日志里找不到退出记录。
+
+```bash
+free -h
+ps aux --sort=-%mem | head
+dmesg -T | grep -i oom
+```
+
+- `free` 看第二行的 `available`，不是 `free` 那一列。`buff/cache` 是内核拿来做文件缓存的内存，内存紧张时可以回收，所以「free 只剩 200M」通常不是问题；`available` 才是估算出来还能交给新进程的量。
+- `%mem` 是进程的 RSS（Resident Set Size，常驻物理内存）占比。`ps` 按进程统计，共享库和共享内存会被重复计入，想看真实分摊用 `smem` 的 PSS（Proportional Set Size，按比例分摊的常驻内存）。
+- OOM Killer（Out Of Memory Killer）杀进程时会在内核日志里留一行 `Out of memory: Killed process`，`dmesg -T` 把时间戳转成本地时间，`-b` 只看本次启动。进程「无故消失」优先查这里。
+
+**坑**：
+
+- 判断内存泄漏看趋势不看瞬时值：`pidstat -r 1`，或者循环 `ps -o rss= -p <pid>`。RSS 单调上升才是泄漏，涨上去又落回来多半是缓存。
+- `available` 见底之后，一次大批量读文件就会触发页缓存回收，磁盘 IO 突然起来，表面上是「内存问题」，实际表现成 IO 抖动。
+- 容器里 `free` 读的是宿主机的 `/proc/meminfo`，看容器自己的额度要去 cgroup（v2 的路径在 `/sys/fs/cgroup/` 下）：`memory.max` 是上限，`memory.current` 是当前用量。
+
+### 磁盘
+
+**症状**：写文件报 `No space left on device`，但 `df -h` 看着还有空间；或者 IO 一直满载，所有命令都变慢。
+
+```bash
+df -h
+df -i
+du -sh * | sort -h
+```
+
+- `df -h` 看容量，`df -i` 看 inode。**空间满和 inode 满报的是同一个错误**，修法完全不同：inode 满通常是某个目录堆了几十万个小文件（session、缩略图、邮件队列、没清理的临时文件），删掉一批就恢复；扩盘对 inode 满没有帮助，ext4 的 inode 总数在 `mkfs` 那一刻就定死了。
+- `du -sh * | sort -h` 从当前目录逐层往下找，`sort -h` 认 `1.2G` 这种单位。注意两件事：`*` 不匹配隐藏文件（要连隐藏目录一起算就用 `du -sh .[!.]* *`）；`du` 统计的是磁盘占用（块），和 `ls -l` 的文件大小不是一回事，稀疏文件和硬链接都会让两者对不上。
+
+```bash
+lsof +L1
+```
+
+`+L1` 列出链接计数小于 1 的已打开文件，也就是已经被 `rm` 掉、但还有进程握着文件描述符的那些。这是「`df` 说满了、`du` 加起来却差很多」最常见的原因：日志删了，写日志的进程没重启，空间要等 fd 关闭才释放。正确的处理是让那个进程重开日志（重启，或者 `systemctl reload`），或者 `truncate` 它还在写的文件，而不是继续删别的东西。
+
+```bash
+iostat -x 1
+```
+
+重点两列：`%util` 是设备处于忙碌状态的时间比例，`await` 是平均每次 IO 的等待时间（毫秒）。`%util` 接近 100 说明设备一直有活；但 SSD（Solid State Drive，固态硬盘）和 NVMe（Non-Volatile Memory Express）盘能并行处理多个请求，`%util` 会虚高，这时更要看 `await` 和队列长度 `aqu-sz`。`r/s`、`w/s` 不高而 `await` 很大，通常是单次 IO 太大或者云盘被限速。和 `vmstat` 一样，第一行是开机以来的平均值。
+
+### 端口与连接
+
+**症状**：服务起不来，报 `Address already in use`；或者能连上但很慢、连接数异常增长。
+
+基础的「谁占着这个端口」在「查看端口占用」里列过（`netstat`、`lsof`、`ss`、`nc`、`fuser`），这里补的是连接状态和延迟分段：
+
+```bash
+ss -tulnp
+lsof -i :<端口>
+ss -s
+```
+
+- `ss -tulnp`：`t` 是 TCP、`u` 是 UDP、`l` 只看 listening、`n` 用数字端口、`p` 带进程。查「8080 被谁占了」它最快；`lsof -i :8080` 在还要看 fd、用户、打开的文件时才更直观。`-p` 要看别的用户的进程需要 root。
+- `ss -s` 给的是汇总：总连接数、各 TCP 状态计数。`TIME-WAIT` 多说明短连接太多，是正常现象但会吃掉本地端口；`CLOSE-WAIT` 多说明对端已经关了、应用自己没 `close()`，这是代码问题，调内核参数没用。
+- 进程在容器里、`ss` 看不到时，到宿主机上用 `nsenter -t <pid> -n ss -tulnp` 进它的网络命名空间看。
+
+连接慢的时候分段：
+
+```bash
+curl -v --connect-timeout 5 https://example.com/
+curl -o /dev/null -s -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer}\n' https://example.com/
+```
+
+`-v` 的输出是一条时间线：`Trying <ip>...` 之前是 DNS（Domain Name System）解析，`Connected to` 是 TCP（Transmission Control Protocol）握手完成，`SSL/TLS connection` 是 TLS（Transport Layer Security）握手，`< HTTP/1.1 200` 是首字节到达。哪一段停住就是哪一层的问题：
+
+- 卡在 DNS：`dig` 或 `nslookup` 单独测，临时用 `--resolve` 绕过解析。
+- 卡在 TCP：端口不通或 SYN 被丢，用 `nc -zv host port` 复现，再看防火墙和云安全组。
+- 卡在 TLS：证书链、SNI、协议版本，用 `openssl s_client -connect host:443 -servername host` 看握手细节。
+- 连上了但迟迟没有首字节：服务端处理慢，不是网络问题，回去看 CPU 和日志。
+
+### 网络质量
+
+**症状**：能 ping 通但丢包、延迟抖；或者只有一个方向慢。
+
+```bash
+ip addr
+ping -c 10 <host>
+mtr -rw <host>
+```
+
+- `ip addr` 先确认地址、网卡状态（`UP`）、是不是拿到了预期网段的 IP。虚拟机里网卡名（`ens33`、`ens160`）和宿主机对不上是常事。
+- `ping` 看丢包率和 RTT（Round-Trip Time，往返时延）抖动（`mdev`）。ICMP（Internet Control Message Protocol，互联网控制报文协议）经常被限速或屏蔽，ping 不通不代表服务不通，ping 通也不代表 TCP 正常。
+- `mtr` 是 ping 加 traceroute，逐跳看丢包。判断方法：**只有某一跳丢、后面几跳正常，那一跳多半只是不响应 ICMP**；从某一跳开始一直丢到终点，才是链路问题。
+
+```bash
+sudo tcpdump -i any -nn port 8080
+sudo tcpdump -i any -nn -c 100 -w /tmp/cap.pcap port 8080
+```
+
+- `-i any` 抓所有网卡，`-nn` 不做地址和端口反解，不然抓包会被 DNS 拖慢。
+- 需要 root 或 `CAP_NET_RAW`，容器里一般没有这个 capability。
+- 生产上别随手抓：`-w` 落盘要配 `-c`（包数）或 `-C`、`-W`（按大小轮转）限住，否则几分钟就能把磁盘写满；包里还带着明文密码、Cookie 和业务数据，抓完要按敏感数据处理。
+
+### 日志
+
+**症状**：服务行为不对，但说不清从哪一刻开始。
+
+```bash
+journalctl -u <服务> -f
+journalctl -u <服务> --since "10 min ago"
+journalctl -p err -b
+tail -f /var/log/<app>.log
+grep -i -E 'error|fail|timeout' /var/log/<app>.log | tail -50
+```
+
+- systemd 管的服务优先用 `journalctl -u`，它比日志文件多了启动、停止、退出码这些元信息，能直接对上「服务是不是刚重启过」。
+- `-p err` 是优先级过滤（`emerg`、`alert`、`crit`、`err` 依次递减），`-b` 限定本次启动；两个一起用能滤掉重启前那一堆旧错误。
+- `journalctl` 默认可能不持久化：`/var/log/journal` 不存在时日志只在内存里，重启即失。要留证据先确认 `Storage=persistent`。
+- 应用自己写的日志用 `tail -f`，但 logrotate 之后 `-f` 跟的还是旧 inode（文件已经被改名），要跨轮转就用 `tail -F`。
+
+### 进程
+
+**症状**：进程不见了、僵死、或者杀不掉。
+
+```bash
+ps -ef
+pstree -p
+kill -15 <pid>
+kill -9 <pid>
+```
+
+- `ps -ef` 看全量（`-e` 所有进程、`-f` 全字段），找 PID 和 PPID；`pstree -p` 按父子关系画成树，回答「是谁把它拉起来的」比 `ps` 直观得多。
+- `kill` 默认发 `-15`，也就是 `SIGTERM`。进程可以捕获它做清理：关连接、落盘、删临时文件、通知下游。**先 TERM，等几秒，还在再 KILL**。
+- `-9`（`SIGKILL`）由内核直接摘掉进程，它没有任何机会做事：缓冲区里的日志会丢，锁和临时文件会留下，数据库下次启动可能要做恢复。只对确实不响应 TERM 的进程用。
+- 杀不掉通常是两种情况：僵尸进程（`Z` 状态）已经死了，`kill` 对它无效，要处理它的父进程（父进程 `wait` 之后才消失）；D 状态的进程卡在内核里，`SIGKILL` 也要等那次 IO 返回才生效。
+- 按名字批量杀用 `pkill -f <pattern>`，但 `-f` 匹配整条命令行，很容易误伤（自己的 `ssh` 会话、`grep` 自己）。先 `pgrep -af <pattern>` 看一眼列表再动手。
+
+### 速查表
+
+| 现象 | 第一眼看什么 | 常用命令 | 常见原因 |
+|---|---|---|---|
+| 机器卡，load 高但 CPU 空闲 | `vmstat` 的 `b` 和 `wa` | `uptime`、`nproc`、`vmstat 1` | 磁盘或 NFS 卡住、D 状态进程 |
+| CPU 打满 | 哪个进程、哪个线程 | `top`（按 P）、`top -Hp`、`perf top` | 死循环、正则回溯、GC、系统调用过多 |
+| 内存越来越少 | `available` 与 OOM 日志 | `free -h`、`ps aux --sort=-%mem`、`dmesg -T` | 泄漏、缓存不回收、容器限额 |
+| 写文件报空间不足 | 是容量还是 inode | `df -h`、`df -i` | 小文件太多、日志没清 |
+| `df` 满但 `du` 对不上 | 被删仍打开的文件 | `lsof +L1` | 日志删了、进程没重启 |
+| IO 慢 | `%util` 与 `await` | `iostat -x 1` | 磁盘饱和、单次 IO 过大、云盘限速 |
+| 端口被占 | 谁在 listen | `ss -tulnp`、`lsof -i :端口` | 旧进程没退、重复启动 |
+| 连不上或连接慢 | DNS、TCP、TLS、首字节哪一段 | `curl -v`、`ss -s` | 解析失败、防火墙、证书、后端慢 |
+| 网络丢包 | 逐跳丢在哪 | `ping`、`mtr -rw` | 链路拥塞、ICMP 限速、网卡错误 |
+| 服务异常但没头绪 | 最近的错误日志 | `journalctl -u 服务 -p err -b` | 配置错误、依赖不可用、OOM |

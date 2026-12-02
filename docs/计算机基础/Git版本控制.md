@@ -133,7 +133,7 @@ git switch <分支名>  # 例如: git switch main
 # 旧版本用法
 git checkout <分支名>
 
-# 将指定分支合并到当前分支（如合并功能分支到主分支）
+# 将指定分支合并到当前分支（快进、--no-ff、rebase 的区别见「分支与撤销」）
 git merge <分支名>  # 例如: git merge feature/payment
 
 # 查看提交历史记录（--oneline 简化输出，--graph 显示分支图）
@@ -265,9 +265,233 @@ chmod 600 ~/.ssh/config
 ssh -T git@github.com
 ```
 
-### 解决代码冲突
+## 分支与撤销
 
-本地代码和远程代码可能出现冲突的情况，这时候需要打开两个冲突的文件，在编辑器中进行逐行对比，然后确定保留的版本，**合并一般指保留本地修改，覆盖则是不保留本地**。
+日常命令能完成一次提交和推送。协作里真正容易出事的是另一类操作：两个分支怎么合、合错了怎么退、只想要其中一次改动怎么摘出来。这些命令动的不是文件，是提交历史本身，所以先把「一次改动停在哪一层」看清楚，否则 reset、rebase 只能靠背。
+
+### 三区模型：一次改动要过四道门
+
+工作区（working directory）、暂存区（staging area，也叫索引 index）、本地仓库（local repository）、远程仓库（remote repository）四个部分，前面那张推送图给的是全貌。拆成表以后，每条命令只搬一层这件事就清楚了：
+
+| 区域 | 里面存的是什么 | 谁能改动它 |
+| --- | --- | --- |
+| 工作区 | 磁盘上能直接打开的文件 | 编辑器；`git restore <file>`、`git checkout -- <file>` |
+| 暂存区 | 下一次提交要用的文件清单和内容引用（索引） | `git add`、`git rm --cached`、`git reset` |
+| 本地仓库 | commit 对象链，加上 `main`、`master` 这些分支指针 | `git commit`、`git reset`、`git merge`、`git rebase` |
+| 远程仓库 | 别人 `fetch` 得到的那一份 | `git push`，以及别人的 `push` |
+
+| 命令 | 从哪 | 到哪 | 要注意的 |
+| --- | --- | --- | --- |
+| `git add <file>` | 工作区 | 暂存区 | 只登记内容，不产生提交；同一个文件可以只 add 一半 |
+| `git commit` | 暂存区 | 本地仓库 | 生成 commit 对象，当前分支指针前移一格 |
+| `git push` | 本地仓库 | 远程仓库 | 推的是提交，工作区和暂存区不参与 |
+| `git fetch` | 远程仓库 | 本地仓库的远程跟踪分支 | 只更新 `origin/main`，工作区一动不动 |
+| `git pull` | 远程仓库 | 本地仓库和工作区 | 等于 `fetch` 加一次 `merge`（或 `rebase`） |
+| `git restore <file>` | 暂存区 | 工作区 | 用暂存区那版盖掉工作区，没 add 的修改就没了 |
+
+`git status` 的提示就是这张表在说话。三种最常见的：
+
+```text
+Changes not staged for commit:   改过、没 add —— 工作区领先于暂存区
+Changes to be committed:         add 过、没 commit —— 暂存区领先于 HEAD
+Untracked files:                 新文件，Git 还没开始跟踪
+```
+
+它们对应的下一步分别是 `git add`、`git commit`、先决定要不要跟踪（不跟踪就写进 `.gitignore`）。除此之外还会看到 `Unmerged paths`，那不是「没提交」，是合并冲突，见后面的「冲突解决流程」。
+
+记住这条比背命令有用：**所有「撤销」都是在问「我要把哪一层退回哪一格」**。
+
+### 合并：merge 与 rebase
+
+从 `main` 拉出 `feature/login` 改了三天，这期间 `main` 上合了别人的两个修复。现在要把登录功能放回去。代码的最终结果是同一个，差别在历史长什么样，以及这个差别会带来什么后果。
+
+#### 快进合并（Fast-forward）
+
+如果 `main` 从分叉之后一直没动，合并本身不需要做任何事，只要把 `main` 的指针挪到 `feature` 的末端：
+
+```text
+# 起点 A 之后，feature 上有 B、C，main 还停在 A
+git switch main
+git merge feature/login      # 输出 Fast-forward
+
+# 结果：main 和 feature 指向同一个提交
+A --- B --- C   (main, feature)
+```
+
+没有产生新提交，历史是一条直线。它的问题也正是「太干净」：看不出 `B`、`C` 是一整块功能、什么时候被合进来。要保留这个信息，用 `git merge --no-ff feature/login` 强制生成一个合并提交，即使当时能快进。合并提交有两个 parent，把分叉的两边收在一起，message 里就能写清这块功能做了什么。
+
+#### rebase：把提交逐个重放
+
+在 `feature` 上执行 `git rebase main`，这个动作叫变基：Git 先找到两条分支的分叉点 `A`，把 `A` 之后的每个提交取出来，依次在 `main` 的最新提交上重新应用一遍，每应用一个就生成一个新提交。
+
+```text
+# rebase 前
+A --- B --- C          (feature)
+  \
+   D --- E             (main)
+
+# rebase 后：B、C 被重放到 E 之上，parent 变了，哈希也全变了
+A --- D --- E --- B' --- C'   (feature)
+              ^
+             main
+```
+
+提交的内容可能一字不差，但 parent 不同了，**哈希必然变**。新提交和旧提交在 Git 眼里是两件事，这也是后面所有麻烦的根源。
+
+| | merge | rebase |
+| --- | --- | --- |
+| 历史形状 | 分叉再汇合，多一个合并提交 | 一条直线，没有合并提交 |
+| 原有提交的哈希 | 不变 | 全变 |
+| 冲突要解几次 | 一次，在合并那一刻 | 每个被重放的提交各一次，可能解好几轮 |
+| 适合 | 合进公共分支、已经推送过的分支 | 自己还没推送的分支、推送前整理 |
+| 出错时的退路 | `git merge --abort` | `git rebase --abort`，或用 `git reflog` 找回原位置 |
+
+#### 为什么公共分支不要 rebase
+
+rebase 改写的是**已经存在的提交**。这些提交一旦 push 出去，别人的本地仓库、别人基于它开的分支、Pull Request（合并请求）上的讨论都指着旧哈希。你 rebase 完再 push，Git 会拒绝（非快进更新），只能 `--force`；force 之后别人 `pull`，会把自己的旧提交和你的新提交一起拉下来，看上去像每个改动都做了两遍，冲突一大堆，最后往往只能 `git reset --hard origin/main` 丢掉本地的东西。
+
+所以判据只有一条：**只 rebase 别人还没拉过的提交**。`main`、`develop` 这类公共分支，以及已经开了 Pull Request、别人正在 review 的分支，用 merge 或 revert，不用 rebase。
+
+`git pull --rebase` 是另一回事：拉远程更新时，把自己**还没推送**的提交重放到远程最新提交之上，避免产生一条「Merge remote-tracking branch」的垃圾提交。它只重写你本地那些没人依赖的提交，所以是安全的，很多团队直接把 `pull.rebase` 设成 `true`。
+
+#### rebase -i：推送前整理提交
+
+`git rebase -i HEAD~5` 打开编辑器，列出最近 5 个提交，每行前面是一个动作：
+
+| 动作 | 作用 |
+| --- | --- |
+| `pick` | 保留这个提交 |
+| `reword` | 保留，只改 message |
+| `squash` | 并入上一个提交，两条 message 都留着，让你编辑合并后的那条 |
+| `fixup` | 并入上一个提交，丢掉这条 message |
+| `drop` | 删掉这个提交 |
+
+典型场景：一个功能开发过程中攒了「修个 typo」「再改一下」「调试输出忘删了」这类碎提交，push 前压成一个，`main` 的历史才读得下去。message 完全没价值的用 `fixup`，值得留一句的用 `squash`。交互式 rebase 同样重写哈希，所以只在未推送时做；中途乱了 `git rebase --abort` 就回到原样，提交不会丢。
+
+### 撤销：reset、revert、restore
+
+提交错了，先分清三件事：改动还在不在工作区（没提交）、提交还在不在本地（没推送）、提交有没有别人拉到（已推送）。三种处境对应三套命令，混用要么丢代码，要么把别人的历史搞乱。
+
+#### reset 的三个档位
+
+`git reset <commit>` 干的事是把当前分支指针移到 `<commit>`。三个档位的区别只在于**顺手把暂存区和工作区也退不退**：
+
+| 命令 | 分支指针 | 暂存区 | 工作区 | 结果看起来像 |
+| --- | --- | --- | --- | --- |
+| `git reset --soft HEAD~1` | 退一格 | 不动 | 不动 | 上次提交的内容全在暂存区，可以直接重新 commit |
+| `git reset --mixed HEAD~1` | 退一格 | 重置成 HEAD~1 | 不动 | 改动还在，但变回「未暂存」 |
+| `git reset --hard HEAD~1` | 退一格 | 重置 | 重置 | 改动消失，工作区干净 |
+
+`--mixed` 是默认档，所以 `git reset HEAD~1` 等于把提交拆掉、改动退回工作区。
+
+`--soft` 最安全，什么都不丢；`--hard` 会把工作区里**已跟踪文件的未提交改动**一起抹掉，这部分 reflog 救不回来——reflog 记的是分支指针的移动，不是文件内容。未跟踪的新文件不受 `reset --hard` 影响，要清掉得用 `git clean`（先加 `-n` 看一眼会删什么）。好消息是 reset 掉的提交本身没有立刻消失，`git reflog` 里能看到，默认 30 天内都可以 `git reset --hard <旧哈希>` 回来。
+
+#### revert：追加一条反向提交
+
+`git revert <hash>` 不改历史，而是生成一条新提交，内容是那个提交的**逆操作**：当时加了什么，现在就删什么。历史变成「做了 → 撤了」，两条都留着。
+
+它存在的理由就是「已经推送」这四个字。别人可能已经把你的提交拉走了，你 reset 掉再 force push，别人的分支和你的就分叉了；别人本地还留着那条提交，下次 pull 会把它带回来，或者炸出一堆冲突。revert 不动历史，别人正常 `pull` 就能拿到这次撤销。
+
+| 处境 | 用什么 | 为什么 |
+| --- | --- | --- |
+| 提交只在本地，还没 push | `git reset --soft` 或 `--mixed` | 历史只有你有，改掉最干净，不留痕迹 |
+| 已经 push 到公共分支 | `git revert <hash>` | 追加反向提交，别人拉得到，不用 force |
+| 误合了一个合并提交 | `git revert -m 1 <merge-hash>` | `-m` 指定保留哪个 parent，1 一般是主线那一侧 |
+
+如果目标是把已推送的提交从历史里彻底抹掉（提交了密钥、传了大文件），那不属于撤销，属于重写历史，要全员通知再 force push，做法见上面「清除已经提交中的敏感文件」。
+
+#### 恢复单个文件
+
+reset 和 revert 动的是提交，单个文件用另一套：
+
+| 想做的事 | 命令 | 从哪儿取 |
+| --- | --- | --- |
+| 丢弃工作区里没 add 的修改 | `git restore <file>` | 暂存区 |
+| 把已经 add 的文件撤出暂存区 | `git restore --staged <file>` | 工作区保持不动 |
+| 取回某个历史版本的文件 | `git restore --source=HEAD~1 <file>` | 指定的那次提交 |
+| 老写法 | `git checkout -- <file>` | 暂存区，等价于第一条 |
+
+这里有个老坑：`git checkout -- <file>` 取的是**暂存区**的版本，不是 HEAD。如果这个文件已经 add 过，暂存区里放的是 add 进去的那一版，checkout 回来的是它，不是上次提交的内容。真要回到上次提交，得写 `git checkout HEAD -- <file>` 或 `git restore --source=HEAD <file>`。
+
+### cherry-pick：只摘一个提交
+
+`main` 上修了一个线上 bug，`release` 分支还停在两周前，只缺这一个修复；或者某个改动误提到了 `dev`，想把它挪到 `feature`。整条分支 merge 会带进一堆不想要的东西。
+
+`git cherry-pick <hash>` 把那个提交的 diff 应用到当前 HEAD 上，生成一个新提交：内容一样，哈希不一样，作者还是原作者，提交者（committer）变成你。多个提交写 `git cherry-pick A B`，区间写 `git cherry-pick A..B`（不含 `A`）。加 `-x` 会在 message 末尾补一行「cherry picked from …」，以后回溯时知道它是从哪来的。
+
+冲突处理和 merge 一样：打开文件改，`git add`，然后 `git cherry-pick --continue`；`--abort` 放弃整个操作回到开始前，`--skip` 跳过当前这个提交继续下一个。
+
+两种不该用的情况要分清：
+
+- 整个分支都要，用 merge。cherry-pick 一个个摘，既慢又会漏。
+- 一个提交依赖前面几个提交才能编译，单独摘过来会造出一个编译不过的提交。要么把依赖一起摘，要么换个改法。
+
+还有一点容易被忽略：cherry-pick 的语义是**复制**，不是移动。原分支上那条提交还在，于是仓库里有两份内容相同、哈希不同的提交。以后两边合并时 Git 未必认得出它们是同一件事，可能再让你解一次同样的冲突。
+
+### stash：临时把改动收起来
+
+改到一半，需要立刻切去修一个紧急问题，但手上这些改动还不能提交：可能是半成品，也可能只是不想把历史弄脏。`git commit` 太正式，直接丢弃又白干了。
+
+| 命令 | 作用 |
+| --- | --- |
+| `git stash push -m "说明"` | 工作区和暂存区的改动存进栈，工作区回到 HEAD 的干净状态 |
+| `git stash list` | 看栈里有什么，`stash@{0}` 是最新的一条 |
+| `git stash apply` | 取出最新一条，**栈里还留着** |
+| `git stash pop` | 取出最新一条，成功后从栈里删掉 |
+| `git stash drop` | 手动删掉一条 |
+| `git stash show -p` | 看某条 stash 的具体 diff |
+
+`pop` 与 `apply` 的唯一区别就是取完删不删。要在多个分支上试同一个改动，用 `apply`；只在自己分支上接着写，`pop` 更省事。但要注意 `pop` 遇到冲突时**不会**删除条目，冲突之后栈里那条还在，别以为弄丢了。另外，默认不收未跟踪的新文件，半成品里新建的文件要 `git stash push -u` 才进得去。
+
+stash 不是分支：它存的是「相对 HEAD 的差异」，不挂在任何分支上，所以切到别的分支再 `apply` 时，如果那边的对应行已经变了，照样冲突。真要长期保留，`git stash branch <name>` 直接从那条 stash 开一个新分支，比在栈里放着安全得多。
+
+### 冲突解决流程
+
+两个人改了同一个文件的同一段，或者一个人删了文件另一个人还在改它。Git 不会替你选，它把两边的内容都写进文件，用标记隔开，然后停下来等你。
+
+```text
+<<<<<<< HEAD
+当前分支这一侧的版本
+=======
+要合进来的那一侧的版本
+>>>>>>> feature/login
+```
+
+处理步骤：
+
+1. `git status` 看 `Unmerged paths`。`both modified` 是内容冲突，`deleted by us`、`both deleted` 这类是删除与修改撞在一起。
+2. 打开文件，删掉 `<<<<<<<`、`=======`、`>>>>>>>` 三行标记，把中间的内容改成你想要的样子。标记不要留着就 add，它会被当普通文本提交进去。
+3. `git add <file>`。**add 是「这个文件我解决了」的信号**，Git 靠它把文件从 unmerged 状态里移出来；只删标记不 add，`--continue` 会拒绝。
+4. `git merge --continue`。rebase 冲突时是 `git rebase --continue`，cherry-pick 冲突时是 `git cherry-pick --continue`。
+
+想整个放弃，用 `git merge --abort` / `git rebase --abort` / `git cherry-pick --abort`，回到操作开始前的状态，已提交的东西不受影响。冲突文件多的时候，`git diff --name-only --diff-filter=U` 只列出还没解决的那些，比翻 `git status` 快。
+
+#### ours 与 theirs 在 rebase 时会反过来
+
+这是整个流程里最容易错的一处。
+
+| 场景 | ours 指谁 | theirs 指谁 |
+| --- | --- | --- |
+| 在 `main` 上 `git merge feature` | `main`，你当前所在的分支 | `feature`，被合进来的分支 |
+| 在 `feature` 上 `git rebase main` | `main`，**你要变基到的目标分支** | `feature` 上正在被重放的那个提交 |
+
+merge 时 ours 是「我的分支」，符合直觉。rebase 时 Git 的视角是「先把 `main` 摆好，再把你的提交一个个放上去」，于是你自己的改动反而成了 theirs。`git checkout --ours <file>` 在 rebase 冲突里拿到的是 `main` 的版本，不是你的。判断时别看标签，看内容：`=======` 上面那半是 ours，下面那半是 theirs。图形界面的冲突面板写「保留当前 / 保留传入」，对应的也是这两侧，rebase 时同样会反过来。
+
+### 合并与撤销怎么选
+
+| 处境 | 用什么 | 为什么 |
+| --- | --- | --- |
+| 工作区改了，还没 add，想扔掉 | `git restore <file>` | 用暂存区覆盖工作区 |
+| 已经 add，还没 commit | `git restore --staged <file>`，需要时再 `git restore <file>` | 先撤出暂存区，再决定改不改 |
+| 已经 commit，还没 push | `git reset --soft HEAD~1`（保留改动）或 `--mixed`（退回未暂存） | 历史只有你有，改掉不留痕迹 |
+| 已经 push，想撤销某次改动 | `git revert <hash>` | 追加反向提交，别人拉得到 |
+| 只想把某一个提交拿过来 | `git cherry-pick <hash>` | 不合并整条分支 |
+| 想把几个碎提交压成一个 | `git rebase -i` 加 `squash` / `fixup` | 只能在未推送时做 |
+| 临时切分支，改动还不能提交 | `git stash push -m` | 收进栈，切回来再 `pop` |
+| 功能分支要合回 `main` | `git merge --no-ff`，或按团队约定 rebase 后再快进 | 保留合并点，便于回溯这块功能 |
+| 合到一半发现不对 | `git merge --abort` / `git rebase --abort` | 回到操作前，已提交的不动 |
+
+一条判据能覆盖大半场景：**看这条提交有没有别人拉过**。没有，历史是你自己的，reset、rebase、`git commit --amend` 随便用；有，就只能往前追加（revert、新的修复提交），任何「回到过去」的操作都要先问一句「别人手上那份怎么办」。
 
 ## Github玩法
 
