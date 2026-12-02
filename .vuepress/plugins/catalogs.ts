@@ -85,7 +85,9 @@ function collectProblems(sourceDir: string): Problem[] {
 function linkLine(p: Problem): string {
   const difficulty =
     p.label && p.label !== UNKNOWN_DIFFICULTY_LABEL ? ` · ${p.label}` : ''
-  return `- [${p.title}](${p.link}) · ${p.platform}${difficulty}`
+  // 目的地可能带空格（AI Coding 那篇的 slug），必须用 <...> 包住；
+  // 否则 markdown-it 不把这一行认成链接，页面上会原样显示 [标题](地址)。
+  return `- [${p.title}](<${p.link}>) · ${p.platform}${difficulty}`
 }
 
 /** 一行难度分布，如「入门 24 · 简单 80 · 中等 165 · 较难 6 · 困难 40」。 */
@@ -113,7 +115,7 @@ function tagIndex(problems: Problem[]): string {
     '',
   ]
   for (const [tag, count] of tags) {
-    lines.push(`- [${tag}](/code-training/tags/${tag}.html)（${count}）`)
+    lines.push(`- [${tag}](</code-training/tags/${tag}.html>)（${count}）`)
   }
   return lines.join('\n')
 }
@@ -170,7 +172,7 @@ function sectionPage(
     )
 
   const lines = [`# ${title}`, '', intro, '', `共 ${files.length} 篇。`, '']
-  for (const f of files) lines.push(`- [${f.title}](${f.link})`)
+  for (const f of files) lines.push(`- [${f.title}](<${f.link}>)`)
   return lines.join('\n')
 }
 
