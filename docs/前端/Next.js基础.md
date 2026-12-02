@@ -144,7 +144,37 @@ export default async function UserPage({ params }: UserPageProps) {
 
 ## 页面与路由
 
-[理解 Next.js 项目结构：文件与文件夹解析_nextjs项目结构-CSDN博客](https://blog.csdn.net/zimin1985/article/details/149834995)
+### 目录结构
+
+```
+my-app/
+├── app/                      # App Router：目录即路由
+│   ├── layout.tsx            # 根布局，必须包含 <html> <body>，全站共享
+│   ├── page.tsx              # 首页，对应 /
+│   ├── globals.css
+│   ├── blog/
+│   │   ├── layout.tsx        # 只作用于 /blog/** 的嵌套布局
+│   │   ├── page.tsx          # /blog
+│   │   └── [slug]/page.tsx   # /blog/:slug 动态路由
+│   └── api/hello/route.ts    # /api/hello 的 Route Handler
+├── pages/                    # Pages Router（旧写法，可与 app/ 共存，别混用）
+│   ├── _app.tsx              # 全局入口，挂 Provider、全局样式
+│   ├── _document.tsx         # 自定义 html/body 结构，仅 SSR
+│   ├── index.tsx             # /
+│   └── api/hello.ts          # /api/hello
+├── public/                   # 静态资源，按原路径访问：public/logo.png -> /logo.png
+├── next.config.js            # 构建与运行时配置：rewrites、images、env 等
+├── tsconfig.json             # TS 配置，paths 里放别名
+└── package.json
+```
+
+几个约定：
+
+- `page.tsx` 才是可访问的路由，只有 `layout.tsx` 的目录本身不产出页面；`layout.tsx` 接收 `children`，客户端导航时不会重新挂载，状态得以保留（`pages/` 侧要靠 `_app.tsx` 自己写）。
+- `route.ts` 与 `page.tsx` 不能放在同一目录；`route.ts` 导出 `GET` / `POST` 等函数并返回 `Response`，用于写接口而不是页面。
+- `public/` 里的文件不经过构建，文件名就是 URL，别放需要 hash 或按需加载的资源。
+- 路径别名写在 `tsconfig.json` 的 `compilerOptions.paths`（如 `"@/*": ["./*"]`，配合 `baseUrl`），Next.js 直接读这份配置，不用再配 webpack alias；改完要重启 dev server。
+- `next.config` 可以是 `.js` / `.mjs` / `.ts`，优先用带类型的 `next.config.ts`。
 
 ### 嵌套路由和布局
 

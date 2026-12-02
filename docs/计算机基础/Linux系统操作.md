@@ -30,7 +30,12 @@ sudo reboot
 一般会默认启用复制粘贴
 
 #### 侧通道缓解
-[虚拟机启动时出现"已启用侧通道缓解"的解决方法-CSDN博客](https://blog.csdn.net/m0_56006701/article/details/130772861)
+启动虚拟机时提示「已启用侧通道缓解。侧通道缓解可增强安全性，但也会降低性能」，这不是错误，只是性能警告：Hypervisor 默认开着针对 Meltdown、Spectre 一类 CPU 漏洞的缓解，在启用了虚拟化安全（VBS/Hyper-V）的 Windows 主机上开销更明显。
+
+关掉的位置：虚拟机设置 →「选项」→「高级」→ 勾选「禁用侧通道缓解」，确定后重启虚拟机。
+
+- 只在做实验、虚拟机里不跑不受信任的代码时关，关了就等于放弃这层防护。
+- 这个开关只有 Workstation Pro 有，Player 没有。
 
 ### 系统配置
 
@@ -93,20 +98,28 @@ systemctl disable unattended-upgrades.service
 ```
 
 #### Ubuntu 系统升级
-[Ubuntu 22.04 升级到 Ubuntu 24.04 全流程指南_ubuntu22.04升级到24.04-CSDN博客](https://blog.csdn.net/m0_58648890/article/details/146143873)
+22.04 → 24.04 是跨 LTS 的大版本升级，升级前先备份重要数据、确认磁盘空间够，并把现有的 22.04 更新到最新。
 
-Package Configuration 界面，按 Tab 键才能选中 OK
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo apt install update-manager-core
+sudo do-release-upgrade            # 24.04.1 发布后才会放行；开发期加 -d 提前跨版本
+```
+
+- 升级过程会多次询问是否保留旧配置，拿不准就回车选默认。
+- Package Configuration 界面，按 Tab 键才能选中 OK。
+- 升级完成后 `lsb_release -a` 确认版本，再 `sudo apt autoremove` 清掉旧内核。
 
 **不要轻易升级系统……很容易失败，尤其是升级过程不要乱操作**
 
 ### 磁盘管理
 
 #### 磁盘扩容
-VMware 扩容会检查系统"当前大小" 是否 > "系统可用空间"，若大于会提示"文件系统的空间不足，无法执行选定的操作"，猜测扩展时有复制操作！
+VMware 的「扩展」不是原地加长：新增的容量要在虚拟机目录所在的分区里真实占出来，有些磁盘格式还会先复制一份，所以它先比较虚拟磁盘的「当前大小」和分区的「系统可用空间」。可用空间比当前大小还小，就报「文件系统的空间不足，无法执行选定的操作」，扩展直接失败。
 
-[虚拟机 Win10 磁盘扩展 "文件系统的空间不足，无法..." VMware 增加 C盘 扩展 磁盘 扩容 容量 VMware Workstation 显示 提示_文件系统的空间不足,无法执行选定的操作-CSDN博客](https://blog.csdn.net/Haidijoya/article/details/127980779)
+处理办法是先把空间腾出来：把整个虚拟机文件夹移到剩余空间大于虚拟磁盘大小的分区（移动硬盘、U 盘都行），在那边完成扩展，再移回原处。扩展只能增大不能减小，一次别加太多；宿主机分区本身也不够时，只能清理或换盘。
 
-在 VMware 完成扩容后，还需要在虚拟机扩容，分配磁盘空间。一般使用 gparted，对根目录进行 resize 操作即可：
+在 VMware 里扩完只是虚拟磁盘变大了，客户机里还要把新增的未分配空间并进分区。Windows 客户机在「磁盘管理」里右键 C 盘「扩展卷」；Ubuntu 一般用 gparted，对根目录进行 resize 操作即可：
 
 ```bash
 sudo apt install gparted
@@ -171,25 +184,14 @@ VmWareWorkstation，Ubuntu20.04 虚拟机磁盘容量不够了，想扩容然后
 
 **垃圾校园网！搞得我用不了桥接，改成手机热点就行了！**
 
-[参考教程1：VMware虚拟机配置Ubuntu桥接方式（！！！很简便！！！）_vmjoueu-CSDN博客](https://blog.csdn.net/weixin_42627397/article/details/110826285)
+VMware 这边只要两步：
 
-需要确保主机网卡开启桥接，再设置虚拟网络编辑器，以管理员身份打开 VMware
+1. 关闭虚拟机后打开「虚拟机 → 设置 → 网络适配器」，勾选「已启用网络连接」，连接方式选「桥接模式」。「复制物理网络连接状态」不用勾。
+2. 「编辑 → 虚拟网络编辑器」，点右下角「更改设置」（需要管理员权限），选中 `VMnet0`，把「桥接到」设为「自动」。不必指定具体物理网卡。
 
-如果您选择桥接模式，步骤如下：
+客户机里配地址有两种方式。图形界面：右上角网络图标 →「编辑连接」，选中有线连接 →「编辑」→「IPv4 设置」，方式选「手动」，填 IP、掩码、网关和 DNS。IP 要和主机同网段且没被占用，网关、DNS 跟主机一致；保存后把连接关掉再打开即可生效，用 `ifconfig` 或「连接信息」核对。
 
-1. 关闭 Ubuntu 虚拟机，确保其完全关机
-2. 打开 VMware，点击"编辑"菜单，选择"虚拟网络编辑器"
-3. 选择"桥接模式"，点击"更改设置"
-4. 选择要用于桥接的物理网络适配器
-5. 启动 Ubuntu 虚拟机
-6. 在 Ubuntu 系统中，编辑网络配置文件 `/etc/network/interfaces`
-7. 设置静态 IP 地址、子网掩码和网关
-8. 应用网络配置
-
-##### 教程 2
-选中虚拟机 → 右键「设置」→ 「网络适配器」；
-勾选「已启用网络连接」→ 连接方式选择「桥接模式」；
-下方勾选「复制物理网络连接状态」（可选，增强兼容性）→ 点击「确定」。
+netplan 方式（Ubuntu 17.10 之后的默认网络配置）：
 
 ```shell
 sudo vim /etc/netplan/01-network-manager-all.yaml
@@ -201,10 +203,10 @@ network:
   version: 2
   renderer: NetworkManager
   ethernets:
-      ens33:
-      dhcp4: true  # 开启IPv4的DHCP自动获取
-      dhcp6: false # 关闭IPv6的DHCP（嵌入式开发无需IPv6，可选）
-      optional: true # 网卡启动时无需等待IP获取完成，避免开机卡顿# Let NetworkManager manage all devices on this system
+    ens33:
+      dhcp4: true     # 开启 IPv4 的 DHCP 自动获取
+      dhcp6: false    # 关闭 IPv6 的 DHCP（嵌入式开发无需 IPv6，可选）
+      optional: true  # 网卡启动时无需等待 IP 获取完成，避免开机卡顿
 ```
 ```bash
 # 应用netplan配置
@@ -674,14 +676,30 @@ telnet> quit
 华为云 https://mirrors.huaweicloud.com/
 ```
 
-[Ubuntu24.04换源方法（新版源更换方式，包含Arm64）-CSDN博客](https://blog.csdn.net/qq_37344125/article/details/138841559)
+各镜像的换源说明和同步状态在帮助页上，以清华为参考：[ubuntu | 镜像站使用帮助 | 清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/)
 
-[ubuntu | 镜像站使用帮助 | 清华大学开源软件镜像站 | Tsinghua Open Source Mirror](https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/)
+#### Ubuntu 24.04 换源
+24.04 起默认源文件是 deb822 格式的 `/etc/apt/sources.list.d/ubuntu.sources`，不再是 `/etc/apt/sources.list`。先备份再整段替换：
 
 ```bash
 sudo cp /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/ubuntu.sources.bak  # 备份
 sudo vim /etc/apt/sources.list.d/ubuntu.sources
 ```
+
+清华源的内容（其余镜像只改 `URIs`）：
+
+```text
+Types: deb
+URIs: https://mirrors.tuna.tsinghua.edu.cn/ubuntu/
+Suites: noble noble-updates noble-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+```
+
+- `Suites` 必须写 `noble`（24.04 的代号），写成 `jammy` 会把源指回 22.04。
+- arm64、树莓派等非 x86 机器要把 `ubuntu/` 换成 `ubuntu-ports/`。
+- 中科大 `mirrors.ustc.edu.cn`、阿里 `mirrors.aliyun.com`、网易 `mirrors.163.com` 路径相同，改 `URIs` 即可。
+- 改完 `sudo apt update`；报签名错误多半是 `Signed-By` 路径不对或镜像还没同步完。
 
 ### 创建桌面快捷方式
 本质上创建的是符号链接

@@ -1153,13 +1153,18 @@ const goBack = () => {
 </script>
 ```
 #### hash 路由 和 history 路由
-[【面试】前端路由 hash 和 history 的区别_history hash 服务器压力哪个大-CSDN 博客](https://blog.csdn.net/qq_42345108/article/details/124144047)
+
+两种模式都是「改地址栏但不整页刷新」，区别在于改的是 URL 的哪一段、刷新时浏览器向服务端要什么。
+
+**hash 模式**：地址形如 `https://example.com/#/user/1`，路由信息全在 `#` 后面。
 
 - hash模式的特点；
     - hash值的变化不会导致浏览器向服务器发送请求，不会引起页面刷新
     - hash值变化会触发hashchange事件
     - hash值变化会在浏览器的历史中留下记录，使用的浏览器的后退按钮可以回到上一个hash值
     - hash永远不会提交到服务器，即使刷新页面也不会。
+
+优点是兼容到 IE8、不需要服务端配合；缺点是地址栏带 `#`，而且 `#` 后的内容不会发给服务端，做不了 SSR 和预渲染，链接也不太适合被搜索引擎收录。
 
 在HTML5规范中，history中增加了新的API
 
@@ -1197,6 +1202,39 @@ server {
   }
 }
 ```
+
+没配这条时，直接访问或刷新 `/user/1`，nginx 找不到对应文件就返回 404 —— history 模式的路由只存在于前端，服务端并不知道。Apache 用 `.htaccess` 的 `FallbackResource /index.html`，Netlify / Vercel 的静态托管一般有 SPA 回退开关。
+
+**两种模式的区别**：
+
+| | hash | history |
+|---|---|---|
+| 地址外观 | 带 `#` | 干净 |
+| 刷新 | `#` 后不发送，总是命中同一个 HTML | 按当前路径请求，服务端必须有回退 |
+| 监听方式 | `hashchange` | `popstate` + 拦截 `pushState` / `replaceState` |
+| 兼容性 | IE8 | IE10 |
+| 服务端 | 不需要 | 需要 `try_files` 之类的回退 |
+| 历史记录 | `#` 后内容变化才新增 | `pushState` 的 URL 与当前相同也会新增 |
+
+**部署到子路径的坑**：项目挂在 `https://example.com/app/` 而不是域名根时，`createWebHistory()` 默认按 `/` 算，首屏匹配不到任何路由，页面直接是空的。要显式给 base：
+
+```js
+const router = createRouter({
+  // vite 里 base: '/app/' 时，BASE_URL 就是 '/app/'
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes
+})
+```
+
+nginx 的 `location` 和回退目标也要跟着子路径写：
+
+```nginx
+location /app/ {
+  try_files $uri $uri/ /app/index.html;
+}
+```
+
+另外别把 `createWebHistory` 和 vite 的 `base: './'` 混着用：相对资源路径按当前文档 URL 解析，深链接 `/app/user/1` 刷新时 `./assets/...` 会变成 `/app/user/assets/...`。history 模式给绝对前缀，`'./'` 留给 hash 模式。
 
 #### 组件内路由守卫
 ```vue

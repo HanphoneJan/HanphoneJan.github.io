@@ -380,13 +380,26 @@ docker compose stop
 docker compose down
 ```
 ## 安装Docker desktop
-教程：[Docker Desktop For Windows 完整安装教程-CSDN博客](https://blog.csdn.net/qq_38444844/article/details/156200858)
-安装docker默认在c盘，界面没有修改安装目录的选项，所以可以用命令安装到d盘，准备d盘安装目录：
+
+Docker Desktop 依赖两项系统功能：Hyper-V 提供虚拟机，WSL 2 里跑真正的 Linux 内核。管理员身份打开 PowerShell：
+
+```powershell
+wsl --install                  # 装 WSL 2 和默认发行版（一般是 Ubuntu）
+wsl --set-default-version 2    # 之后新建的发行版都用 WSL 2
+wsl -l -v                      # 看每个发行版跑的是 1 还是 2
+```
+
+首次启动 Docker Desktop 时确认 Settings → General → Use the WSL 2 based engine 已勾选。装 Ubuntu 时若卡在 `参考的对象类型不支持尝试的操作`，通常是防火墙、VPN 或游戏加速器与 WSL 的虚拟网卡冲突：先 `wsl --shutdown`，再 `netsh winsock reset`、`netsh int ip reset all`，重启后重试。
+
+安装包默认装到 C 盘，图形界面没有改目录的选项，只能用命令行装到别的盘。先建好目录：
+
+```text
 D:\install_package
 ├── Docker_Desktop
 │ ├── install_path\ ← Docker将安装在这里
 │ ├── downloads\ ← 存放安装包
 │ └── data\ ← 后续存放数据文件
+```
 
 ```shell
 # 在PowerShell中执行，创建文件夹
@@ -422,6 +435,11 @@ Write-Host "已将 $dockerCliPath 添加到系统 PATH"
 # 4、检查Docker版本
 docker --version
 ```
+
+`--installation-dir` 只挪程序本体；镜像和 WSL 发行版仍留在 `C:\Users\<用户名>\AppData\Local\Docker\wsl`。安装命令里再加 `--wsl-default-data-root="D:\install_package\Docker_Desktop\data"` 可以把这块也放到 D 盘，装完再改就得迁数据了（两处路径别指向同一个目录）。
+
+`docker --version` 打出 `Docker version 29.x.x, build ...` 就说明命令行通了。`docker version` 分 Client 和 Server 两段，只有 Client 有输出说明引擎没起来，多半是 WSL 版本太旧，执行 `wsl --update` 再试。最后 `docker run --rm hello-world` 能打印欢迎语，镜像拉取、容器启动和网络都算正常。
+
 ## 什么项目适合打包为单一镜像？
 
 |特征|说明|示例|

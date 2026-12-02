@@ -90,7 +90,19 @@ mainfest.json中。本地html页面要放在static中
 ### 插件使用
 [uni_modules | uni-app官网](https://uniapp.dcloud.net.cn/plugin/uni_modules.html)
 
-[Uniapp接入插件的三种方式_uniapp安装插件-CSDN博客](https://blog.csdn.net/qq_23257451/article/details/129460416)
+插件市场里的东西按「是不是纯前端」分三类，装法不一样：
+
+| 方式 | 放哪 | 什么时候用 |
+|---|---|---|
+| `uni_modules` | 项目根目录 `uni_modules/<插件id>/` | 组件、页面模板、JS 模块；HBuilderX 与 CLI 项目都支持，多端通用 |
+| npm | `node_modules/` | 插件只发了 npm 包，或要用现成的 JS 库；CLI 项目 `npm i` 后 `import` |
+| 原生插件 | `nativeplugins/<插件id>/` | 包了 Android/iOS 原生 SDK 的插件，只有 App 端能用 |
+
+- **HBuilderX 导入**：插件页点「使用 HBuilderX 导入插件」，选目标项目，自动建 `uni_modules` 并下载（要登录）。不想登录就点「下载插件 ZIP」（登录状态下这个按钮不出现），解压后把插件目录整个拷进 `uni_modules/`。
+- **uni_modules 下的组件不用 import**：目录满足 `uni_modules/<id>/components/<组件名>/<组件名>.vue` 时 easycom 自动注册，模板里直接写 `<uni-badge text="1" />`，不用手动引入。
+- **拷进普通 `components/` 才要手动注册**：`import uniBadge from '@/components/uni-badge/uni-badge.vue'`，再在 `components: { uniBadge }` 里声明；一次拷了多个组件就每个都声明。
+- **原生插件要自定义基座**：标准基座里没有那个原生模块，直接调会报插件找不到。manifest 的「App 原生插件配置」里勾选后，`运行 → 运行到手机或模拟器 → 制作自定义调试基座`，之后用这个基座调试；插件升级还要重做一次基座。
+- 小程序和 H5 用不了原生插件，选之前先看详情页的「支持平台」。
 
 [manifest.json 应用配置 | uni-app官网](https://uniapp.dcloud.net.cn/collocation/manifest.html#mp-weixin)
 ### 部署打包
@@ -106,9 +118,18 @@ mainfest.json中。本地html页面要放在static中
 
 #### 微信小程序
 
-[uniapp打包微信小程序详细步骤【前端开发】-CSDN博客](https://blog.csdn.net/qq_52736131/article/details/122400103)
+1. 先在[微信公众平台](https://mp.weixin.qq.com/)注册小程序，`开发管理 → 开发设置` 里拿 AppID。
+2. HBuilderX 打开 `manifest.json` → 左侧「微信小程序配置」，填上 AppID。留空或用测试号只能本地预览，**上传不了**。
+3. `发行 → 小程序-微信`，弹窗里「小程序名称」随便填（线上名称是公众平台里设的那个），点「发行」，产物在 `unpackage/dist/build/mp-weixin/`。
+4. HBuilderX 会自己拉起微信开发者工具。拉不起来就手动打开开发者工具「导入项目」，目录选上面那个 `mp-weixin`；工具里得先在 `设置 → 安全设置` 打开「服务端口」，否则 HBuilderX 连不上。
+5. 开发者工具右上角「上传」，版本号默认 `1.0.0` 不用改，备注写清日期和改了什么；上传后在公众平台 `管理 → 版本管理` 就能看到这个开发版本。
+6. 在版本管理里把开发版本「选为体验版」，加体验成员扫码试用；确认没问题后「提交审核」，通过后点「发布」。首发可以申请加速审核。
 
-不能使用测试号。游戏类项目建议使用小游戏ID，但是需要game.json等
+限制：
+
+- **不能用测试号**：测试号没有上传入口，也配不了服务器域名，只能在本机跑。
+- **域名要备案**：小程序只能请求 HTTPS 的已备案域名，还要在 `开发管理 → 开发设置 → 服务器域名` 里加进 request / uploadFile / downloadFile / socket 的合法域名，IP 地址不行。开发时可以在开发者工具里勾「不校验合法域名」，真机不行。
+- 游戏类项目要用小游戏 AppID，工程里还得有 `game.json`。
 
 www.hanphone.top
 ### Vue项目转Uni

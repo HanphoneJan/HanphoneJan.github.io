@@ -22,8 +22,13 @@ description: 设计工具与交付、素材站与书单，以及网页字体栈�
 
 ### 原型与 HTML 互转
 
-- Figma 里可以装 [html.to.design](https://www.figma.com/community/plugin/1159123024924461424) 把网页导成可编辑图层。
-- Axure 侧有 [HTML 导入的流程](https://blog.csdn.net/2401_84204207/article/details/148928468)，适合拿现成页面改原型。
+Figma 里装 [html.to.design](https://www.figma.com/community/plugin/1159123024924461424) 能把网页或 HTML 文件导成可编辑图层。AI 生成的高保真原型（通常是一个 HTML 文件）想接着在 Axure 里改，走 Figma 中转三步：
+
+1. **Figma 导入 HTML**：安装 `html to design` 插件，选上传 HTML 文件，导入后每个区块都是可编辑图层，可以顺手在 Figma 里调。
+2. **装 Axure 插件并复制**：在 Figma 社区安装 [Axure](https://www.figma.com/community/plugin/837098402230990991/axure)，选中图层或画板，右键 → Plugins → Axure → `Copy selection for rp`；整页导入用 `Copy all frames for rp`。
+3. **粘贴到 Axure**：在 Axure 画布上 `Ctrl+V`，图层带着位置和样式落进来，之后按 Axure 的交互方式继续编辑。
+
+只做原型演示的话，在 Figma 里改完就够了，不必再倒一手到 Axure。
 
 ## 素材与灵感
 

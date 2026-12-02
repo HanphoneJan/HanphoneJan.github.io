@@ -113,32 +113,40 @@ depcheck
 ```
 
 ### NVM安装
-参考：
-1、[使用nvm管理node多版本（安装、卸载nvm，配置环境变量，更换npm淘宝镜像）_node 版本管理-CSDN博客](https://blog.csdn.net/goods_yao/article/details/137854626)
-2、[coreybutler/nvm-windows: A node.js version management utility for Windows. Ironically written in Go.](https://github.com/coreybutler/nvm-windows)
 
-通过nvm可以安装和切换不同版本的node.js，安装nvm前首先要卸载原本的node.js，包括删除环境变量、安装目录D:\nodejs
+Windows 上用 [coreybutler/nvm-windows](https://github.com/coreybutler/nvm-windows)，装之前机器上不能留任何 Node。
 
-找到nvm安装路径 =》找到 setting.txt 文件 =》新增两行信息，配置下载源
+1. **卸载旧 Node**：控制面板卸载 Node.js，再清残留 —— `C:\Program Files\nodejs`、`C:\Program Files (x86)\Nodejs`、`%APPDATA%\npm`、`%APPDATA%\npm-cache`，以及用户目录下的 `.npmrc` / `.yarnrc`；环境变量里 `node`、`npm` 相关条目一并删掉。删完在 cmd 里执行 `node -v`，应当提示找不到命令。
+2. **装 nvm**：运行 `nvm-setup.exe`，nvm 自身和它创建的 `nodejs` 软链都别放在带中文、空格的路径下，否则 npm 会报符号格式错误。装完 `nvm -v` 有输出即成功，`NVM_HOME` / `NVM_SYMLINK` 由安装器写好。
+3. **配下载源**：打开 nvm 安装目录的 `setting.txt`，末尾加两行（前两行是 nvm 路径与 nodejs 路径）：
+
 ```txt
 node_mirror: https://npmmirror.com/mirrors/node/
 npm_mirror: https://npmmirror.com/mirrors/npm/
 ```
-个人觉得没必要，直接挂梯子用官方源即可。
+
+不配也能用官方源，只是国内下载慢。别再写 `npm.taobao.org`，该域名证书已过期，会报 x509。
+
+4. **装、切、删版本**：
 
 ```shell
-nvm list available 
+nvm list available   # 查看可装版本，LTS 列是稳定版
 nvm install 20.19.6
+nvm use 20.19.6      # 切换版本并重建 nodejs 软链，装完必须执行一次
+nvm list             # 带 * 的是当前版本
 nvm uninstall 20.19.6
-nvm use 20.19.6 #由该命令自动新建nodejs文件夹
-nvm list
 ```
-安装Node.js后正常配置缓存
-```
+
+`nvm use` 报「拒绝访问」时改用管理员身份的 cmd 重跑。新机器一定先装 nvm 再装 Node，顺序反了会出现 node / npm 都不可用。
+
+5. **全局包与缓存目录**（可选，避免占 C 盘）：
+
+```shell
 npm config set prefix "D:\nvm\nodejs\node_global"
 npm config set cache "D:\nvm\nodejs\node_cache"
 ```
-环境变量已经自动配好
+
+自定义 prefix 后还要把 `D:\nvm\nodejs\node_global` 加进用户变量 `Path`，并新建系统变量 `NODE_PATH` 指向 `D:\nvm\nodejs\node_global\node_modules`，否则 `npm i -g` 装的命令找不到、全局模块也 require 不到（`NVM_HOME` / `NVM_SYMLINK` 由安装器配好，不用手动加）。
 
 ### yarn
 

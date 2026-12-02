@@ -7,7 +7,15 @@
 
 完整版本是带有二进制安装程序的版本，处于维护更新阶段的版本只会推出不带二进制安装程序的完整错误修复版本
 
-https://blog.csdn.net/Wang_xm_wss/article/details/131153382
+自己从源码编译（以 3.10.12 为例，官方安装包也是这样打出来的）：
+
+1. 装 Visual Studio 2022，勾选「使用 C++ 的桌面开发」；
+2. 解压源码或 `git checkout v3.10.12`，进入 `PCBuild` 目录；
+3. 执行 `.\get_externals.bat` 拉取编译依赖（用 NuGet 下载，需要联网）；
+4. 再进 `Tools\msi` 执行一次 `.\get_externals.bat`（打安装包用的 WiX）；
+5. 执行 `.\buildrelease.bat -h` 看参数，按需选 32/64 位；`-o` 输出目录建议就放在 `PCBuild` 下。
+
+两个常见报错：`MSB4062 ... 未能加载 WixTasks.dll` 是没开 .NET Framework 3.5，在「启用或关闭 Windows 功能」里勾上；`MSB8020 无法找到 v143 的生成工具` 是缺 `MSVC v143 - VS 2022 C++ ARM64/ARM64EC build tools`，在 VS Installer 的单个组件里补装。3.11 之后官方只做安全修复，自己编更容易碰到后者。
 
 ## 虚拟环境管理
 
@@ -138,7 +146,7 @@ pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
 请将 anaconda/Scripts 写进环境变量中
 
-[Anaconda conda 常用命令：从入门到精通\_conda list-CSDN 博客](https://blog.csdn.net/chenxy_bwave/article/details/119996001)
+几组常用命令的语义和容易记混的地方（`-n` 与 `--name` 等价；`--version` 的短选项是 `-V`，大写）：
 
 ```
 conda create -n d2l python=3.xx.xx
@@ -152,11 +160,20 @@ conda env list
 命令行输入 python进入python环境，输入quit()退出
 ```
 
+- `conda env list`、`conda info -e`、`conda info --envs` 三条等价，列表里带 `*` 的是当前环境。
+- `conda activate` 不带参数就是回 base，`conda deactivate` 也是回 base（4.6 之前的版本要写 `source activate` / `activate`）。
+- 导出环境用 `conda env export --name myenv > myenv.yml`，对方 `conda env create -f myenv.yml` 还原成同一套依赖。
+- `conda list` 里 build 一列写着 `pypi` 的包就是 pip 装的；conda 装的包统一缓存在 `anaconda3/pkgs`，另一个环境装同一个包时直接复制，不会重新下载。
+- `conda clean -p` 清没人用的包，`conda clean -y --all` 连索引缓存和 tar 包一起删，装久了能腾出几十 GB。
+- conda 一次性求解整套依赖，pip 是逐条安装；只有 conda 装不上时才退回 pip，装完别再用 conda 动同一个包。
+
 动手学深度学习环境配置：老老实实一步一步来，下载慢优先挂梯子，其次镜像源。**优先使用 conda 依赖管理!不要混用**pip 和 conda，可能会有调用上的问题！如果混用，pip安装的也需要pip卸载！
 
 torch 和 pytorch 是不一样的
 
-[pytorch 和 torch 框架对比（区别 联系）\_torch 和 pytorch 的区别-CSDN 博客](https://blog.csdn.net/WJ_MeiMei/article/details/88720146)
+`torch` 是包名，`PyTorch` 是项目名：`pip install torch` 装的是 PyTorch 的 Python 包，代码里 `import torch` 导入的也是它。名字里的 Torch 指更早的 Lua 版深度学习框架（底层 C、接口 Lua 语言），PyTorch 是它在 Python 上的重写，所以生态、调试工具和第三方库都跟 Python 走。
+
+日常不需要区分两者：说「PyTorch」指框架，说「torch」指那个包和 `torch.xxx` 命名空间。
 
 #### d2l
 
@@ -216,9 +233,11 @@ jupyter kernelspec list
 jupyter kernelspec remove <kernel_name>
 ```
 
-[Anaconda 安装后环境变量配置 超详细小白版\_anaconda 环境变量配置-CSDN 博客](https://blog.csdn.net/qq_41027003/article/details/111242841)
+Anaconda 的 PATH 除了安装目录和 `Scripts`，还要加 `Library\mingw-w64\bin`（用 C 扩展时才需要）、`Library\usr\bin`、`Library\bin`（jupyter 的动态库在这里）。加完必须重开终端，再用 `conda --version`、`conda info` 确认能认到。
 
-[Anaconda3 提示 invalid choice: ‘activate‘的解决办法\_invalid choice: &#39;activate-CSDN 博客](https://blog.csdn.net/weixin_47278656/article/details/134160094)
+`conda activate` 报 `invalid choice: 'activate'`，是当前 shell 还没被 conda 初始化（新版 Anaconda 不再自带 `activate` 脚本）。执行一次 `conda init`，它只改 shell 的启动脚本，不动已经建好的环境；然后重启终端或 VS Code，`conda activate xxx` 就能用了。
+
+如果接着报 PowerShell「禁止运行脚本」（`profile.ps1` 无法加载），以管理员身份打开 PowerShell 执行 `set-executionpolicy remotesigned`，再重开终端。
 
 ### Pycharm
 
@@ -231,13 +250,34 @@ PyCharm>file> setting>Project :项目名称>Python Interpreter > 点击+，添�
 Jupyter Notebook 主要是安装后需要启动 jupyter 内核 然后通过网络端口访问（需要 token）
 在 pycharm 中配置同理
 
-[【教程】在 Pycharm 里使用 Jupyter Notebook_pycharm jupyter notebook-CSDN 博客](https://blog.csdn.net/seriseri/article/details/127291902)
+Jupyter 支持一直只在 PyCharm Professional 里提供（Community 版打开 `.ipynb` 只能当文本看），学生可以申请免费的 Professional 授权。配置流程：
+
+1. 项目里新建一个 `.ipynb` 文件，打开后点工具栏右上角的 Jupyter 服务器选项；
+2. 另开一个终端（用 Anaconda 就在 Anaconda Prompt 里）跑 `jupyter notebook`，它会打印两个带 `?token=` 的地址，任选一个粘进 PyCharm；
+3. 那个终端窗口一直不能关 —— notebook 的内核就跑在里面，PyCharm 只是编辑器。关掉之后再连会要 token，这时只填 `token=` 后面那一串。
+
+想免掉每次输 token 就设密码：`jupyter notebook --generate-config` 生成 `jupyter_notebook_config.py`，在 Python 里执行 `from jupyter_server.auth import passwd; passwd()`（输入密码时不回显；Notebook 6 时代是 `from notebook.auth import passwd`），把结果填到配置文件的 `c.ServerApp.password`（Notebook 6 是 `c.NotebookApp.password`），重启内核。
+
+两个常见的坑：
+
+- **notebook 的环境和 PyCharm 右下角解释器不是一回事。** notebook 的代码跑在内核自己的环境里；要让某个 conda 环境出现在内核下拉里，得在那个环境里 `conda install ipykernel`，重启内核后在工具栏的环境下拉里选。
+- notebook 里 `import` 不到同目录的 `.py`，把项目路径加进去：`sys.path.append("项目路径")`；改了 `.py` 想在 notebook 里立刻生效，先 `%load_ext autoreload` 再 `%autoreload 2`。
 
 如果要更换解释器，需要先设置解释器为空，再设置。
 
 #### Linux 环境
 
-[Pycharm 安装在 Linux 系统中\_pycharm linux-CSDN 博客](https://blog.csdn.net/lifeisme666/article/details/122455961#:~:text=%E6%9C%AC%E6%96%87%E8%AF%A6%E7%BB%86%E4%BB%8B%E7%BB%8D%E4%BA%86Py%EE%80%80Char%EE%80%81m%E5%9C%A8%EE%80%80Linux%EE%80%81%E7%B3%BB%E7%BB%9F%E4%B8%AD%E7%9A%84%EE%80%80%E5%AE%89%E8%A3%85%EE%80%81%E6%AD%A5%E9%AA%A4%EF%BC%8C%E5%8C%85%E6%8B%AC%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85%E5%8C%85%E3%80%81%E8%A7%A3%E5%8E%8B%E3%80%81%E8%A7%A3%E5%86%B3%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83%E5%88%9B%E5%BB%BA%E5%A4%B1%E8%B4%A5%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%8C%E5%B9%B6%E9%80%9A%E8%BF%87Anaconda%E9%85%8D%E7%BD%AE%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83%E3%80%82)
+下载 `.tar.gz` 解压即可，没有安装过程：
+
+```bash
+tar zxf pycharm-community-2021.3.1.tar.gz
+cd pycharm-community-2021.3.1/bin
+./pycharm.sh
+```
+
+第一次建虚拟环境报 `Failed to create virtual environment`，是 Ubuntu 默认没装 `setuptools`，补一句 `sudo apt install python3-setuptools` 再建一次。
+
+建完用 `Tools → Create Desktop Entry...` 生成桌面和任务栏图标。要彻底卸载，删掉解压目录和配置目录 `~/.PyCharmCE2021.3.1`（Professional 是 `~/.PyCharm2021.3`）。
 
 [Python 虚拟环境创建（venv） | 菜鸟教程](https://www.runoob.com/python3/python-venv.html)
 
@@ -245,7 +285,14 @@ Jupyter Notebook 主要是安装后需要启动 jupyter 内核 然后通过网�
 
 按 `Ctrl+Shift+P` 打开命令面板
 输入"Python: Select Interpreter"，选择已安装的 Python 版本
-[VS Code 配置使用 Python，超详细配置指南，看这一篇就够了\_vscode python-CSDN 博客](https://blog.csdn.net/weixin_49895216/article/details/131696960)
+
+完整一点的配置：
+
+- 先装扩展商店里的 **Python**（Microsoft 官方那个），补全、调试、测试、解释器切换都由它提供；
+- `Ctrl+Shift+P` → `Python: Create Environment` 建虚拟环境（选 Venv 或 Conda），工作区里会出现 `.venv` / `.conda` 目录；
+- 运行时点编辑器右上角的 ▶（Run Python File in Terminal），或选中几行按 `Shift+Enter` 在终端里逐行执行；
+- 调试按 `F9` 在行号左边下断点、`F5` 启动，第一次会让你选 `Python File`，VS Code 在 `.vscode/launch.json` 里生成配置。常改的几项：`program` 用 `${file}` 表示当前文件，`args` 传给程序，`env` / `cwd` 设环境和相对路径的基准，`justMyCode` 设成 `false` 才能单步进标准库；
+- 在项目目录里执行 `code .` 直接以该目录为工作区，`code` 命令要先加进 PATH。
 
 ### Jupyter Notebook/Lab
 
@@ -306,7 +353,11 @@ conda install -n kernel_name ipykernel
 python -m ipykernel install --user --name kernel_name --display-name "kernel_name"
 ```
 
-[安装 pytorch 成功但是在 jupyter notebook 中无法使用的问题\_torch 安装之后 python 可以用,jupyter 不行-CSDN 博客](https://blog.csdn.net/qq_39033580/article/details/124249528)
+`import torch` 在 notebook 里报 `ModuleNotFoundError`、命令行却能导入，说明笔记本连的内核不是装了 torch 的那个环境。三种修法：
+
+- 先看清楚当前内核是谁：`import sys; print(sys.executable)`，然后把 torch 装到那个环境；
+- 或者给装了 torch 的环境注册内核：在该环境里 `conda install ipykernel`，再执行上面那条 `python -m ipykernel install`，重启 notebook 后在 Kernel 菜单里选它；
+- 装 `nb_conda`（`conda install nb_conda`）会让 Kernel 菜单直接列出所有 conda 环境，省掉逐个注册。
 
 #### 常用命令
 
@@ -403,9 +454,14 @@ mpl.rcParams["axes.unicode_minus"] = False
 
 ### jupyter 启动找不到 xxx.html
 
-[jupyter 启动出现找不到 jpserver-5728-open.html 问题解决方法\_jupyter notebook 启动后 jpserver 文件丢失-CSDN 博客](https://blog.csdn.net/weixin_74009895/article/details/145226539)
-在配置文件中设置
+浏览器打开 notebook 后跳到 `file:///C:/Users/<用户名>/AppData/Roaming/jupyter/runtime/jpserver-xxxx-open.html`，提示文件不存在：Jupyter 启动时会在 `%APPDATA%\jupyter\runtime\` 写一个带 token 的跳转文件，被清理工具或杀毒软件删掉就会这样。
+
+应急办法是手动去那个目录打开文件。要根治就在配置文件里关掉跳转文件：`jupyter notebook --generate-config` 生成配置，找到 `c.ServerApp.use_redirect_file`，改成 `False`（没有这一行就自己加一条），保存后重启。
+
+```python
+# Default: True
 c.ServerApp.use_redirect_file = False
+```
 
 ### conda创建环境报错
 

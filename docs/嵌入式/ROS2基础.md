@@ -67,23 +67,23 @@ ros2 run package node --ros-args --params-file params.yaml #启动文件加载
 
 ## 基本运行
 
-[ROS2 教程 08 ROS2 的功能包、依赖管理、工作空间配置与编译\_ros2 编译-CSDN 博客](https://blog.csdn.net/m0_56661101/article/details/134098153)
-
-工作空间是 ROS2 项目的基础容器，功能包则是功能模块化的核心单元。通过 `colcon`构建工具和环境变量管理，开发者能高效组织代码、编译与调试。
+工作空间是 ROS2 项目的基础容器，功能包则是功能模块化的核心单元。`colcon` 按目录识别包、按依赖顺序编译，产物放进 `install` 并生成 `setup.bash`；环境变量加载之后，`ros2 run`、`ros2 launch` 才找得到这个包。
 
 ### 工作空间Workspace
 
 **定义与结构** 工作空间是 ROS2 项目开发的顶层目录，包含所有代码、配置和依赖项。
 • 核心目录：
  ◦ **`src`**：存放功能包源代码；
- ◦ **`build`**：编译生成的中间文件；
- ◦ **`install`**：编译后的可执行文件与脚本；
+ ◦ **`build`**：编译生成的中间文件，删掉不影响源码，但下次编译会变慢；
+ ◦ **`install`**：编译后的可执行文件与脚本，运行时实际用的是这里；
+ ◦ **`log`**：每次 `colcon build` 的日志，某个包编译失败、报错又被刷屏冲掉时来这里翻。
 **创建与编译**
 
 ```bash
 mkdir -p ~/dev_ws/src && cd ~/dev_ws/src
 rm -rf build install log #清除缓存
 colcon build  # 编译所有包
+colcon build --symlink-install  # 用软链接代替复制，改 Python 脚本/launch/yaml 后不必重编
 colcon build --packages-select <包名>  # 编译指定包
 ```
 
@@ -91,7 +91,12 @@ colcon build --packages-select <包名>  # 编译指定包
 
 将已经编译好的可执行文件，写入环境变量，方便执行。
 
-临时生效：在工作空间目录下执行 `source install/setup.bash`。永久生效：将命令写入 `~/.bashrc`文件。
+```bash
+source install/setup.bash   # 每个新终端都要执行一次
+echo "source ~/dev_ws/install/setup.bash" >> ~/.bashrc  # 或写进 .bashrc 永久生效
+```
+
+临时生效：在工作空间目录下执行 `source install/setup.bash`。永久生效：将命令写入 `~/.bashrc` 文件。有几个工作空间时按「底层 → 上层」的顺序 source；`install/setup.bash` 会连带 source 它依赖的 `/opt/ros/<distro>/setup.bash`，而 `local_setup.bash` 只加载本工作空间。
 
 ### 功能包Package
 
@@ -109,6 +114,8 @@ colcon build --packages-select <包名>  # 编译指定包
 • **`package.xml`**：定义包名、版本、依赖等元数据；
 • **`CMakeLists.txt`（C++）**或**`setup.py`（Python）**：配置编译规则；
 • **`src`目录**：存放节点源码。
+
+依赖要写在两处并对得上：`package.xml` 里的 `<depend>`、`<exec_depend>` 决定 `rosdep` 装什么，`CMakeLists.txt` 里的 `find_package(... REQUIRED)` 与 `ament_target_dependencies(...)` 决定编译时找不找得到头文件和库。只写一边的典型现象是编译能过、运行时找不到消息接口或库。用 `ros2 pkg create <包名> --dependencies rclpy` 建包会把 `package.xml` 和 `CMakeLists.txt` 一起填好。
 
 ### 依赖管理工具 rosdepc
 
@@ -507,7 +514,7 @@ killall gzserver gzclient
 
 [使用 ROS 2 与 Gazebo 交互 — Gazebo ionic 文档，适用于 Harmonic](https://gazebosim.org/docs/latest/ros2_integration/)
 
-[【Gazebo 入门教程】 Gazebo 的安装、UI 界面、SDF 文件介绍_gazebo 教程-CSDN 博客](<https://blog.csdn.net/lc1852109/article/details/126082238#:~:text=【Gazebo入门教程】第一讲 Gazebo 的安装、UI 界面、SDF 文件介绍一、Gazebo 的简介与安装>)
+老教程里的 `gazebo`、`ign gazebo` 是 Gazebo 11 / Fortress 时代的命令；改名成 Ignition→Gazebo 之后，新版本（Harmonic 及以后）统一用 `gz` 这套子命令，`gz sim` 启动仿真、`gz topic` 查话题、`gz sdf` 处理 SDF 文件。
 
 [gz_ros2_control — ROS2_Control：Jazzy 2025 年 5 月文档](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html)
 
@@ -545,11 +552,40 @@ sudo reboot
 **示例**
 
 ```bash
-gz sim empty.sdf
-gz sim shapes.sdf
+gz sim empty.sdf          # 空世界
+gz sim shapes.sdf         # 示例模型
+gz sim -r world.sdf       # 启动后立即开始仿真，不用再点播放
+gz sim -s world.sdf       # 只起服务端不开 GUI，服务器/无显卡时用
+gz sim -v 4 world.sdf     # 把日志级别开到 debug，启动失败时看它
 ```
 
 ### SDF 模型
+
+SDF 的层次是三层嵌套：`<sdf version="...">` 根 → `<world name="...">` → 若干 `<model>`，模型内部再分 `<link>`（刚体）和 `<joint>`（关节）。常用元素：
+
+```xml
+<sdf version="1.10">
+  <world name="default">
+    <physics type="ode"> <!-- 步长与求解器 -->
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <include>            <!-- 引用模型库里的现成模型 -->
+      <uri>model://ground_plane</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <model name="box">
+      <link name="link">
+        <visual><geometry><box><size>1 1 1</size></box></geometry></visual>
+        <collision><geometry><box><size>1 1 1</size></box></geometry></collision>
+      </link>
+    </model>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+  </world>
+</sdf>
+```
+
+`<pose>` 的六个量是 `x y z roll pitch yaw`，世界里的坐标默认是米和弧度。和 URDF 相比，SDF 能写世界、光照、地形、传感器和插件，URDF 只管单个机器人的运动学；两者的关系是「URDF 描述机器人，Gazebo 用 SDF 描述场景」，`gz sdf -p model.urdf` 可以把 URDF 转成 SDF 看一眼。
 
 安装 ros2 功能包，能够将 xacro 格式文件转为 sdf
 
@@ -686,7 +722,7 @@ check_urdf turtlebot4.urdf
 
 [海龟机器人3](https://emanual.robotis.com/docs/en/platform/turtlebot3/simulation/#gazebo-simulation)
 
- Fixed Frame [map] does not exist的解决方法以及Fixed Frame无法进行下拉-CSDN博客](https://blog.csdn.net/qq_59860384/article/details/148673855)
+### 启动仿真
 
 ```bash
 export TURTLEBOT3_MODEL=burger
@@ -697,3 +733,18 @@ ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
 ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True map:=$HOME/map.yaml
 
 ```
+
+### RViz 报 Fixed Frame [map] does not exist
+
+Add 一个 LaserScan/PointCloud2 之后，Display 状态是 Error，提示 `Fixed Frame [map] does not exist`。意思是：数据带着自己的坐标系（比如雷达的 `lslidar`），而 RViz 要求所有数据都能通过 TF 连到 `Fixed Frame` 指定的 `map`，这条链现在断了。
+
+- **只关心这一路传感器数据**：把左侧 Global Options 的 Fixed Frame 下拉改成数据自己的坐标系（`lslidar`、`base_link`、`odom` 都行），能显示就不再报错。这是最快验证「数据本身没问题」的办法。
+- **要和地图/导航对齐**：`map` 必须真的存在，补一条静态变换把它和底盘连起来：
+
+  ```bash
+  ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id map --child-frame-id base_link
+  ```
+
+  老写法是位置参数 `0 0 0 0 0 0 map base_link`（`x y z yaw pitch roll parent child`），含义相同，Humble 之后推荐带 `--` 的写法。
+- **Fixed Frame 下拉框点不开**：说明当前 TF 树里一个坐标系都没收到，不是 UI 的问题。先 `ros2 run tf2_tools view_frames` 或 `ros2 topic echo /tf_static` 确认有没有节点在发布，再决定改哪一项；手输坐标系名可以绕过下拉，但数据照样对不齐。
+- 反过来，如果 Fixed Frame 里有 `map` 但数据显示不出来，问题在 `map → 传感器` 这一段中间缺了某一级（常见是 `base_link → laser`），不是 `map` 本身。

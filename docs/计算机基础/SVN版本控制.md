@@ -1,10 +1,8 @@
 ---
 ---
-参考教程：[SVN客户端安装与常用操作（超详细）_svn安装教程-CSDN博客](https://blog.csdn.net/shuang_waiwai/article/details/121069404)
-
-[SVN 教程 | 菜鸟教程](https://www.runoob.com/svn/svn-tutorial.html)
-
 Subversion，集中式版本控制系统，许多 2010 年前的开源项目（如早期 Apache 项目）仅支持 SVN 托管，SVN 支持显式文件锁定（`svn lock`），**适合二进制文件协作**（如 PSD/AI 设计稿），
+
+Windows 上一般用 TortoiseSVN 当 SVN 客户端：它没有独立窗口，装完就挂在资源管理器的右键菜单里，检出、更新、提交、回退、加锁都在右键菜单完成。下面按安装 → 检出 → 日常操作记一遍；不想装图形客户端，可以直接用命令行 `svn`，概念和参数完全一致，教程可看 [SVN 教程 | 菜鸟教程](https://www.runoob.com/svn/svn-tutorial.html)。
 
 ## Git与SVN对比
 
@@ -210,6 +208,26 @@ Git的主要缺点在于：1. **大文件存储**： 普通 Git 对大文件不�
     - 输入用户名和密码，即可查看服务器上的项目文件列表
     
 3. 附加功能：查看文件锁定状态、版本信息等
+
+### （十）命令行与锁定（Lock）
+
+TortoiseSVN 的每个菜单都对应一条 `svn` 命令，脚本或服务器上用命令行更直接：
+
+```bash
+svn checkout <URL> <目录>   # 检出（svn co）
+svn update                  # 更新到最新（svn up）
+svn status                  # 看本地改动
+svn commit -m "说明"         # 提交
+svn revert <文件>            # 撤销未提交的本地修改
+svn lock <文件>              # 加锁
+svn unlock <文件>            # 解锁
+```
+
+二进制文件（PSD、AI、Word）没法合并，两个人同时改只能留一份，所以改之前先锁：
+
+1. 右键文件 →「TortoiseSVN」→「获取锁定」，可以写一句备注，锁定后别人提交这个文件会被服务器拒绝。
+2. 提交时默认会把这个文件的锁一起释放；想继续独占就在提交对话框里勾「保持锁定」。不再需要独占时右键 →「释放锁定」。
+3. 想知道文件被谁锁了：右键 →「检查修改」，勾上「检查版本库」；或用「版本库浏览」查看锁定列。命令行 `svn status -u` 里，被锁的文件在「远端」那一列显示 `O`。
 
 ## 五、版本库 URL 获取方法（VisualSVN Server）
 

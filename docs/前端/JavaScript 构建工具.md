@@ -102,7 +102,6 @@ export default defineConfig({
 
 ### 问题记录
 [VSCode 中，TS 提示 ”无法找到 *.vue 声明文件“ 的解决方案 - 前端三昧 - SegmentFault 思否](https://segmentfault.com/a/1190000040753312)
-[Vue3 vite build 之后不显示页面内容，只显示空白，也没有报错如何解决_vue 运行没问题但是页面空白-CSDN 博客](https://blog.csdn.net/KimBing/article/details/130085256)
 
 #### 1. 解决 TS 找不到 .vue 声明文件
 在项目根目录或 src 下创建 `shims-vue.d.ts`：
@@ -114,8 +113,14 @@ declare module '*.vue' {
 }
 ```
 
-#### 2. Vite 打包空白页常见原因及解决
-- **base 路径配置错误**：vite.config.js 中 `base: './'`（相对路径），或根据部署路径配置（如 `base: '/vue-project/'`）；
-- **路由模式问题**：history 模式未配置服务器，临时切换为 hash 模式验证；
-- **静态资源路径**：确保图片/样式等资源使用相对路径（如 `./assets/img.png`）；
+#### 2. Vite 打包后白屏（build 没报错，页面空白）
+
+按「资源 404 → 路由没匹配 → 部署路径」的顺序排查：
+
+1. **先看 `dist/index.html` 引用的资源路径**。若写的是 `/assets/index-xxx.js`，而站点部署在子路径（如 `/tools/image/`），浏览器会去域名根下找，JS 全部 404，页面自然一片空白。修法是在 `vite.config.js` 设 `base: './'`，产物改成 `./assets/...`；部署位置固定、或有 `/user/1` 这类深链接时，写死前缀 `base: '/tools/image/'` 更稳。
+2. **history 路由要带上同一个前缀**。`createWebHistory()` 默认以 `/` 为基准，挂在子路径时首屏匹配不到任何路由，`<RouterView>` 就是空的。用 `createWebHistory(import.meta.env.BASE_URL)` 让它跟随 `base`，或手写 `createWebHistory('/tools/image/')`。
+3. **确认服务器把子路径下的未知路径交回 `index.html`**（history 模式必须，见 Vue 那篇的「hash 路由 和 history 路由」）。一时配不好，先换成 `createWebHashHistory()` 验证：换成 hash 能显示，说明问题在路由或服务端回退，不在构建本身。
+4. **静态资源别写死域名根路径**。模板、CSS 里的 `/img/a.png` 在子路径部署下同样 404，改成相对路径，或 `import` 进来让构建器改写成带 hash 的地址。
+
+还有一处容易踩：`base: './'` 不要在 history 模式下用。相对路径是相对**当前文档 URL** 解析的，深链接 `/tools/image/user/1` 刷新时 `./assets/...` 会落到 `/tools/image/user/assets/...`；history 模式给绝对前缀，`'./'` 只适合 hash 模式或单层静态页。
 

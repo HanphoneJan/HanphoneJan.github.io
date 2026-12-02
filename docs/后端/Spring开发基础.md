@@ -16,7 +16,10 @@ description: 从 SpringMVC 的执行流程到 Spring Boot 的配置与数据访�
 ## SpringMVC
 
 **SpringMVC** 是 Spring 框架下基于模型视图控制器的 Web 框架。分别指定每个依赖项。必需 XML 配置。
-参考资料：[黑马程序员--SpringMVC 详细教程\_springmvc 教程-CSDN 博客](https://blog.csdn.net/qq_58168493/article/details/122634493)
+
+流程本身是框架的固定套路，写业务时只碰两处：Handler（`@Controller` 类里的 `@RequestMapping` 方法）和视图（JSP / 模板）。注解方式下 `<mvc:annotation-driven/>` 会注册 `RequestMappingHandlerMapping` 与 `RequestMappingHandlerAdapter`，顺带打开类型转换和 JSON 支持；`spring-mvc.xml` 里漏了这一行，`@RequestMapping` 就不会被当成映射。
+
+几个注解的分工：`@Controller` 声明处理器；方法上的 `@RequestMapping(value, method)` 决定 URL 和请求方式；`@ResponseBody` 表示返回值直接写进响应体（对象经 Jackson 转 JSON），类上标 `@RestController` 等价于 `@Controller` + `@ResponseBody`，此时 ViewResolver 不参与；参数绑定交给 `@RequestParam` / `@PathVariable`，见下面七种方式。
 
 ### 执行流程
 
@@ -123,14 +126,31 @@ Lombok 是一个 Java 库，能自动插入编辑器并构建工具，简化 Jav
 
 #### 接收 Request 请求参数的 7 种方式
 
-参考资料：[Java 后端接收Request请求参数的7种方式_java如何将request的params映射到实体中-CSDN博客](https://blog.csdn.net/ShiuHB/article/details/109674343)
-1.直接在Controller 方法参数上配置参数名
-2.@RequestParam 接收url地址中的参数
-3.@RequestBody 接收body中JSON字符串参数
-4.直接通过实体接收参数
-5.@ModelAttribute 接收实体参数
-6.HttpServletRequest request接收参数
-7.@PathVariable RestFul 风格传参
+七种方式的区别只在「参数从哪来」和「怎么绑」：
+
+1. **方法形参同名**：`method01(String name, Integer age)` 直接接 `?name=zhangsan&age=15`，形参名必须和 URL 参数名完全一致，与请求方式无关。
+2. **`@RequestParam`**：`@RequestParam("name") String name`，注解里的名字对 URL，形参名可以随便改；`required` 默认 `true`，可能不传的要写 `required = false`。
+3. **`@RequestBody`**：`@RequestBody User user` 读请求体里的 JSON，实体字段名必须和 JSON 的 key 一致；适合 POST/PUT，GET 带 body 虽然能跑但不推荐。
+4. **实体直接接收**：`method04(User user)` 按字段名自动填充，支持 URL 参数和表单（`form-data`、`x-www-form-urlencoded`），不支持 JSON。
+5. **`@ModelAttribute`**：`@ModelAttribute("user") User user`，绑定规则跟第 4 种一样，额外把对象放进 Model，视图里能用 `${user.name}` 取。
+6. **`HttpServletRequest`**：`request.getParameter("name")` 手动取值，URL 参数和表单都能拿，不支持 JSON；没传就是 `null`，转型和判空得自己做。
+7. **`@PathVariable`**：`@RequestMapping("/method07/{name}")` 配 `@PathVariable("name")`，参数是路径的一段，RESTful 风格，`required` 同样默认 `true`。
+
+```java
+@RestController
+public class ParamController {
+    @GetMapping("/user/{id}")
+    public User get(@PathVariable("id") Long id,
+                    @RequestParam(value = "verbose", required = false) Boolean verbose) {
+        return userService.find(id, Boolean.TRUE.equals(verbose));
+    }
+
+    @PostMapping("/user")
+    public User create(@RequestBody User user) {
+        return userService.save(user);
+    }
+}
+```
 
 #### Request&Response
 
@@ -170,7 +190,26 @@ Request 是请求对象，Response 是响应对象，这两个对象在我们使
 
 [SpringBoot 中的配置文件详解(yml、properties 全局配置和自定义配置、腾讯云开发者社区](https://cloud.tencent.com/developer/article/2177628)
 
-[3.SpringBoot 配置文件 - application.properties 的常用配置\_application.properties 配置数据库-CSDN 博客](https://blog.csdn.net/yiguang_820/article/details/117882194)
+常用的几组配置，键名照抄，值按自己的环境改：
+
+| 配置项 | 作用 |
+|---|---|
+| `spring.datasource.url` | JDBC 连接串，MySQL 一般要带 `useUnicode`、`characterEncoding`、`serverTimezone` |
+| `spring.datasource.username` / `password` | 数据库账号，敏感值写成 `${DB_PASSWORD}` 从环境变量取 |
+| `spring.datasource.driver-class-name` | 驱动类，如 `com.mysql.cj.jdbc.Driver`、`org.postgresql.Driver` |
+| `spring.datasource.type` | 连接池实现，如 `com.alibaba.druid.pool.DruidDataSource` |
+| `spring.jpa.hibernate.ddl-auto` | 建表策略，开发用 `update`，生产别开 |
+| `spring.jpa.show-sql` | 打印执行的 SQL，调试用，上线关掉 |
+| `spring.jpa.properties.hibernate.dialect` | 数据库方言，如 `org.hibernate.dialect.PostgreSQLDialect` |
+| `server.port` | 内嵌容器端口，默认 8080；`${SERVER_PORT:8090}` 表示取不到环境变量就用 8090 |
+| `server.servlet.context-path` | 统一访问前缀，配 `/boot` 后地址变成 `localhost:8080/boot/...` |
+| `logging.level.root` | 全局日志级别，`info` / `debug` |
+| `logging.level.com.example.blog` | 按包调级别，排查某个模块时用 |
+| `logging.file.name` / `logging.file.path` | 日志文件名与输出目录 |
+| `spring.profiles.active` | 激活的环境，写 `dev` 就会再读 `application-dev.properties` |
+| `spring.mvc.view.prefix` / `suffix` | 视图前缀后缀，如 `/WEB-INF/views/` 配 `.jsp` |
+
+公共项放 `application.properties`，各环境差异写进 `application-{profile}.properties` 覆盖即可；`${XXX:默认值}` 的写法能让同一份配置在本地和容器里都跑得起来。
 
 ```properties
 spring.datasource.driver-class-name=org.postgresql.Driver

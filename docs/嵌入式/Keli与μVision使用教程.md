@@ -57,12 +57,12 @@ ARM 和 C51 要在同一文件夹；PACK 要在 keil_v5 下
 
 #### 仿真设置
 
-[Keil 环境配置及 stm32 程序的仿真调试\_keil 调试环境介绍-CSDN 博客](https://blog.csdn.net/qq_41675500/article/details/120517476)
+软件仿真不需要开发板和下载器：Keil 用芯片模型在 PC 上解释执行程序，寄存器、内存、外设都能看，引脚电平还能画成波形。
 
 **支持软件仿真的设备**（绝大多数 ARM Cortex-M 系列设备均支持，如 STM32F103）
 
 右键点击项目，选择「Options for Target」。
-切换到「Debug」选项卡，在「Use」旁边中选择  **「Software Simulation」**（软件仿真）
+切换到「Debug」选项卡，在「Use」旁边选择  **「Use Simulator」**（软件仿真）
 
 ![f1d85f6a-e288-4ff5-9e75-6efe1c86fe97.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/keli%E4%BB%BF%E7%9C%9Fdebug%E9%80%89%E9%A1%B9.webp)
 
@@ -72,6 +72,16 @@ ARM 和 C51 要在同一文件夹；PACK 要在 keil_v5 下
 
 - **`Dialog DLL`**：指定用于模拟该芯片的驱动文件（如`DARMSTM.DLL`是 STM32 系列的通用仿真驱动）。
 - **`Parameter`**：指定具体的芯片型号（如`-pSTM32F103C8`），让驱动知道要精确模拟哪款芯片的外设特性（包括时钟树、寄存器行为等）。
+
+进入调试（Start/Stop Debug Session，Ctrl+F5）后，View 菜单里常用的几个窗口：
+
+- **Registers**：内核寄存器组（R0~R15、xPSR 等），单步时看 PC 和标志位怎么变最直接。
+- **Memory**：按地址看内存，Address 填 `0x20000000` 看 SRAM、`0x08000000` 看 Flash；值可以直接改，用来验证「程序读到的到底是哪个数」。
+- **Watch**：填变量名、数组元素或外设寄存器表达式（`i`、`arr[3]`、`GPIOA->ODR`），逐行执行时自动刷新。
+- **Logic Analyzer**：把引脚（如 `PORTA.9`）加进列表，全速运行后画时序波形，串口、PWM 这类「看电平」的问题比打 printf 快。
+- **Peripherals**：按外设分组看寄存器，核对时钟使能位、串口分频值到底有没有写进去。
+
+这些窗口在程序暂停时才刷新；Logic Analyzer 要跑起来才有波形，单步是看不出来的。
 
 配置内存数据段：点击工程选项（魔术棒图标）→ **Target**  标签，**IROM1**  和  **IRAM1**  配置
 以下是 STM32 默认配置。

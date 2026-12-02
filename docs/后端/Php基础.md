@@ -5,7 +5,14 @@ description: 环境配置、变量作用域、模板混编与现代语言特性�
 
 ## 开发环境配置
 
-- **Eclipse**：[eclipse 配置 php 开发环境](https://blog.csdn.net/qq_40750972/article/details/103261409)；装不上插件时见 [Eclipse install new software 失败 的解法](https://blog.csdn.net/qq_36554582/article/details/94958680)。
+- **Eclipse**：装 PDT（PHP Development Tools）插件，再配好可执行文件、调试器和服务器就能跑脚本。
+  - 装插件走 `Help → Install New Software`，Work with 选带版本号的那条（形如 `2023-09 - https://download.eclipse.org/releases/2023-09`），必须和当前 Eclipse 版本一致，选错版本依赖解析就会失败；再勾上最后那组 `Web, XML, Java EE and OSGi Enterprise Development`（PDT 在里面，整组选上省得一个个找），装完重启。
+  - **安装反复报错**先看 `Contact all update sites during install to find required software` 是否被勾上：它会顺带去连一堆早已失效的第三方站点，取消勾选只从选定的站点装，基本就不报了。国内网络下 Work with 也可以换成镜像站点。
+  - 重启后 `Window → Preferences` 里出现 `PHP` 就说明插件生效。`PHP → PHP Executables` 添上 php.exe 的路径和版本；`PHP → Debug` 选调试器（装了 XDebug 才有得选）；`PHP → PHP Servers` 新建一个 Server，指向 Web 根目录和访问地址。
+  - `PHP Executables` 那条要填 Name、Executable path、PHP ini file 和 Debugger 四项：ini 留空就用 php.exe 同目录那份，命令行 `php -i | findstr "Loaded Configuration"` 能看到实际加载的是哪个文件，改错地方是「配置不生效」最常见的原因。
+  - Server 建好后先放一个只写 `<?php phpinfo(); ?>` 的 `test.php` 跑通，phpinfo 会同时显示 PHP 版本、ini 路径和已加载的扩展，XDebug 有没有挂上也能一眼看到。
+  - 新建 PHP Project 后直接 Run 常常打不开页面，要在项目上右键 `Run As → Run Configurations` 指定刚建的那个 Server 再运行，地址由 Server 的 Base URL 加文件路径拼出来，端口不对就回 `PHP → PHP Servers` 里改。
+  - 预览默认用 Eclipse 内置浏览器，`Window → Preferences → General → Web Browser` 改成外部浏览器（如 Firefox）更顺手。
 - **VS Code**：指定 php 可执行文件路径、装上 PHP 扩展就能调试；Serve Project 的具体配置还没整理。
 
 ## **灵活的变量与作用域**

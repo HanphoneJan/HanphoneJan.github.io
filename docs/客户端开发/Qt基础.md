@@ -28,6 +28,15 @@ description: Qt 的安装器镜像、组件选择、CMake 最小工程与信号�
 
 **别全勾**。一个 Qt 版本 + 一个编译器就够，几十 GB 的组件装完也用不上。
 
+## Visual Studio 环境
+
+在 VS 里写 Qt 需要两样东西：MSVC 编译器，和把 Qt 接进 VS 的扩展。
+
+- **工作负载**：装 VS 2022 时勾「使用 C++ 的桌面开发」，MSVC 编译器和 Windows SDK 都在里面。Qt 的 `msvc2019_64` 套件是用 VS 2019 工具链编的，VS 2022 里补装「MSVC v142 - VS 2019 C++ 生成工具」才对得上；只装 v143 多数时候也能编，偶尔在链接期报运行库不匹配。
+- **扩展**：`扩展 → 管理扩展`，搜 `Qt Visual Studio Tools` 装上，重启 VS，菜单栏会多出 `扩展 → Qt VS Tools`。
+- **绑定版本**：`扩展 → Qt VS Tools → Qt Versions` → `Add new Qt version`，Path 指到 `C:\Qt\6.7.2\msvc2019_64\bin\qmake.exe`。一定是 `msvc` 那个目录，指到 `mingw` 下的 qmake 会编不过。新建工程后在 `项目属性 → Qt Project Settings` 的 `Qt Installation` 里确认选的是这一项。
+- 新建项目对话框里找不到 Qt 模板，通常是扩展没装或者版本没绑，跟 Qt 本身装没装好无关。
+
 ## C++ 还是 Python
 
 - **C++**：能和现有 C++ 代码直接链接，发布时不用带解释器，桌面端和嵌入式都用它。
@@ -80,7 +89,11 @@ QObject::connect(sender, &Sender::valueChanged,
 - 跨线程连接默认是队列连接，槽会在接收者所在线程执行
 - `Q_OBJECT` 宏 + CMake 的 `AUTOMOC`，缺一个都会在链接期报 vtable 错误
 
-## 参考
+## Qt Creator 基本使用
 
-- [Qt 安装与配置 VS 环境（保姆级图文）](https://blog.csdn.net/qq_40750972/article/details/103261409)
-- [Qt 简单使用](https://blog.csdn.net/YANGMILU/article/details/115917895)
+- 左侧竖排图标是工作模式：欢迎 / 编辑 / 设计 / 调试 / 项目 / 分析 / 帮助。左下角四个按钮依次是「构建套件与构建类型」「运行 `Ctrl+R`」「调试 `F5`」「构建 `Ctrl+B`」，后三个都要先打开工程才可用。
+- 新建：`文件 → 新建文件或项目`（`Ctrl+N`）→ `Application (Qt)` → `Qt Widgets Application` → 名称与路径（路径不要有中文和空格）→ Kit Selection 勾构建套件 → 基类选 `QWidget` / `QMainWindow` / `QDialog` → 项目管理保持 `<None>` → 完成。构建系统（CMake / qmake）在这一步定，建完不再改。
+- **构建套件（Kit）**在 `工具 → 选项 → 构建和运行 → 构建套件`。一个 Kit = 编译器 + 调试器 + Qt 版本 + CMake/qmake，四样缺一就带黄色感叹号，构建直接失败。自动检测不到时手动加：Qt 版本页指定 `qmake.exe`，编译器页指定 `cl.exe` / `g++.exe`，调试器页指定 `cdb.exe` / `gdb.exe`。
+- **Designer**：双击项目里的 `.ui` 就进设计模式（Qt Designer 被做成了插件），拖控件后在右侧属性编辑器改 `geometry`、`text`；预览走 `工具 → Form Editor → 预览`，连信号槽走 `工具 → Form Editor → 编辑信号/槽`（`F4`）。构建时 `uic` 把 `.ui` 生成 `ui_xxx.h`，代码里 `ui->setupUi(this)` 之后才能用 `ui->控件名`。
+- **调试**：点行号左边灰条或按 `F9` 下断点，`F5` 启动调试，`F10` 步过 / `F11` 步入 / `Shift+F11` 步出，`调试 → 视图` 里开「局部变量」「表达式求值器」。断点不生效先看左下角是不是 Release —— Release 的优化会把行号和变量抹掉。
+- 左下角第一个按钮里切 `Debug` / `Release` / `Profile`，`Profile` 是带部分优化、仍可调试的中间档。

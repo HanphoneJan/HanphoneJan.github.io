@@ -417,7 +417,16 @@ docker run -d --name pgsql -p 5432:5432 -v pgsql-data:/var/lib/postgresql/data -
 ```
 
 
-[pgadmin4 工具安装及使用-CSDN 博客](https://blog.csdn.net/tangzongwu/article/details/122165362)
+**pgAdmin4** 是 PostgreSQL 的图形化管理工具。安装包从 pgadmin.org 下，Windows 版一路 next：同意协议、选安装路径、开始文件夹名 `pgAdmin4`、Install、Finish。首次启动会要求设置 master password，只用于 pgAdmin 自己登录，忘记了只能重置。
+
+连库前先确认 PostgreSQL 服务在运行。打开 pgAdmin，右键 `Servers → Create → Server`：
+
+- **General** 页填 Name，随意，比如 `postgres`；
+- **Connection** 页填 Host `127.0.0.1`、Port `5432`、Maintenance database `postgres`、Username `postgres`，Password 是安装 PostgreSQL 时给超级用户设的密码，然后 Save。
+
+左侧树里出现这台服务器就表示连上了。在服务器上右键 `Create → Database` 建库，展开 `Schemas → public → Tables` 右键建表、再右键 `Columns` 加列。备份：库上右键 Backup 调的是 pgAdmin 自带 runtime 里的 `pg_dump.exe`（在 `C:\Program Files\pgAdmin 4\v<版本号>\runtime\` 下），整个服务器走 `pg_dumpall.exe`；自带版本比服务器旧时会报版本不匹配，在 `File → Preferences → Paths → Binary paths` 指到本机 PostgreSQL 的 `bin` 目录即可。
+
+界面默认英文，`File → Preferences → Miscellaneous → User Languages` 选 Chinese (Simplified)，保存后刷新页面变中文。
 
 #### PostgreSQL 数据库操作
 
@@ -500,10 +509,26 @@ sudo -u postgres passwd    设置用户postgres的密码
 
 ##### 使用 Curl 工具安装 pgAdmin
 
-[ubuntu20.04 安装 postgresql12 及 pgadmin4_pgadmin4 国内源安装 ubuntu-CSDN 博客](https://blog.csdn.net/duan9015/article/details/115896166)
+pgAdmin4 不在 Ubuntu 默认源里，先导入签名、加官方仓库（这里换阿里云镜像）：
 
+```bash
+# 导入公钥
+sudo curl -fsS https://www.pgadmin.org/static/packages_pgadmin_org.pub \
+  | sudo gpg --dearmor -o /usr/share/keyrings/packages-pgadmin-org.gpg
+
+# 加源；官方地址是 https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/<codename>
+CODENAME=$(lsb_release -cs)
+echo "deb [signed-by=/usr/share/keyrings/packages-pgadmin-org.gpg] https://mirrors.aliyun.com/postgresql/pgadmin/pgadmin4/apt/${CODENAME} pgadmin4 main" \
+  | sudo tee /etc/apt/sources.list.d/pgadmin4.list
+
+sudo apt update
+sudo apt install pgadmin4
 ```
-web访问pgadmin：http://127.0.0.1/pgadmin4
+
+镜像只是域名不同，`dists/` 下同样是 `jammy`、`focal` 这些发行版代号，签名校验照旧。桌面版装完直接在应用列表里打开；服务器上装的是 Web 模式，还要跑一次 `sudo /usr/pgadmin4/bin/setup-web.sh` 设登录邮箱和密码，之后浏览器访问：
+
+```text
+http://127.0.0.1/pgadmin4
 ```
 
 #### 备份工具
