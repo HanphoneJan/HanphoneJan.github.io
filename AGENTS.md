@@ -264,6 +264,29 @@ React root 里：
 - **旧的 `/code-training/tags`、`/code-training/category/*` 保留。**
   它们是已经上线过的 URL（板块落地页正文直接链过去），与全站归档
   是两套入口，不要为了「统一」删掉。
+- **条目页的标题与全站清单**（`/tag/<名>/`、`/category/<名>/`）：
+  主题的 `CategoryPage` 会在**每一张**条目页最前面画一张全站清单
+  （225 个标签，桌面 973px、手机 1956px），**整页却没有 h1** —— 读者点
+  「动态规划」进来先撞一屏清单，页面上没有任何文字说明自己在哪，当前项
+  只是 `scale(1.05)`（12px 放大半像素）。`config.ts` 用 vite alias 把
+  `@theme-hope/components/blog/CategoryPage` 换成
+  `.vuepress/components/ArchiveTypePage.vue`：条目页只留「标题 + 文章列表」，
+  清单只留在 `/tag/`、`/category/` 两个索引页。
+  **别为了让条目页也能切标签把那堵墙加回去**；也别把 alias 换成
+  「在页面末尾 `onMounted` 插一个 h1」—— 那是客户端渲染，爬虫和离线包都看不到。
+  改归档布局后跑 `pnpm test:archive`（7 项，钉住「每页有标题、清单只在索引页、
+  文章列表还在」）。alias 依赖 Vite 的 `mergeAlias` 把用户配置排在主题前缀
+  `@theme-hope` 之前（vite 8.3.5 实测），失效时才会出现「标题消失」。
+- **`hopeTheme()` 的第二个参数 `{ custom: true }` 不能删。** 关着的时候主题给
+  客户端用的是**提前打包**好的 `dist/bundle/*`，组件名被内联掉，
+  `@theme-hope/...` 这条别名根本不参与解析 —— 上一条的 `ArchiveTypePage.vue`
+  会静默不生效（页面上又变回「225 颗标签的墙 + 没有标题」，构建全绿）。
+  开着才改用 `dist/client/*` 的源模块并注册 `@theme-hope` 别名。
+  实测普通文档页与首页的渲染与开之前**逐像素相同**，`app-*.js` 体积不变
+  （1.13MB），所以这不是一次「换主题」的改动。
+- **`offline-package.ts` 的 `stripGlobalArchiveLists` 已删**：它原先要把条目页
+  头顶那张全站清单从指纹里抹掉（否则加一篇文档，217 张标签页全部判「有更新」）。
+  清单不在条目页上了，补丁随之删除；以后若又出现页面级全站清单，指纹要重新处理。
 - **时间轴依赖 git 历史**：CI 的 `actions/checkout` 必须 `fetch-depth: 0`
   （两个部署 workflow 都是），浅克隆会让所有页面挤在同一天。
 - **没有 H1 的历史笔记用文件名兜底标题**：`docs/` 里不少文件从私人笔记迁移来，

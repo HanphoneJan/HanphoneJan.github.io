@@ -122,6 +122,13 @@ jobs:
           fi
           pnpm test:offline
 
+      - name: Verify archive pages
+        # 归档条目页（/tag/<名>/、/category/<名>/）的组件是通过 vite alias 顶掉
+        # 主题 CategoryPage 的。alias 失效或主题改了内部导入名时，**构建照常成功**，
+        # 只是又退回「225 颗标签的墙 + 整页没有标题」。`pnpm test:archive`
+        # 在产物上验每页都有标题、清单只在索引页、文章列表还在。
+        run: pnpm test:archive
+
       - name: Verify stray-html escaping
         # 尖括号被转义两次时构建照样成功、日志一切正常，页面上只是把
         # `左 < 根 < 右` 显示成 `&lt;`。`pnpm test:markdown` 钉住「只转义一次」。

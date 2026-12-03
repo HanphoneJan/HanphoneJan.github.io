@@ -386,6 +386,57 @@ html.layout-hidden {
 }
 
 
+// 归档条目页与索引页的标题（由 .vuepress/components/ArchiveTypePage.vue 渲染）。
+// 主题的 CategoryPage 只画「全站清单 + 文章列表」，整页没有 h1 —— 读者在
+// 225 颗标签里看不出自己在看哪一个。这里补标题，清单只留在索引页。
+.archive-type-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--vp-c-border);
+
+  // <=419px 时 `.blog-page-wrapper` 的左右内边距归零，文章卡片是通栏的；
+  // 标题不能贴着屏幕边，单独补回文章的 1rem 内边距。
+  @media (max-width: 419px) {
+    padding-inline: 1rem;
+  }
+
+  .archive-type-kind {
+    margin: 0;
+    color: var(--vp-c-text-mute);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .archive-type-back {
+    flex: none;
+    color: var(--vp-c-text-mute);
+    font-size: 0.8125rem;
+  }
+}
+
+// 标签云里的「当前标签」。主题只给了 `transform: scale(1.05)` —— 12px 的字
+// 放大半像素，等于没有标记。照分类条目页的做法给实色底。
+// 选择器要比主题循环生成的 `.vp-tag.colorN` 更具体，否则被它盖掉。
+ul.vp-tag-list .vp-tag.active {
+  background: var(--vp-c-accent-bg);
+  color: var(--vp-c-white);
+  transform: none;
+}
+
+
 // ============================================
 // 导航栏：站点名与搜索框
 // ============================================

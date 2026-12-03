@@ -157,6 +157,15 @@ export default defineUserConfig({
           ),
           '@theme/Heading': path.resolve(__dirname, '../src/vuepress/compat/Heading.tsx'),
           '@theme/Layout': path.resolve(__dirname, '../src/vuepress/compat/Layout.tsx'),
+          // 归档条目页（/tag/<名>/、/category/<名>/）。主题的 CategoryPage 会在
+          // 每一页最前面画一张**全站**清单，整页却没有标题（见组件文件头）。
+          // 只在 `theme.ts` 的 `hopeTheme(..., { custom: true })` 开着时有效：
+          // 那时客户端才从预打包的 bundle 换成带 `@theme-hope/...` 的源模块。
+          // 别名本身更具体、排在主题前缀别名之前（vite 8.3.5 实测）。
+          '@theme-hope/components/blog/CategoryPage': path.resolve(
+            __dirname,
+            'components/ArchiveTypePage.vue',
+          ),
         },
       },
     },

@@ -392,4 +392,16 @@ export default hopeTheme({
     feed: false,
     copyright: false,
   },
+}, {
+  /**
+   * 打开主题的「自定义」模式：它给 `@theme-hope` 注册别名、把客户端从预打包的
+   * `dist/bundle/*` 换成 `dist/client/*` 的源模块，并在条件里加上 `hope-custom`
+   * （见 vuepress-theme-hope 的 package exports）。
+   *
+   * 关着的时候用的是**提前打包**好的那份 bundle，组件名已经被内联掉，
+   * `config.ts` 里把 `@theme-hope/components/blog/CategoryPage` 别名到
+   * `ArchiveTypePage.vue` 根本不命中 —— 页面上还是「225 颗标签的墙 + 没有标题」。
+   * 开着才换得掉，`pnpm test:archive` 钉住这件事。
+   */
+  custom: true,
 })
