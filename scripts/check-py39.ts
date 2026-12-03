@@ -70,7 +70,10 @@ function has(name: string): boolean {
   return process.argv.includes(name);
 }
 
-const PYTHON = arg('--python') ?? process.env.PYTHON39 ?? 'python3.9';
+// 传相对路径时先转绝对：后面跑定义/样例会 cwd 到临时目录，相对路径会失效。
+// 只传命令名（python3.9）时保持原样，交给 PATH 解析。
+const PYTHON_RAW = arg('--python') ?? process.env.PYTHON39 ?? 'python3.9';
+const PYTHON = PYTHON_RAW.includes('/') ? path.resolve(PYTHON_RAW) : PYTHON_RAW;
 const JOBS = Math.max(1, Number(arg('--jobs') ?? 4));
 const ONLY = (arg('--only') ?? '')
   .split(',')
