@@ -97,15 +97,22 @@ def numSquares_bfs(n):
 - 选第 i 个完全平方数：`dfs(i, j - i*i) + 1`（可以重复选，所以第一个参数还是 i）
 
 ```python
+import sys
 from functools import cache
 from math import inf, isqrt
+
+# n 到 10^4 时，i=2 那一段会把递归压到约 2500 层，默认 1000 不够
+sys.setrecursionlimit(10000)
 
 # 同一组 (i, j) 会被反复求解，缓存后只算一次
 @cache
 def dfs(i, j):
     # 边界：没有平方数可选时，也只有 j 为 0 才算凑成功
-    if i == 0:
+    if i <= 0:
         return inf if j else 0
+    # 只剩 1^2 时，答案就是 j 个 1，直接返回，别一层层减
+    if i == 1:
+        return j
     # i*i 已经超过 j，这一种根本放不下，只能不选
     if j < i * i:
         return dfs(i - 1, j)
@@ -142,8 +149,12 @@ f[j] = min(f[j], f[j - i*i] + 1)
 ## 完整代码实现
 
 ```python
+import sys
 from functools import cache
 from math import inf, isqrt
+
+# n 到 10^4 时，i=2 那一段会把递归压到约 2500 层，默认 1000 不够
+sys.setrecursionlimit(10000)
 
 
 # 写在外面，多个测试数据之间可以共享，减少计算量
@@ -155,8 +166,12 @@ def dfs(i: int, j: int) -> int:
     j: 目标和
     返回: 最少需要的完全平方数个数
     """
-    if i == 0:
+    # i 可能被 dfs(i - 1, j) 递归到 0 以下，所以是 <= 0 而不是 == 0
+    if i <= 0:
         return inf if j else 0
+    # 只剩 1^2 时，答案就是 j 个 1，直接返回，别一层层减
+    if i == 1:
+        return j
     if j < i * i:
         # 当前完全平方数 i^2 太大，只能不选
         return dfs(i - 1, j)

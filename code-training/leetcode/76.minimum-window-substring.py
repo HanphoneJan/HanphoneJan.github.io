@@ -15,6 +15,12 @@
 # 请选择 Python3 提交代码，而不是 Python
 from collections import Counter
 
+
+def covers(cnt_s, cnt_t):
+    # Python 3.9 的 Counter 还不支持 >=，逐键比较才是「每个字符都不少」
+    return all(cnt_s[c] >= cnt_t[c] for c in cnt_t)
+
+
 class Solution:
     """
     最小覆盖子串 - 滑动窗口
@@ -28,8 +34,8 @@ class Solution:
     3. 记录最小窗口的位置
 
     如何判断窗口包含 t 的所有字符？
-    使用 Counter 比较：cnt_s >= cnt_t 表示 s 的子串中每个字符的出现次数
-    都不小于 t 中对应字符的出现次数。
+    逐键比较：s 的子串中每个字符的出现次数都不小于 t 中对应字符的
+    出现次数。Python 3.9 的 Counter 没有 >=，所以写成 covers()。
 
     时间复杂度：O(|s| + |t|)
     空间复杂度：O(|s| + |t|)
@@ -45,7 +51,7 @@ class Solution:
             cnt_s[c] += 1  # 右端点字母移入窗口
 
             # 当窗口包含 t 的所有字符时，尝试收缩左边界
-            while cnt_s >= cnt_t:
+            while covers(cnt_s, cnt_t):
                 # 更新最小窗口
                 if right - left < ans_right - ans_left:
                     ans_left, ans_right = left, right

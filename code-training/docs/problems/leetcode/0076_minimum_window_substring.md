@@ -69,6 +69,10 @@ date_added: 2026-03-25
 ```python
 from collections import Counter
 
+def covers(cnt_s, cnt_t):
+    # Python 3.9 的 Counter 还不支持 >=，逐键比较才是「每个字符都不少」
+    return all(cnt_s[c] >= cnt_t[c] for c in cnt_t)
+
 class Solution:
     def minWindow(self, s: str, t: str) -> str:
         cnt_s = Counter()     # 窗口内各字符的出现次数
@@ -80,7 +84,7 @@ class Solution:
         for right, c in enumerate(s):         # 右指针扩张
             cnt_s[c] += 1
 
-            while cnt_s >= cnt_t:             # 覆盖：每个字符都不少
+            while covers(cnt_s, cnt_t):       # 覆盖：每个字符都不少
                 if right - left < ans_right - ans_left:
                     ans_left, ans_right = left, right
                 cnt_s[s[left]] -= 1           # 左指针收缩
@@ -89,9 +93,9 @@ class Solution:
         return "" if ans_left < 0 else s[ans_left: ans_right + 1]
 ```
 
-四个位置与上面的推理一一对应：`for right` 是扩张；`while cnt_s >= cnt_t` 是覆盖判定；`if right - left < ans_right - ans_left` 是「在所有 `r_min(l)` 里取最短」；`cnt_s[s[left]] -= 1; left += 1` 是收缩。
+四个位置与上面的推理一一对应：`for right` 是扩张；`while covers(cnt_s, cnt_t)` 是覆盖判定；`if right - left < ans_right - ans_left` 是「在所有 `r_min(l)` 里取最短」；`cnt_s[s[left]] -= 1; left += 1` 是收缩。
 
-`Counter` 的 `>=` 语义正是「每个键都不少于」，读起来和定义一模一样。但它的实现是逐个键比较，代价 `O(|Σ|)` 而不是 `O(1)`，而这里把它放在了最内层循环。字符集限定为 ASCII（American Standard Code for Information Interchange，美国信息交换标准代码）时这算常数，所以常见写法是 `O(|s| + |t|)`；严格算应该是 `O(|s| × |Σ|)`。
+`covers` 的语义正是「每个键都不少于」，读起来和定义一模一样。但它的实现是逐个键比较，代价 `O(|Σ|)` 而不是 `O(1)`，而这里把它放在了最内层循环。字符集限定为 ASCII（American Standard Code for Information Interchange，美国信息交换标准代码）时这算常数，所以常见写法是 `O(|s| + |t|)`；严格算应该是 `O(|s| × |Σ|)`。Python 3.10 起可以直接写 `cnt_s >= cnt_t`，但本站判题后端按 3.9 执行，所以保留显式的逐键比较。
 
 ### 方法二：用「还缺几个字符」计数，把判定降到 O(1)
 
@@ -138,10 +142,14 @@ class Solution:
 
 ## 完整代码实现
 
-下面这段是本题的基准实现（页面上的逐帧可视化回放的也是这一段）：用 `Counter` 比较判断覆盖。它的覆盖判定是 `O(|Σ|)`，`O(1)` 判定的提交版见上文「方法二」。
+下面这段是本题的基准实现（页面上的逐帧可视化回放的也是这一段）：逐键比较判断覆盖。它的覆盖判定是 `O(|Σ|)`，`O(1)` 判定的提交版见上文「方法二」。
 
 ```python
 from collections import Counter
+
+def covers(cnt_s, cnt_t):
+    # Python 3.9 的 Counter 还不支持 >=，逐键比较才是「每个字符都不少」
+    return all(cnt_s[c] >= cnt_t[c] for c in cnt_t)
 
 class Solution:
     """
@@ -156,8 +164,8 @@ class Solution:
     3. 记录最小窗口的位置
 
     如何判断窗口包含 t 的所有字符？
-    使用 Counter 比较：cnt_s >= cnt_t 表示 s 的子串中每个字符的出现次数
-    都不小于 t 中对应字符的出现次数。
+    逐键比较：s 的子串中每个字符的出现次数都不小于 t 中对应字符的
+    出现次数。Python 3.9 的 Counter 没有 >=，所以写成 covers()。
 
     时间复杂度：O(|s| + |t|)
     空间复杂度：O(|s| + |t|)
@@ -174,7 +182,7 @@ class Solution:
             cnt_s[c] += 1  # 右端点字母移入窗口
 
             # 当窗口包含 t 的所有字符时，尝试收缩左边界
-            while cnt_s >= cnt_t:
+            while covers(cnt_s, cnt_t):
                 # 更新最小窗口
                 if right - left < ans_right - ans_left:
                     ans_left, ans_right = left, right
@@ -230,7 +238,7 @@ class Solution:
 
 ## 易错点总结
 
-1. **`while cnt_s >= cnt_t` 写成 `while cnt_s == cnt_t`**：窗口一旦多出任何字符，两个 `Counter` 就不可能相等，收缩分支永远进不去。示例 1 直接返回 `""`。
+1. **`while covers(cnt_s, cnt_t)` 写成 `while cnt_s == cnt_t`**：窗口一旦多出任何字符，两个 `Counter` 就不可能相等，收缩分支永远进不去。示例 1 直接返回 `""`。
 2. **收缩时先 `left += 1` 再 `cnt_s[s[left]] -= 1`**：减掉的是新窗口的第一格，计数与窗口错位一格。示例 1 会抛 `IndexError: string index out of range` —— 窗口一路收缩到 `left` 越过末尾时，`s[left]` 已经越界；即使没有越界，计数和窗口也对不上，收缩会停不下来。
 3. **用 `ans_left = 0` 当初值**（想省掉 `-1` 那次判断）：`return "" if ans_left < 0` 这个「没找到」的信号就永远不成立。示例 3 `s = "a", t = "aa"` 会返回 `"a"` 而不是 `""`。要保留 `-1`，或者像方法二那样用 `len(s) + 1` 当哨兵。
 

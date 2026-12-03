@@ -78,3 +78,9 @@ python3 judge-tools/gen_custom_hidden.py \
 ML23 已支持：judge 镜像安装 `python3-numpy`，`meta.numpyRepr=true` 会把
 `np.float64(1.0)` 归一成 `1.0` 再比较。
 
+函数模式的 `args` 允许保留题目里的 JavaScript 写法（`null`）。生成的
+`harness.py` 必须用 `buildCallDriver(..., translateJs=true)`，在
+`literal_eval` 前把 `null` 换成 `None`；138 / 236 / 297 的样例里就有
+`[[7,null],...]`，不翻译会直接 `ValueError: malformed node or string`，
+而且 3.9 / 3.13 都一样失败。
+

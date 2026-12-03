@@ -10,8 +10,12 @@
 
 # @lcpr-template-end
 # @lc code=start
+import sys
 from functools import cache
 from math import inf, isqrt
+
+# n 到 10^4 时，i=2 那一段会把递归压到约 2500 层，默认 1000 不够
+sys.setrecursionlimit(10000)
 
 
 # 写在外面，多个测试数据之间可以共享，减少计算量
@@ -23,8 +27,11 @@ def dfs(i: int, j: int) -> int:
     j: 目标和
     返回: 最少需要的完全平方数个数
     """
-    if i == 0:
+    if i <= 0:
         return inf if j else 0
+    # 只剩 1^2 时，答案就是 j 个 1，直接返回，别一层层减
+    if i == 1:
+        return j
     if j < i * i:
         # 当前完全平方数 i^2 太大，只能不选
         return dfs(i - 1, j)

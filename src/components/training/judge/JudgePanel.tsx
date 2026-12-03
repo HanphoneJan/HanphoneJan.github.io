@@ -148,7 +148,8 @@ export function JudgeSubmit({
         onClick={() => void judge.submit(code)}
         disabled={busy}
         data-busy={busy || undefined}
-        data-testid="judge-submit">
+        data-testid="judge-submit"
+        title="评测环境是 Python 3.9；页面上的「运行」是浏览器内的 Pyodide，版本更新，两者不等价">
         {busy ? (phase === 'submitting' ? '提交中…' : '评测中…') : '提交评测'}
       </button>
       <span className={styles.meta}>

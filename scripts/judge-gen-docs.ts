@@ -141,7 +141,7 @@ function makeHarness(
     kinds,
     false,
     dummy,
-    false,
+    true,
     '/w/result.json',
     '/w/case.json',
   )

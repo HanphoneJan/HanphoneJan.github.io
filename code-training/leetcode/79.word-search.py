@@ -36,7 +36,7 @@ class Solution:
     def exist(self, board: List[List[str]], word: str) -> bool:
         # 优化一：字母频率预检
         cnt = Counter(c for row in board for c in row)
-        if not cnt >= Counter(word):
+        if Counter(word) - cnt:
             return False
 
         # 优化二：首尾字母优化，从出现次数更少的字母开始搜索

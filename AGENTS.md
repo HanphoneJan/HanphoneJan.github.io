@@ -27,6 +27,7 @@ pnpm serve            # Preview the build on port 3000
 pnpm typecheck        # tsc --noEmit（只检查 src/，strict 关，与迁移前一致）
 pnpm check:c          # 《Coding练习--C》的全部 C 代码块编译 + 带 main 的块运行
 pnpm check:java       # 《Coding练习--Java》的全部 Java 代码块 javac + 运行
+pnpm check:py39       # 题解完整代码 + .py 快照的 Python 3.9 兼容性（CI 必跑）
 pnpm sync:ml          # Sync ML notebooks (ipynb -> md via Quarto)
 pnpm sync:pyodide     # Download the 12.9MB Pyodide runtime into static/pyodide/
 pnpm test:offline     # 离线包口径（板块归类 + 路由表解析 + dist 覆盖率）
@@ -795,6 +796,51 @@ pnpm quiz:validate  # 校验；有 error 退出非 0
   `judge-server` 的 `pnpm test`。
 - 回归：`pnpm typecheck`、`pnpm test:judge`、`pnpm test:pyrunner`、
   `pnpm test:pyodide`、`pnpm build`；前端不给 `judge-server` 增加构建期请求。
+
+### Python 3.9 兼容（完整代码的硬门槛）
+
+**判题后端是 Python 3.9，浏览器里的 Pyodide 是 3.14。** 所以
+「`pnpm check:runbar` 全绿」不代表「提交能过」——2026-12 的 P5920
+就是浏览器能跑、判题 RE。
+
+以下三类必须按 3.9 写：
+
+1. 题解里的 `## 完整代码实现`（真的会被提交到判题机）；
+2. `code-training/{leetcode,nowcoder,codefun2000,misc,...}/**/*.py` 快照；
+3. 上面这些代码里内联的辅助函数。
+
+`docs/` 里的讲解片段、项目设计稿、`code-training/docs/review/` 的速查表
+不在范围内：它们会刻意讲 `asyncio.timeout`（3.11+）、PEP 604 之类的新语法。
+
+```bash
+pnpm check:py39
+pnpm check:py39 -- --python /tmp/opencode/py39/bin/python3 \
+  --judge-data /home/hanphone/develop-projects/hanphone-blog/judge-server/data/problems
+```
+
+默认只跑静态解析 + 定义阶段 + 可见样例（CI 用）；带 `--judge-data` 时会把
+338 个评测包的 active 测试点全部跑一遍（本地全量验证用，数据不进仓库）。
+
+几个 3.9 与 3.10+ 的真实差异（不是语法，静态扫描抓不到，只有跑样例/评测包才发现）：
+
+| 写法 | 3.9 | 替代 |
+|---|---|---|
+| `int.bit_count()` | ❌ 3.10+ | `bin(x).count("1")` |
+| `Counter >= / <=` | ❌ 3.10+ | 逐键 `all(cnt[a] >= need[a] for a in need)` 或 `Counter - Counter` 看缺口 |
+| `Counter` 判等遇到 0 计数 | 0 键参与比较（3.10+ 才忽略） | 减到 0 时 `del cnt[key]` |
+| `zip(strict=)` / `itertools.pairwise()` / `Counter.total()` | ❌ 3.10+ | 手写/`sum(cnt.values())` |
+| `X \| Y` 注解、`match`、`except*` | ❌ 3.10+/3.11+ | `Optional` / `Union` / `if` |
+
+**3.9 装在哪**：go-judge 的沙箱只挂载 `/usr`、`/etc`、`/tmp`、`/w`，
+看不到 `/home`、`/opt`、`/var`。生产必须把 3.9 放到 `/usr/local/bin/python3.9`
+（+ `/usr/local/lib/python3.9`），并在 `judge-server/.env` 写
+`PYTHON_BIN=/usr/local/bin/python3.9`；健康检查的 `python` 字段和
+`/v1/run` 的 `sys.version` 是复核点。本地 Docker 镜像基于 `python:3.9-slim`，
+`python3` 就是 3.9。
+
+**`pyproject.toml` 的 `requires-python = ">=3.13"` 不是判题口径**：那是本机
+开发环境（numpy 2.4.4）的约束，别为了 3.9 改它。判题看 `check:py39` 和
+`judge-server/.env` 的 `PYTHON_BIN`。
 
 ### 知识图谱（题解 → 算法模式）
 

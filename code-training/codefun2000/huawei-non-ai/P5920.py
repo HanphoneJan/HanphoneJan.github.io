@@ -121,7 +121,7 @@ def find_solutions(s, grid):
         for j in range(depth, n_empty):
             r, c = empties[j]
             cand = full & ~(rows[r] | cols[c] | boxes[(r // b) * b + (c // b)])
-            cnt = cand.bit_count()
+            cnt = bin(cand).count("1")
             if cnt == 0:
                 return  # 这条分支已经死局
             if cnt < bn:

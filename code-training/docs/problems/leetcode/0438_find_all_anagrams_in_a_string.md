@@ -119,6 +119,8 @@ class Solution:
             
             # 检查完再把左端点移出，为下一轮腾位置
             cnt_s[s[left]] -= 1
+            if cnt_s[s[left]] == 0:      # 3.9 的 Counter 相等会比较零计数，删掉零键
+                del cnt_s[s[left]]
         
         return ans
 ```
@@ -202,6 +204,8 @@ class Solution:
                 ans.append(left)
 
             cnt_s[s[left]] -= 1   # 左端点字母离开窗口
+            if cnt_s[s[left]] == 0:      # 3.9 的 Counter 相等会比较零计数，删掉零键
+                del cnt_s[s[left]]
 
         return ans
 ```
@@ -277,12 +281,14 @@ if left < 0:
 if cnt_s == cnt_p:
     ans.append(left)
 cnt_s[s[left]] -= 1
+if cnt_s[s[left]] == 0:
+    del cnt_s[s[left]]
 # 写反了会把「移出 left 之后」的窗口当成答案，记录的起始下标整体错位
 ```
 
 ### 3. 忘记把左端点移出窗口
 
-`cnt_s[s[left]] -= 1` 漏掉后，`cnt_s` 只增不减，窗口长度越来越大，除了最开始可能命中的位置之外，后面再也不会与 `cnt_p` 相等。
+`cnt_s[s[left]] -= 1` 漏掉后，`cnt_s` 只增不减，窗口长度越来越大，除了最开始可能命中的位置之外，后面再也不会与 `cnt_p` 相等。另外，Python 3.9 的 `Counter` 判等会计入计数为 0 的键（3.10 起才忽略），所以减到 0 时要顺手 `del`，否则窗口已经正确的下一轮会判成不相等。
 
 ---
 

@@ -1,4 +1,4 @@
-“””
+"""
 平衡路径计数 - 二叉树 DFS
 
 定义二叉树的平衡路径需同时满足以下3个条件：
@@ -25,39 +25,39 @@
 
 时间复杂度：O(N^2)（最坏情况，每个节点作为起点向下遍历）
 空间复杂度：O(N)
-“””
+"""
 
 import sys
 from collections import deque
 
 # @sample-start
-“””
+"""
 样例输入 1:
 [10, -5, -5, 2, -2, 3, -3]
 
 样例输出 1:
 0
-“””
+"""
 # @sample-end
 
 # @sample-start
-“””
+"""
 样例输入 2:
 [0, 0, None]
 
 样例输出 2:
 1
-“””
+"""
 # @sample-end
 
 # @sample-start
-“””
+"""
 样例输入 3:
 [1, -1, 2, -2, None, 3, -3]
 
 样例输出 3:
 2
-“””
+"""
 # @sample-end
 
 class TreeNode:

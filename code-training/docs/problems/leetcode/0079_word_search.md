@@ -64,7 +64,7 @@ date_added: 2026-03-25
 
 ### 两个剪枝：字数够不够、从哪端开始
 
-- **字数预检**：`Counter(board) >= Counter(word)` 不成立就直接返回 `False`，挡掉「board 里根本没有这个字母」这一类（一条路径都不必试）。
+- **字数预检**：`Counter(word) - Counter(board)` 非空就直接返回 `False`，挡掉「board 里根本没有这个字母」这一类（一条路径都不必试）。Python 3.9 的 `Counter` 没有 `>=`，减法看缺口是等价写法。
 - **方向**：把 `word` 整体反转，答案不变（同一条路径反向走一遍），所以从「字母出现次数少的那一端」开始搜。`cnt[word[-1]] < cnt[word[0]]` 时反转：起点候选更少，能更早找到成功路径，也更早放弃死路。它只影响搜索顺序，不影响正确性。
 
 ### 方法一：回溯 DFS（就地标记）
@@ -78,7 +78,7 @@ from collections import Counter
 class Solution:
     def exist(self, board: List[List[str]], word: str) -> bool:
         cnt = Counter(c for row in board for c in row)
-        if not cnt >= Counter(word):           # 字母数量不够，一定没有路径
+        if Counter(word) - cnt:           # 字母数量不够，一定没有路径
             return False
         if cnt[word[-1]] < cnt[word[0]]:       # 从更稀缺的一端开始搜
             word = word[::-1]
@@ -167,7 +167,7 @@ class Solution:
     def exist(self, board: List[List[str]], word: str) -> bool:
         # 优化一：字母频率预检
         cnt = Counter(c for row in board for c in row)
-        if not cnt >= Counter(word):
+        if Counter(word) - cnt:
             return False
 
         # 优化二：首尾字母优化

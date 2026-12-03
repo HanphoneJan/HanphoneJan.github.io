@@ -57,6 +57,8 @@ class Solution:
                 ans.append(left)  # 找到一个异位词，记录左端点
 
             cnt_s[s[left]] -= 1   # 左端点字母离开窗口
+            if cnt_s[s[left]] == 0:      # 3.9 的 Counter 相等会比较零计数，删掉零键
+                del cnt_s[s[left]]
 
         return ans
 
