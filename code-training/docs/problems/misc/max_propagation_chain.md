@@ -223,14 +223,14 @@ def solve():
     is_key = [False] * N
     for i in range(N):
         xi, yi, _, wi, _ = nodes[i]
-        total_w = wi
+        total_w = wi                 # 自身也计入，题面写的是“含自身”
         for j in range(N):
             if i == j:
                 continue
             xj, yj, _, wj, _ = nodes[j]
             if abs(xi - xj) + abs(yi - yj) <= eps:
                 total_w += wj
-        if total_w >= W_threshold:
+        if total_w >= W_threshold:   # 邻域负载和过线才算关键节点
             is_key[i] = True
 
     key_indices = [i for i in range(N) if is_key[i]]
@@ -248,19 +248,20 @@ def solve():
             xj, yj, tj, _, _ = nodes[j]
             if abs(xi - xj) + abs(yi - yj) <= eps and ti != tj:
                 if ti < tj:
-                    adj[i].append(j)
+                    adj[i].append(j)  # 方向早 → 晚，时间戳相同的两个方向都不连
 
     # 3. 记忆化搜索
     @lru_cache(maxsize=None)
     def dfs(u):
-        best = nodes[u][4]
+        best = nodes[u][4]            # 可以就停在 u，只拿它自己的用户数
         for v in adj[u]:
+            # 也可以走向后继 v，把 v 那条链整条接上
             best = max(best, nodes[u][4] + dfs(v))
         return best
 
     ans = 0
     for u in key_indices:
-        if adj[u]:
+        if adj[u]:                    # 至少有出边才算一条链，孤立节点不计
             ans = max(ans, dfs(u))
     print(ans)
 
@@ -299,7 +300,7 @@ def solve():
     # 1. 关键节点：邻域负载和含自身
     is_key = [False] * N
     for i, (xi, yi, _, wi, _) in enumerate(nodes):
-        total_w = wi
+        total_w = wi                 # 自身先计入，漏了它阈值附近的节点会整批判错
         for j, (xj, yj, _, wj, _) in enumerate(nodes):
             if i != j and abs(xi - xj) + abs(yi - yj) <= eps:
                 total_w += wj
@@ -317,15 +318,15 @@ def solve():
         for v in key_indices:
             xv, yv, tv, _, _ = nodes[v]
             if u != v and tu < tv and abs(xu - xv) + abs(yu - yv) <= eps:
-                adj[u].append(v)
+                adj[u].append(v)     # 时间戳严格递增才连，环自然不存在
 
     # 3. 按时间倒序推 dp：轮到 u 时，所有后继已经算好
     dp = {}
     for u in sorted(key_indices, key=lambda k: nodes[k][2], reverse=True):
-        best = nodes[u][4]
+        best = nodes[u][4]           # 停在 u 自己
         for v in adj[u]:
             best = max(best, nodes[u][4] + dp[v])
-        dp[u] = best
+        dp[u] = best                 # 后继全算完，这里直接落表
 
     print(max((dp[u] for u in key_indices if adj[u]), default=0))
 

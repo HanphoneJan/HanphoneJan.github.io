@@ -51,14 +51,14 @@ date_reviewed: []
 
 ## 解题思路
 
-### 方法一：分析限制
+### 题目限制决定了算法
 
 - 时间复杂度要求 `O(n log n)`：排除冒泡、插入等 `O(n²)` 排序
 - 空间复杂度要求 `O(1)`：排除递归的快速排序和归并排序
 
-对于链表来说，**自底向上的归并排序**可以满足这两个要求。
+对于链表，**自底向上的归并排序**可以满足这两个要求。
 
-### 方法二：归并排序（链表）
+### 解法一：转数组排序
 
 把链表值存入数组，排序后再重建链表：
 
@@ -84,16 +84,55 @@ def sortList(head):
 - 时间复杂度：`O(n log n)`
 - 空间复杂度：`O(n)`（数组 + 新节点）
 
-### 方法三：递归归并排序
+这是最容易写对的一种，代价是额外开一个数组并重建整条链表，进阶级的常数空间要求达不到。
+
+### 解法二：递归归并排序
 
 利用快慢指针找到链表中点，分成两半，递归排序后合并：
+
+```python
+class Solution:
+    def sortList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 只剩 0 或 1 个节点时本身有序，直接交回上层
+        if not head or not head.next:
+            return head
+
+        # 快慢指针找中点：slow 停在左半段的最后一个节点
+        slow, fast = head, head.next
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+
+        # 从中间断开，两半各自排序，互不干扰
+        mid = slow.next
+        slow.next = None
+
+        left = self.sortList(head)
+        right = self.sortList(mid)
+        return self.merge(left, right)
+
+    def merge(self, a: Optional[ListNode], b: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = tail = ListNode()
+        while a and b:
+            # 每次取较小的那个接到尾部；相等时取 a，相对顺序不变
+            if a.val <= b.val:
+                tail.next = a
+                a = a.next
+            else:
+                tail.next = b
+                b = b.next
+            tail = tail.next
+        # 剩下的一整段本身有序，整体接上即可，不必逐个搬运
+        tail.next = a or b
+        return dummy.next
+```
 
 - 时间复杂度：`O(n log n)`
 - 空间复杂度：`O(log n)`（递归栈深度）
 
 这种写法很经典，但空间不满足进阶要求。
 
-### 方法四：自底向上迭代归并
+### 解法三：自底向上迭代归并
 
 不用递归，而是用迭代的方式：
 1. 先计算链表长度 `n`
@@ -102,6 +141,8 @@ def sortList(head):
 4. 直到 `step >= n`
 
 这样就避免了递归栈，空间复杂度为 `O(1)`。
+
+完整实现见「完整代码实现」：`sortList` 按 `step` 扫一轮，`splitList` 负责在指定长度处断链，`mergeTwoLists` 合并两段并带回尾节点，供下一组直接拼接。
 
 ---
 

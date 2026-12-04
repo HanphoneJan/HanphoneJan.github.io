@@ -272,6 +272,7 @@ def solve():
     X = []
     for _ in range(T):
         vals = [float(next(it)) for _ in range(B * D)]
+        # 一个时间步的 B*D 个数按批次切开，每批 D 个特征
         x_t = [vals[i*D:(i+1)*D] for i in range(B)]
         X.append(x_t)
 
@@ -280,9 +281,10 @@ def solve():
     for _ in range(4):
         total = D * H + H * H + H
         row = [float(next(it)) for _ in range(total)]
-        wx = row[:D*H]
-        wh = row[D*H:D*H+H*H]
-        b = row[D*H+H*H:]
+        wx = row[:D*H]                  # 输入权重：D 行 H 列
+        wh = row[D*H:D*H+H*H]           # 隐藏权重：H 行 H 列
+        b = row[D*H+H*H:]               # 偏置：H 个
+        # 切 Wx 时行数是 D、列宽是 H，两个数对调就切不出完整的矩阵
         wx_mat = [wx[i*H:(i+1)*H] for i in range(D)]
         wh_mat = [wh[i*H:(i+1)*H] for i in range(H)]
         b_vec = b
@@ -344,8 +346,8 @@ def solve():
             for h_idx in range(H):
                 h_t[b][h_idx] = o_t[b][h_idx] * tanh(c_t[b][h_idx])
 
-        all_h.append(h_t)
-        h_prev = h_t
+        all_h.append(h_t)   # 收集本步隐藏状态，最后按 t 展平输出
+        h_prev = h_t        # 整个时间步算完才交接，四个门看到的都是同一份旧状态
         c_prev = c_t
 
     # 输出

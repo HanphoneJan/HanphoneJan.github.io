@@ -68,20 +68,22 @@ def evaluate(expr: str) -> int:
 
     def parse_factor() -> int:
         nonlocal i
+        # 一元负号/正号可以出现在数字或括号前，先吃掉再解析后面的因子
+        if expr[i] == '-':
+            i += 1
+            return -parse_factor()
+        if expr[i] == '+':
+            i += 1
+            return parse_factor()
         if expr[i] == '(':          # 括号表达式
             i += 1
             val = parse_expr()
             i += 1                  # 跳过 ')'
             return val
-        # 数字（可能带负号，负号作为一元已在前面处理，这里直接读连续数字）
-        sign = 1
-        if expr[i] == '-':
-            sign = -1
-            i += 1
         start = i
         while i < n and expr[i].isdigit():
             i += 1
-        return sign * int(expr[start:i])
+        return int(expr[start:i])
 
     return parse_expr()
 

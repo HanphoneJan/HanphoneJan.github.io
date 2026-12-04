@@ -116,11 +116,22 @@ for span in div.xpath('.//span[contains(@class,"katex")]'):
 - `## 解题思路` 按 `code-training/AGENTS.md` 的「先读范文，再动笔」：一条线
   （路线声明 → 手法配代码 → 推演用同一套编号 → 边界就地讲），易错点 1–3 条真实可指认项。
   结构拆解见 `.agents/skills/leetcode-processor/exemplars/`（与平台无关，机考题一样适用）。
+- **多种正确解法按平级提供**：每种单独一节，写清思路、代价与适用场景；
+  `## 完整代码实现` 里每种给一个完整版本（H3 标题与思路里的解法名一致），
+  不要只让一种占「完整代码」、其余压成一句。只有**会出错**的启发式才放
+  「为什么不够」或易错点（例如 `P0277` 的「各自取节点最多的最短路」及其反例）。
+  没有第二种正确走法时只写一种，不要硬造。
 - **机考题没有公开题解可参考**，所以更要先自己跑通样例、把边界试出来再写；
   若这题在力扣有同模型（如 P5468 ↔ 410「分割数组的最大值」），可以借那边的讲法当参照，
   但数据范围与代价定义不同，**不能整段搬**。
 - `## 完整代码实现` 必须能逐组跑过官方样例；类接口题（如 `FileLogger`、`Solution`）
   说明接口并保留可运行驱动。
+- **行内注释按 `code-training/AGENTS.md` 的「代码规范 3」与
+  `leetcode-processor/SKILL.md` §2.5 写**：交换、哨兵、状态赋值、下标边界、
+  递归调用、提前 `return`、容器 API（`heappop` / `popleft` / `append`）、
+  位运算都要有一句「为什么 / 这一行在完成什么」。模块开头的 docstring
+  只交代题意与思路，**不能替代逐行注释**；机考题的 DFS/DP 状态转移尤其要写。
+  参考密度：`P5919`、`P4676`（本仓库题解，20 条以上行内注释）。
 
 ## Step 4: Verify
 
@@ -129,6 +140,10 @@ for span in div.xpath('.//span[contains(@class,"katex")]'):
 pnpm check:docs
 pnpm check:runbar P####       # 有可判定样例时
 pnpm quiz:gen && pnpm quiz:merge && pnpm quiz:validate
+
+# 注释覆盖：只用来找「关键行裸奔」的地方，报告是给人看的，不要求清零
+python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py \
+  code-training/docs/problems/codefun2000/<方向>/P####.md --comments
 ```
 
 **不要由每个子代理各跑一次 `pnpm build`。** 构建峰值 4–6GB，多个并行会把
@@ -136,7 +151,8 @@ pnpm quiz:gen && pnpm quiz:merge && pnpm quiz:validate
 `pnpm build` 本身已用 `scripts/build.sh` 的 `flock` 串行，后到的会排队。
 
 注意：`check:docs` 的「样例数」对 stdin/类接口题常显示 0，这是抽取器口径，
-不等于样例不存在；以官方样例手工/脚本对拍为准。
+不等于样例不存在；以官方样例手工/脚本对拍为准。**有多个完整版本时，每个块
+都要单独跑样例/反例**，不能只验第一个块。
 
 ## 选择题
 

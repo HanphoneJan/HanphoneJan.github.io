@@ -55,9 +55,9 @@ date_reviewed: []
 
 这是一个**递归结构**的问题：整棵树的翻转 = 左子树翻转 + 右子树翻转 + 交换左右子树。
 
-### 方法一：递归（原地交换）
+### 解法一：递归复制一棵新树
 
-遍历原树，创建新树，左右子树交换位置。
+遍历原树，创建新树，左右子树交换位置。整棵新树的根就是返回值。
 
 ```python
 def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
@@ -72,11 +72,11 @@ def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
     return new_root
 ```
 
-**为什么不够好**：需要创建新节点，空间复杂度 O(n)。
+**代价**：每个节点都要新建一个对象，空间 O(n)。题目没有禁止新建节点，但原树在这之后仍然存在，多占一份内存。
 
-### 方法二：原地递归
+### 解法二：原地递归
 
-直接修改原树的指针，无需创建新节点。
+直接修改原树的指针，无需创建新节点。完整实现与「完整代码实现」相同，关键在下面的 `left` / `right`：先把两个递归结果都接住，再改指针。
 
 ```python
 def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
@@ -94,9 +94,31 @@ def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
     return root
 ```
 
-### 方法三：递归或迭代
+### 解法三：迭代（队列逐层交换）
 
-递归最简洁，迭代（BFS，Breadth-First Search，广度优先搜索）可以避免栈溢出。
+递归要占 O(h) 的调用栈，深树在 Python 里会撞到默认递归上限。改成队列后，每个节点只出队一次，栈深度变成堆内存：
+
+```python
+from collections import deque
+
+class Solution:
+    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
+        if not root:
+            return None
+        queue = deque([root])
+        while queue:
+            # 出队一个节点，立刻交换它的两个孩子
+            node = queue.popleft()
+            node.left, node.right = node.right, node.left
+            # 按交换后的新指针入队，左右两边都会轮到，先后不影响结果
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        return root
+```
+
+三者都是 O(n) 次访问；区别只在空间花在递归栈、复制出的新树，还是队列上。
 
 ---
 

@@ -53,8 +53,6 @@ date_reviewed: []
 
 ### 方法一：合并排序（思路）
 
-**解法一：合并数组后排序**
-
 ```python
 def findMedianSortedArrays(nums1, nums2):
     merged = sorted(nums1 + nums2)  # 或手动归并
@@ -73,8 +71,6 @@ def findMedianSortedArrays(nums1, nums2):
 ---
 
 ### 方法二：不真合并，只找中位数
-
-**解法二：双指针遍历**
 
 既然数组已经有序，我们可以用双指针"虚拟合并"，只需要遍历到中位数位置即可。
 
@@ -195,6 +191,8 @@ i + j = (m + n + 1) // 2   # 使用 // 是整数除法
 | `j == n` | `nums2` 全部在左边 | `nums2_right = +∞` |
 
 使用 `±∞` 可以统一代码，避免大量 if-else。
+
+完整实现见「完整代码实现」：在较短的 `nums1` 上对切点 `i` 二分（范围 `[0, m]`），`j` 由 `i` 算出；每次按 `nums1_left > nums2_right` 决定往左还是往右收，边界用 `±inf` 统一成一种写法。
 
 ---
 

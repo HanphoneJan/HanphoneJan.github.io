@@ -49,7 +49,7 @@ date_reviewed: []
 
 因此，第 k 小的元素 = 中序遍历的第 k 个元素。
 
-### 方法一：中序遍历（循环） - 中序遍历转数组
+### 解法一：中序遍历转数组
 
 遍历完整棵树，将中序结果存入数组，返回第 k-1 个元素。
 
@@ -70,9 +70,9 @@ def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:
     return result[k - 1]
 ```
 
-**为什么不够好**：需要 O(n) 空间，且遍历完整棵树。
+**代价**：需要 O(n) 额外空间，而且即使 k 很小也要走完整棵树。
 
-### 方法二：提前终止
+### 解法二：提前终止
 
 不需要遍历完整棵树，找到第 k 个就可以停止。
 
@@ -102,9 +102,34 @@ def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:
     return self.result
 ```
 
-### 方法三：迭代中序遍历
+### 解法三：迭代中序遍历
 
-使用栈模拟递归，找到第 k 个就停止，避免递归栈开销。
+使用栈模拟递归，找到第 k 个就停止，避免递归栈开销。栈里放的始终是「从根一路向左没访问过」的节点，弹出即访问，正好是中序顺序。
+
+```python
+class Solution:
+    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:
+        stack = []
+        node = root
+
+        while True:
+            # 一路向左压栈，栈顶就是当前子树里还没访问的最左节点
+            while node:
+                stack.append(node)
+                node = node.left
+
+            # 弹出即访问：此时它的左子树已经全部数过
+            node = stack.pop()
+            k -= 1
+            if k == 0:
+                # 数到第 k 个，直接返回，右子树不用再看
+                return node.val
+
+            # 根访问完，接下来该走右子树；右子树为空时下一轮直接弹栈
+            node = node.right
+```
+
+每轮只压入一条左链、弹出一个节点，最多走 `h + k` 步；栈最深为树高 `h`，所以空间是 `O(h)` 而不是递归版的调用栈。
 
 ---
 

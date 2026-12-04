@@ -49,9 +49,9 @@ date_reviewed: []
 
 即：`answer[i] = nums[0] * ... * nums[i-1] * nums[i+1] * ... * nums[n-1]`
 
-### 方法一：前缀积和后缀积（推荐）
+### 先想到的做法：每个位置重新乘一遍
 
-对于每个位置，遍历其他所有位置计算乘积。
+对每个位置，遍历其他所有位置计算乘积。这版结果是对的，但 O(n²) 过不了 10^5 的数据规模，只作对照。
 
 ```python
 def productExceptSelf(self, nums: List[int]) -> List[int]:
@@ -68,13 +68,13 @@ def productExceptSelf(self, nums: List[int]) -> List[int]:
 
 **为什么不够好**：时间复杂度 O(n²)。
 
-### 方法二：使用除法
+### 为什么不能用除法
 
 先计算所有元素的乘积，然后 `answer[i] = total / nums[i]`。
 
 **为什么不行**：题目明确要求不能使用除法，且当 `nums[i] = 0` 时无法处理。
 
-### 方法三：前后缀分解
+### 解法：前后缀分解
 
 **关键观察**：
 ```
@@ -82,7 +82,27 @@ answer[i] = (nums[0] * ... * nums[i-1]) * (nums[i+1] * ... * nums[n-1])
           = 前缀积[i] * 后缀积[i]
 ```
 
-先计算前缀积和后缀积，然后相乘得到结果。
+最直观的写法是开两个数组，先分别把前缀积和后缀积算出来，再逐位相乘：
+
+```python
+from typing import List
+
+class Solution:
+    def productExceptSelf(self, nums: List[int]) -> List[int]:
+        n = len(nums)
+        pre = [1] * n   # pre[i] = nums[0] * ... * nums[i-1]
+        suf = [1] * n   # suf[i] = nums[i+1] * ... * nums[n-1]
+        # 从左往右：当前格的前缀积 = 前一格前缀积再乘上前一格的值
+        for i in range(1, n):
+            pre[i] = pre[i - 1] * nums[i - 1]
+        # 从右往左：当前格的后缀积 = 后一格后缀积再乘上后一格的值
+        for i in range(n - 2, -1, -1):
+            suf[i] = suf[i + 1] * nums[i + 1]
+        # 两段在 i 处接上，正好跳过 nums[i]
+        return [pre[i] * suf[i] for i in range(n)]
+```
+
+把 `suf` 直接写进 `answer`、把 `pre` 换成一个滚动变量，就得到「完整代码实现」里的 O(1) 额外空间版本：先倒着把后缀积填进 `answer`，再从左往右边乘前缀积边更新 `pre`。
 
 ---
 
@@ -164,8 +184,8 @@ class Solution:
 
 | 解法 | 时间复杂度 | 空间复杂度 | 说明 |
 |------|-----------|-----------|------|
-| 暴力 | O(n²) | O(1) | 双重循环 |
-| 除法 | O(n) | O(1) | 题目不允许 |
+| 逐位置重乘 | O(n²) | O(1) | 双重循环，规模一大就超时 |
+| 除法（题目禁止） | O(n) | O(1) | 题目明确不允许 |
 | 前后缀数组 | O(n) | O(n) | 题目允许额外空间，一趟前缀一趟后缀 |
 | 优化前后缀（最优） | O(n) | O(1) | 一趟前缀一趟后缀，只用一个数记前缀积 |
 

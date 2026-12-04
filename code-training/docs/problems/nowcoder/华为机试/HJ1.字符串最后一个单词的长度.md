@@ -70,33 +70,17 @@ Hello World
 
 ## 解题思路
 
-### 第一步：理解问题本质
+### 这题其实只有两种切法
 
-题目要求找到字符串中"最后一个单词"的长度。单词由空格分隔，末尾可能有空格。这意味着：
-- 需要先去除末尾空格，再找到最后一个单词
-- 或者直接从末尾开始遍历，跳过末尾空格，统计最后一个单词的字符数
+答案就是「去掉末尾空白后，最后一个空格后面的字符数」。两条路都成立：先用 `split()` 把单词切成列表取最后一个，或者从末尾往回数。前者代码最短，后者不建列表；两种都能直接提交，按是否需要 O(1) 额外空间来选。
 
-### 第二步：暴力解法
+### 解法一：从末尾往前数
 
-使用 `split()` 方法分割字符串，取最后一个元素：
-
-```python
-def last_word_split(line):
-    # split() 不传参数，会自动按连续空白切分并丢掉首尾空格
-    words = line.split()
-    # 全空格输入会得到空列表，这时直接返回 0，避免 words[-1] 报错
-    return len(words[-1]) if words else 0
-```
-
-**问题**：`split()` 会创建所有单词的列表，空间复杂度 O(n)，且需要扫描整个字符串。
-
-### 第三步：优化解法 —— 逆向遍历
-
-从字符串末尾开始遍历，跳过末尾空格，遇到第一个空格时停止计数：
+先 `strip()` 掉首尾空白，再从最后一个字符往前扫。最后一个单词一定贴着字符串末尾，所以不用找它的起点，往前数到第一个空格就停。
 
 ```python
 def last_word(line):
-    line = line.strip()  # 去除首尾空格
+    line = line.strip()  # 去掉末尾（以及开头）的空白
     # count 记录已经数到的字符数，最后就是答案
     count = 0
     # 从最后一个字符往前扫：先数单词，遇到空格就说明单词已经数完
@@ -107,18 +91,34 @@ def last_word(line):
     return count
 ```
 
-**优势**：不需要创建额外的列表，空间复杂度 O(1)。
+不建列表，额外空间 O(1)。这是页面「跑样例」用的入口，完整实现见「完整代码实现」的解法一。
+
+### 解法二：切分后取最后一个单词
+
+`str.split()` 不带参数时按任意一段空白切分，并自动丢掉首尾空白，所以 `"   fly me   to   the moon  "` 直接得到 `['fly', 'me', 'to', 'the', 'moon']`，取 `words[-1]` 的长度即可。全空格输入会得到空列表，`words[-1]` 会抛索引错误，所以要先判空。
+
+```python
+def last_word_split(line):
+    # split() 不传参数，会自动按连续空白切分并丢掉首尾空格
+    words = line.split()
+    # 全空格输入会得到空列表，这时直接返回 0，避免 words[-1] 报错
+    return len(words[-1]) if words else 0
+```
+
+代价是额外占用 O(n) 的单词列表，换来的是连续空格、首尾空格都不用自己处理。完整实现见「完整代码实现」的解法二。
 
 ---
 
 ## 完整代码实现
+
+### 解法一：从末尾往前数
 
 ```python
 import sys
 
 
 def last_word(line: str) -> int:
-    """计算字符串最后一个单词的长度（逆向遍历法，最优）"""
+    """先去掉首尾空白，再从末尾往前数到第一个空格"""
     if not line:
         return 0
 
@@ -134,15 +134,26 @@ def last_word(line: str) -> int:
     return count
 
 
+if __name__ == "__main__":
+    for line in sys.stdin:
+        print(last_word(line))
+```
+
+### 解法二：切分后取最后一个单词
+
+```python
+import sys
+
+
 def last_word_split(line: str) -> int:
-    """使用 split 方法的解法（简洁但空间复杂度较高）"""
+    """用 split 切出所有单词，取最后一个的长度"""
     words = line.split()
     return len(words[-1]) if words else 0
 
 
 if __name__ == "__main__":
     for line in sys.stdin:
-        print(last_word(line))
+        print(last_word_split(line))
 ```
 
 ---
@@ -172,7 +183,7 @@ if __name__ == "__main__":
 | 解法 | 时间复杂度 | 空间复杂度 | 说明 |
 |------|-----------|-----------|------|
 | split 法 | O(n) | O(n) | 创建单词列表，代码最简洁 |
-| 逆向遍历（最优） | O(n) | O(1) | 不切分字符串，只用一个下标 |
+| 逆向遍历（最优） | O(n) | O(1) | 不切分字符串，只从末尾数一遍 |
 
 > n 为字符串长度
 

@@ -293,6 +293,22 @@ CREATE TABLE table_name (
 - 可以添加新注释、改进表达、补充说明，但不能删除原有内容
 - 已有的注释要保留并补充，不能替换
 
+### Comment Key Clauses
+完整 SQL 要能脱离上下文读懂，关键子句上方或同行写一句 `--` 说明：
+
+- `JOIN` 的连接条件（为什么按这个键连、会不会放大行数）；
+- `WHERE` 的过滤与去重（`DISTINCT` / `GROUP BY` 在解决什么）；
+- 窗口函数的 `PARTITION BY`、`ORDER BY` 与帧范围；
+- `CASE` 的每个分支、聚合与 `HAVING` 的阈值。
+
+写「为什么这样连 / 这样筛 / 这样排」，不要复述 `SELECT` 列清单。解释不能只写
+在 SQL 代码块后面的小节里。SQL 检查器不解析 `--` 注释，这一条靠人自查。
+
+### 多种解法平级
+同一查询有多个正确写法（窗口函数 vs 自连接、CTE vs 子查询）时，每种给完整
+SQL 与代价对比，不要只让一种占「完整 SQL」、其余一句带过；只有会出错的写法才
+放进易错点。
+
 ### Progressive Teaching
 Always present solutions in order:
 1. **Basic approach** - simplest SQL that works

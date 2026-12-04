@@ -74,6 +74,13 @@ First, read the Python file to understand:
 - Optimization techniques
 - Why fast I/O is needed (if applicable)
 
+**关键行必须有注释。** 和 `leetcode-processor/SKILL.md` §2.5 同一把尺：交换、
+哨兵、状态赋值、下标边界、递归调用、提前 `return`、容器 API（`heappop` /
+`popleft` / `append`）、位运算都要写一句「为什么 / 这一行在完成什么」。
+上面的 docstring 只交代题意、输入输出与整体思路，**不能替代逐行注释**；
+ACM 题的输入解析、多测循环、DP 转移和剪枝条件尤其要写。纯机械推进
+（`i += 1`、游标右移）可以一组一条，单独的 `return True/False`、import 不写。
+
 **Example structure:**
 
 ```python
@@ -188,6 +195,11 @@ ACM 题解文档位于 `docs/problems/<platform>/<path>/`，路径映射规则�
 - 文档：`code-training/docs/problems/misc/max_propagation_chain.md`
 
 **Document structure (follow exactly):**
+
+> 同一道题有**真正不同且正确**的解法时（另一种 DP、Floyd vs Dijkstra），
+> 每种单独起一节，写清思路、代价与适用场景，再给对应的完整代码或关键片段；
+> 会出错的启发式放「为什么不够」。没有第二种正确走法时只写一种，不要硬造
+> 「暴力」凑数。
 
 ```markdown
 ---
@@ -328,6 +340,12 @@ date_reviewed: []
 > 写之前先读 `code-training/AGENTS.md` 的「先读范文，再动笔」与原则 5、6；那是题解
 > 写作的事实来源。结构拆解见 `.agents/skills/leetcode-processor/exemplars/`（与平台无关）。
 
+写完跑一遍注释覆盖检查，报告供人判断、不要求候选行清零：
+
+```bash
+python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py <本篇 md> --comments
+```
+
 ## Key Principles
 
 ### Preserve Original Code (CRITICAL)
@@ -346,7 +364,8 @@ date_reviewed: []
 ### Progressive Teaching
 **「Naive → Optimal」是内容清单，不是标题清单。** 只有解法阶梯真实存在的题才写
 暴力/优化/最优三级；纯模拟、一次贪心的题直写分析与实现，**不要硬造暴力解再否定它**
-——那读起来是框子不是思路。无论走不走阶梯，以下内容必须落在纸面上：
+——那读起来是框子不是思路。有多个正确解法时，平级成节，各给完整代码与代价，
+不要硬选一个当「最优」。无论走不走阶梯，以下内容必须落在纸面上：
 
 1. 输出到底是什么、判定标准是什么（输出里的「小机关」——次级最优化、
    字典序、输出成本——决定 DP 状态要长什么样，必须先讲）；

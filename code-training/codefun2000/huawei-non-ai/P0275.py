@@ -38,12 +38,14 @@ def solve():
     if not data:
         return
 
+    # 官方输入先给服务器数 p，再给作业数 q。
     p, q = data[0], data[1]
-    jobs = data[2:2 + q]
+    jobs = data[2:2 + q]  # 其余 q 个整数是每项作业的时长
     if not jobs:
         print(0)
         return
 
+    # 从大到小排序：大作业更难安排，搜索时先处理。
     jobs.sort(reverse=True)
     total = sum(jobs)
 
@@ -55,20 +57,25 @@ def solve():
         loads[k] += w
     best = max(loads)
 
+    # 下界：最长作业至少占满一台，总时长均摊到 p 台也不会更少。
     lower = max(jobs[0], (total + p - 1) // p)
     if best == lower:
+        # 上界已经碰到下界，不存在更优的分配。
         print(best)
         return
 
     loads = [0] * p
+    # 作业已按降序排好，最后一项就是最小的作业。
     smallest = jobs[-1]
 
     def dfs(i, cur_max):
         nonlocal best
 
+        # 当前最大负载已经不优于已知答案，往下只会更差。
         if cur_max >= best:
             return
         if i == q:
+            # 所有作业分配完，得到一个更优的完整方案。
             best = cur_max
             return
 
@@ -79,17 +86,22 @@ def solve():
         waste = 0
         for x in loads:
             if x > T:
+                # 已有服务器超过目标容量 T，这个目标本身就不成立。
                 return
             free = T - x
             if free < smallest:
+                # 剩下的空闲放不下任何作业，这部分容量注定浪费。
                 waste += free
         if waste > p * T - total:
+            # 浪费总量超过全部空闲容量，说明容量分不出去了。
             return
 
         w = jobs[i]
+        # 当前负载相同的服务器只试一台，其余等价。
         seen = set()
         for k in sorted(range(p), key=lambda x: loads[x]):
             if loads[k] + w >= best:
+                # 放进去也追平不了已知答案，剪掉。
                 continue
             if loads[k] in seen:
                 continue
@@ -97,9 +109,11 @@ def solve():
 
             loads[k] += w
             dfs(i + 1, max(cur_max, loads[k]))
+            # 回溯：撤销这次分配，换下一台服务器。
             loads[k] -= w
 
             if best == lower:
+                # 碰到理论下界，后面的分支不用再看。
                 return
 
     dfs(0, 0)

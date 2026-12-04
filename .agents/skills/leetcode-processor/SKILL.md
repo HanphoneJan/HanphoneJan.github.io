@@ -62,7 +62,7 @@ pnpm solutions:fetch number-of-islands --limit 3 --out /tmp/islands.md
 脚本按**赞数**取前三篇（一页最多 30 条，本地排序；赞数 < 20 的会标「只当线索」）。读完先写三行，再动笔：
 
 1. **共识**：三篇都在用的那个手法/锚（例如都把它讲成「窗口的进与出」）→ 这就是主线。
-2. **分歧**：同一处的不同写法（开区间 vs 闭区间二分；标记放在递归前还是后）→ 选能跑过官方样例的，其余最多在「扩展思考」里提一句。
+2. **分歧**：同一解法的写法差异（开区间 vs 闭区间二分；标记放在递归前还是后）→ 选能跑过官方样例的讲透。**真正不同的正确解法**（Floyd vs Dijkstra、另一种 DP）→ 平级成节，各自给思路、代价与完整代码，不要硬选一个当主线；只有会出错的启发式才放「为什么不够」。
 3. **它们都没讲的那个点**：往往就是你这篇的增量（也可能是这题的坑）。
 
 **不照抄。** 读三篇是为了确认这类题的标准讲法和边界在哪一句里交代，代码要自己写、自己跑样例。票数低的（< 20）只当线索，不当范文。
@@ -133,11 +133,13 @@ class Solution:
 机械复查：
 
 ```bash
-python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py code-training/docs/patterns
+# 算法模式页（整个目录）
 python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py code-training/docs/patterns --comments
+# 单篇题解（同样要跑；题解的完整代码块常被漏掉）
+python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py code-training/docs/problems/leetcode/0200_岛屿数量.md --comments
 ```
 
-第一行报「代码前正文太薄、代码后才出现解释」的小节；第二行额外列出没有注释覆盖的候选行。报告是给人看的，逐条确认，不要机械照改。
+第一条命令报「代码前正文太薄、代码后才出现解释」的小节；带 `--comments` 的那条额外列出没有注释覆盖的候选行。报告是给人看的，逐条确认，不要机械照改；判据是「交换、状态赋值、边界、递归、容器 API、位运算不再裸」，不是候选行清零。
 
 ### 3. Add Runnable Test Cases
 
