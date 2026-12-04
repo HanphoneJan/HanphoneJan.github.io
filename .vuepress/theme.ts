@@ -3,6 +3,7 @@ import type { PageInfoType } from 'vuepress-theme-hope'
 import { getDirname, path } from 'vuepress/utils'
 import { BUILD_ID } from './build-id.js'
 import navbar from './navbar.js'
+import { tokenizeSearchText } from './search-tokenize.js'
 import { docsSidebar, trainingSidebar } from './sidebar.js'
 
 const __dirname = getDirname(import.meta.url)
@@ -171,8 +172,14 @@ export default hopeTheme({
      * `code-training/docs/` 两个内容目录。`/tag/*`、`/article/`、`/timeline/`
      * 是标题罗列页，正文就是别的页面的标题，索引进来只是噪音。
      *
-     * 体积：worker 文件约 7.2MB（索引以 zlib + base64 内嵌，正文 250 万字符，
-     * 代码块与 `pre` 不进索引），GitHub Pages 上 gzip 后约 5.4MB。它只在
+     * **中文索引额外补二元组**（`indexOptions.tokenize`，实现与原因见
+     * `.vuepress/search-tokenize.ts`）。`Intl.Segmenter` 会把「可重复读」
+     * 切成 `可 / 重复 / 读`，索引里没有整词，只按单字 AND 会命中大量
+     * 无关页；补完二元组后查询才能按「可重 / 重复 / 复读」匹配。代价是
+     * worker 从约 7.2MB 涨到约 10.8MB。
+     *
+     * 体积：worker 文件约 10.8MB（索引以 zlib + base64 内嵌，正文 250 万字符，
+     * 代码块与 `pre` 不进索引），GitHub Pages 上 gzip 后约 8MB。它只在
      * **打开搜索时**才加载，不进预缓存、不进首屏。`worker` 名字带 `BUILD_ID`，与离线包同一套版本口径：
      * 文件名变了才允许 CacheFirst，同一天 CI 用同一 SHA 重建不会让读者
      * 重下。放在 `assets/` 下，离线包的「共享脚本」板块会自动带上它，
@@ -181,9 +188,15 @@ export default hopeTheme({
     slimsearch: {
       indexContent: true,
       filter: isArchivePage,
+      // Segmenter 词 + 连续中文二元组。查询侧的分流在
+      // `.vuepress/search-tokenize.ts` 的 `splitSearchQuery`，两边必须同一套
+      // 规则，否则「可重复读」的查询词在索引里找不到。
+      indexOptions: {
+        tokenize: tokenizeSearchText,
+      },
       // 关掉输入联想。slimsearch 的 `createSearchWorker()` **每调一次就新建一个
       // Worker**、每个 Worker 都会把索引解压进内存；开着联想时弹窗里会同时有
-      // 「联想」和「结果」两个 Worker，7MB 的索引就要下两遍、解两遍。
+      // 「联想」和「结果」两个 Worker，10MB 的索引就要下两遍、解两遍。
       // 关掉之后只剩结果那一个，输入照样即时出结果。
       suggestion: false,
       worker: `assets/slimsearch.${BUILD_ID}.js`,

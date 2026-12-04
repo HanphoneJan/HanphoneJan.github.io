@@ -11,6 +11,7 @@ import 'register-service-worker'
 import { defineClientConfig } from 'vuepress/client'
 import { defineSearchConfig } from '@vuepress/plugin-slimsearch/client'
 
+import { splitSearchQuery } from './search-tokenize'
 import HomePage from './components/HomePage.vue'
 import CacheSettings from './components/CacheSettings.vue'
 import DifficultyInfo from './components/DifficultyInfo.vue'
@@ -24,21 +25,25 @@ import SnippetBarMount from './components/SnippetBarMount.vue'
 import StarsMount from './components/StarsMount.vue'
 
 /**
- * 搜索（slimsearch）的默认查询语义对中文太宽，这里收两道。
+ * 搜索（slimsearch）的中文口径，收两道。
  *
- * 1. **`combineWith: 'and'`**。默认是 `or`，而客户端用 `Intl.Segmenter` 切词：
- *    「页缓存」被切成「页 / 缓 / 存」三个单字，OR 之下几乎全站都含其中之一
- *    —— 实测 400 页、2788 条命中；AND 之后是 23 页、84 条，排序不变
- *    （「数据库理论」仍排第 3）。只输入一两个字时这个差别尤其明显。
- * 2. **结果上限**。单字查询 AND 也挡不住，全量渲染几千条链接会把弹窗卡住，
- *    所以只留前 20 页、每页前 5 条命中。
+ * 1. **查询按 `.vuepress/search-tokenize.ts` 切**。索引里有连续中文的二元组，
+ *    所以短词被 Segmenter 拆成单字时发二元组（「可重复读」→ 可重/重复/复读），
+ *    更长的查询仍按词（「事务隔离级别」→ 事务/隔离/级别）。默认的纯 Segmenter
+ *    切词把「可重复读」拆成 可/重复/读，AND 之下所有分别出现这三个字的页面
+ *    都会命中 —— 实测 14 页，前面有「开发与兼容」「ARM 处理器」这种无关页。
+ * 2. **`combineWith: 'and'` + 结果上限**。AND 要求所有词同时出现；单字查询
+ *    仍可能命中上千页，所以只留前 20 页、每页前 5 条，避免弹窗卡住。
  *
  * `defineSearchConfig` 是 slimsearch 的客户端接缝：这里设置的 options 会被
- * `useResults` 原样发给 worker（`combineWith` 生效），`resultsFilter` 在客户端
- * 过滤返回结果。`@vuepress/plugin-slimsearch/client` 直接再导出了它。
+ * `useResults` 原样发给 worker（`combineWith` 生效），`querySplitter` 在客户端
+ * 切词，`resultsFilter` 在客户端过滤返回结果。
+ * `@vuepress/plugin-slimsearch/client` 直接再导出了它。
  */
 defineSearchConfig({
   combineWith: 'and',
+  querySplitter: (query: string, lang: string) =>
+    Promise.resolve(splitSearchQuery(query, lang)),
   resultsFilter: (results: Array<{contents: unknown[]}>) =>
     results.slice(0, 20).map((item) => ({
       ...item,

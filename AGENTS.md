@@ -36,7 +36,7 @@ pnpm test:markdown    # 尖括号只转义一次（页面不出现 `&lt;` 字面
 pnpm test:bold        # 正文里不出现字面 `**`（中文标点 / 空格的加粗规则）
 pnpm test:abbr        # 缩写首次出现处必须有英文全称与中文（词表在 scripts/abbr-glossary.mjs）
 pnpm test:math        # 公式口径（KaTeX 可解析 + 公式不写在代码块里）
-pnpm test:search      # 全文搜索口径（worker 是经典脚本 + 正文词能命中）
+pnpm test:search      # 全文搜索口径（经典脚本 + 短词二元组精度 + 长词召回）
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
 pnpm judge:gen       # 从 LeetCodeDataset 生成 LeetCode 题目包（见「代码评测服务」）
 pnpm judge:gen-docs  # 用题面可见样例生成牛客/CodeFun 等题目包
@@ -451,26 +451,43 @@ hope 在 `@media (max-width: $mobile)` 里让代码块全宽的规则是
 IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress` 或
 `plugin-slimsearch`**：降了以后构建、SSR、全部单测照常，只有线上搜索框打不开。
 
+**中文要补二元组。** `Intl.Segmenter` 会把 ICU 不认识的词拆成单字：
+「可重复读」→ `可 / 重复 / 读`，索引里没有整词。只按单字 AND，生产口径
+（`prefix: false`）实测仍命中 14 页，前面有「开发与兼容」「ARM 处理器」。
+所以 `theme.ts` 的 `slimsearch.indexOptions.tokenize` 用
+`.vuepress/search-tokenize.ts` 的 `tokenizeSearchText`：Segmenter 词之外再给
+连续中文补全部二元组。客户端 `querySplitter` 用同一文件的 `splitSearchQuery`
+分流：**≤4 字、被拆出单字、且不含「的 / 了 / 着…」**的中文段发二元组
+（`可重复读` → `可重 重复 复读`），更长的查询仍按词（`事务隔离级别` →
+`事务 隔离 级别`），长词召回不退。改这套规则时索引与查询必须一起改，
+`pnpm test:search` 同时钉两边的切词结果。
+
+**查询历史显示的是切词后的串**：`useResults` 用 `queries.join(' ')` 存历史，
+「可重复读」会显示成「可重 重复 复读」。只影响历史条目的文字，不影响结果。
+
 几个接缝：
 
-- 索引约 **7.2MB**（gzip 后 5.4MB），只在点开搜索时加载；worker 名带
+- 索引约 **10.8MB**（gzip 后约 8MB），只在点开搜索时加载；worker 名带
   `BUILD_ID`、放在 `assets/` 下：文件名不可变才能 `CacheFirst`，放
   `assets/` 是为了让离线包「共享脚本」板块自动带上它（离线可搜）。
 - **worker 的 `request.destination` 是 `worker`，不是 `script`**：
   `theme.ts` 里有一条单独的 SW 路由（桶 `search`，`maxEntries: 2`）。
-  不单独建桶的话每次部署留下的 7MB 旧索引会一直堆在 `assets` 里；
+  不单独建桶的话每次部署留下的 10MB 旧索引会一直堆在 `assets` 里；
   `CacheSettings.vue` 的 `targetCache` / `readCacheKeys` / `pruneStaleAssets`
   要跟这条路由对齐。
-- 客户端在 `.vuepress/client.ts` 用 `defineSearchConfig` 收了查询语义：
-  `combineWith: 'and'`（默认 `or`，中文被切成单字后「页缓存」命中 400 页、
-  2788 条；AND 后 23 页、84 条，排序不变），以及结果截到 20 页 / 每页 5 条。
+- 客户端在 `.vuepress/client.ts` 用 `defineSearchConfig` 收查询语义：
+  `querySplitter: splitSearchQuery`（见上）、`combineWith: 'and'`（默认 `or`
+  太宽：二元组之前「页缓存」在 OR 下 400 页、2788 条；AND 还要配合二元组
+  才够精确），以及结果截到 20 页 / 每页 5 条。
 - `suggestion: false`：`createSearchWorker()` 每调一次就新建一个 Worker、
-  各自解压一份索引；开联想时弹窗里会有两个 Worker，7MB 下两遍。
+  各自解压一份索引；开联想时弹窗里会有两个 Worker，10MB 下两遍。
 - UI 从导航栏输入框变成按钮 + 弹窗（类名是 `vp-search-*`，不是
   `slimsearch-*`），字体在 `styles/index.scss` 里单独设。
 - 回归：`pnpm test:search` 在 Node 里用 `self` shim 跑产物里的 worker，
-  断言「页缓存」命中「数据库理论」的 `text`（正文）而不是标题；
-  worker 变回 ESM 时这里会先报。CI 在 build 之后跑它。
+  断言「页缓存」命中「数据库理论」的 `text`（正文）而不是标题；顺带钉
+  `splitSearchQuery` 的短词/长词分流（「可重复读」的精度、「事务隔离级别」
+  的召回），以及索引里同一个词同时有 Segmenter 词与二元组。worker 变回 ESM
+  时这里会先报。CI 在 build 之后跑它。
 
 ### 已知的取舍
 
@@ -496,8 +513,9 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   的站内点击会先扣下，等初始路由就绪再走 SPA（2.5 秒兜底整页跳转）。首页
   手写的链接必须带 `.html`，否则也不走路由。
 - **离线包在 `/settings.html`**：`offline-manifest.json` 由
-  `plugins/offline-package.ts` 在构建期生成（997 页 + 约 3MB
-  懒加载共享脚本 + 12.9MB 的 Python 运行时 ≈ 149MB；运行时的文件清单与缓存名在
+  `plugins/offline-package.ts` 在构建期生成（1030 页 + 约 13MB
+  懒加载共享脚本（其中 11MB 是搜索索引）+ 12.9MB 的 Python 运行时 +
+  约 43MB 图片 ≈ 207MB；运行时的文件清单与缓存名在
   `src/components/training/pyrunner/runtime-files.ts`，客户端 fetch 拦截与
   设置页共用；两个 `.mjs` 要同时进 `pyodide-runtime-v1` 与 `assets`，
   否则离线跑代码卡在 import 那一步）。清单每条带 sha1 指纹，设置页按指纹做增量；

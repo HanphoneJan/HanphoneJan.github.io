@@ -274,8 +274,21 @@ IIFE**（`(function(){…})()`）才真正能加载。所以现在整套是 core
 
 索引口径与归档一致（`filter: isArchivePage`），只索引 `docs/` 与
 `code-training/docs/`；`/tag/`、`/article/`、`/timeline/` 是标题罗列页，
-索引进去只是噪音。索引约 **7.2MB**（正文 250 万字符，`pre` 不进索引），
-GitHub Pages gzip 后约 5.4MB，**只在点开搜索时加载**，不进预缓存。
+索引进去只是噪音。索引约 **10.8MB**（正文 250 万字符，`pre` 不进索引，
+其中约 2.8MB 是中文二元组），GitHub Pages gzip 后约 8MB，**只在点开搜索时
+加载**，不进预缓存。
+
+**中文索引要补二元组。** `Intl.Segmenter` 会把 ICU 不认识的词拆成单字：
+「可重复读」→ `可 / 重复 / 读`，索引里没有整词，只按单字 AND 仍会命中
+「开发与兼容」「ARM 处理器」这类无关页。`theme.ts` 的
+`slimsearch.indexOptions.tokenize` 因此用 `.vuepress/search-tokenize.ts` 的
+`tokenizeSearchText`：Segmenter 词之外，再给连续中文补全部二元组。客户端
+`querySplitter` 用同一文件的 `splitSearchQuery` 分流：≤4 字且被拆出单字的
+中文段发二元组（`可重复读` → `可重 重复 复读`），更长的查询仍按词
+（`事务隔离级别` → `事务 隔离 级别`），长词召回不退。**索引与查询的规则必须
+一起改**，否则查询词在索引里不存在。查询历史存的是切词后的串
+（`queries.join(' ')`），「可重复读」会显示成「可重 重复 复读」；只影响历史
+条目的文字。
 
 几个不显眼但一改就坏的地方：
 
@@ -285,18 +298,20 @@ GitHub Pages gzip 后约 5.4MB，**只在点开搜索时加载**，不进预缓�
   `/assets/` 条目保留。
 - **worker 请求的 `request.destination` 是 `worker`，不是 `script`**：
   `theme.ts` 里必须有一条单独的 SW 路由（缓存桶 `search`，`maxEntries: 2`）。
-  并进 `assets` 的话旧索引（每次部署一份 7MB）会越堆越多。
+  并进 `assets` 的话旧索引（每次部署一份 10MB）会越堆越多。
 - **客户端用 `defineSearchConfig` 改了查询语义**（`.vuepress/client.ts`）：
-  默认 `combineWith: 'or'`，而中文会被 `Intl.Segmenter` 切成单字，
-  「页缓存」在 OR 下命中 400 页、2788 条；改成 `and` 后是 23 页、84 条，
-  排序不变。另外把结果截到前 20 页、每页 5 条，否则全量渲染会卡住弹窗。
+  `querySplitter: splitSearchQuery`（见上）、`combineWith: 'and'`。默认 `or`
+  太宽（二元组之前「页缓存」在 OR 下命中 400 页、2788 条），AND 之后还要
+  配合二元组才够精确。另外把结果截到前 20 页、每页 5 条，否则全量渲染会
+  卡住弹窗。
 - **`suggestion: false`**：slimsearch 的 `createSearchWorker()` 每调一次就
   新建一个 Worker、各自解压一份索引；开着输入联想时弹窗里会同时存在
-  「联想」「结果」两个 Worker，7MB 下两遍、解两遍。关掉后只剩结果那一个，
+  「联想」「结果」两个 Worker，10MB 下两遍、解两遍。关掉后只剩结果那一个，
   输入照样即时出结果。
 - **回归测试 `pnpm test:search`**：在 Node 里用 `self` shim 真跑产物里的
-  worker，断言「页缓存」命中「数据库理论」的 `text`（正文）而不是标题。
-  worker 变回 ESM 时这里会先报错，不用等线上。
+  worker，断言「页缓存」命中「数据库理论」的 `text`（正文）而不是标题；
+  同时钉 `splitSearchQuery` 的短词/长词分流、`可重复读` 的精度和
+  `事务隔离级别` 的召回。worker 变回 ESM 时这里会先报错，不用等线上。
 
 ### VuePress 2 没有 `vuepress serve`
 
@@ -453,10 +468,10 @@ oxc: { jsx: { runtime: 'automatic' } }
   本地没 `pnpm sync:pyodide` 时这块直接不出现。
   实测（`localhost` 断网、题解页点「▶ 跑样例」）：三组样例全过。
 - **清单是构建期生成的**：`.vuepress/plugins/offline-package.ts` 在
-  `onGenerated` 里写 `offline-manifest.json`（997 页 + 12.9MB
-  运行时 ≈ 149MB，
-  `start` 2 / `stars` 1 / `projects` 1 / `shared` 95 / `pyodide` 5 /
-  `quiz` 1 / `docs` 174 / `training` 571 / `archive` 248）。页面 chunk 名从产物路由表读
+  `onGenerated` 里写 `offline-manifest.json`（1030 页 + 12.9MB
+  运行时 + 约 43MB 图片 ≈ 207MB，
+  `start` 2 / `stars` 1 / `projects` 1 / `shared` 88 / `pyodide` 5 /
+  `quiz` 1 / `docs` 174 / `training` 590 / `archive` 262）。页面 chunk 名从产物路由表读
   （`assets/app-*.js` 里的
   `` [`/路径`,{loader:()=>import(`./xxx.js`)``），**不能靠猜**：`/tag/*`
   这类生成页没有 md 文件，不同目录还有同名 `intro.md`。`sitemap.xml` 少
