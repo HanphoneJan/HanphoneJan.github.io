@@ -17,6 +17,8 @@ Hanphone 的 Github 个人主页 - 基于 **VuePress 2 + vuepress-theme-hope** �
 - **原子化存储**：每道题目独立存档
 - **知识聚合**：按知识点和算法模式组织
 - **双向链接**：题目 ↔ 知识点 ↔ 模式
+- **就地运行**：题解里的样例点「▶ 跑样例」直接在浏览器跑（Pyodide，不依赖后端）；完整代码可提交服务端评测
+- **关键帧图解**：滑动窗口怎么缩、DP 表怎么填、回溯树怎么长，用 4~6 帧静态图跟着正文讲
 - **评论互动**：集成 Giscus 评论
 
 ---
@@ -58,7 +60,7 @@ git push origin main
 ├── docs/                   # 主文档
 ├── code-training/          # 算法训练子项目（独立维护）
 ├── scripts/                # 构建与辅助脚本
-├── static/                 # 静态资源（图片、题库、轨迹、Pyodide）
+├── static/                 # 静态资源（图片、Pyodide 运行时）
 ├── src/                    # React 交互件与孤岛挂载层
 ├── .vuepress/              # VuePress 配置、主题、插件、组件注入
 ├── index.md                # 首页

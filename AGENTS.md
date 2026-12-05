@@ -538,7 +538,7 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   图床。混进站内板块会让「完整可用」永远亮不起来（站内全下完了它仍是 0/N），
   而且它的指纹是 `sha1(url)`，永远判「没变」。改 `offline-shared.ts` 的板块类型
   或 `offline-package.ts` 的 `bucket()` 时把这条带上。
-  下载时按目标桶写进**已有的** `html-v2` / `assets` / `traces` /
+  下载时按目标桶写进**已有的** `html-v2` / `assets` / `images` /
   `search`（搜索索引，见上文「全文搜索」），所以不需要新增 SW 路由。
   清单带构建版本，部署后旧包会被标成「需要更新」并
   删掉上一版遗留的页面 chunk。只下 HTML 也能读（SSR 产物在 HTML 里），但站内
