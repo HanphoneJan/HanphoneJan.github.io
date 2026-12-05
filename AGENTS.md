@@ -14,7 +14,7 @@ the separate site `hanphone.cn`.**
 > 「为什么这么做」**都在 `.vuepress/README.md`。本文件的下半部分（
 > `### Content sources and data flow` 之后）是迁移前写的，凡是提到
 > swizzle / globalData / MDX / `build/` / `trailingSlash` 的地方都属于
-> **Docusaurus 时代的历史记录**；内容管线、关键帧图解、题库、Pyodide
+> **Docusaurus 时代的历史记录**；内容管线、关键帧图解、Pyodide
 > 那些章节描述的是数据与算法本身，现在仍然有效。
 
 ## Commands
@@ -71,11 +71,11 @@ code-training/docs/         # 算法训练：/code-training/**
   paths.ts                  # md 文件 -> 线上 URL（核心：保留旧地址）
   client.ts                 # 全局注册 React 孤岛组件 + 加载自定义样式
   plugins/                  # 构建期插件：permalink / 组件注入 / 分类页 / 离线包清单
-  data/training-data.ts     # 构建期汇总题库、样例、知识图谱
+  data/training-data.ts     # 构建期汇总样例、知识图谱
   markdown/                 # markdown-it 规则（转义尖括号、代码块行数注入）
   components/*.vue          # 首页 HomePage + React 孤岛壳子 + 沉浸阅读 LayoutToggle + 导航图标
   styles/                   # config.scss / palette.scss / index.scss
-src/components/             # 交互件（React：Pyodide 运行条、自测）
+src/components/             # 交互件（React：Pyodide 运行条、代码编辑器）
 src/pages/stars|projects/   # 整页 React 组件（Stars / 项目，通过孤岛挂载）
 src/vuepress/               # React 孤岛的挂载器 + Docusaurus API 替身
 ```
@@ -166,8 +166,8 @@ GitHub Pages 兜住（`X.html` 优先于同名目录）。规则写在 `paths.ts
 
 ### React 孤岛（为什么页面里还有 React）
 
-交互件（Pyodide 运行条、自测题、Stars/Projects）
-是 React 写的，核心逻辑（执行协议、题库校验）与框架无关，
+交互件（Pyodide 运行条、代码编辑器、Stars/Projects）
+是 React 写的，核心逻辑（执行协议、语法诊断）与框架无关，
 只有渲染层是 React。迁移没有把它们重写成 Vue，而是让它们跑在自己的
 React root 里：
 
@@ -186,10 +186,10 @@ React root 里：
 | 位置 | 组件 |
 |---|---|
 | 每个可运行的 python 代码块之后 | `SnippetBarMount` |
-| 正文末尾 | `PatternGraphMount`、`SelfTestMount` |
+| 正文末尾（算法模式页） | `PatternGraphMount` |
 
 数据在构建期算好（`.vuepress/data/training-data.ts`），只有「模式 -> 相关题目」
-这一张表通过 Vite `define` 进客户端；题库按需 `fetch`。
+这一张表通过 Vite `define` 进客户端。
 
 ### 构建期生成的页面
 
@@ -309,9 +309,8 @@ React root 里：
 
 页脚那行 `最近更新` 来自 hope 自带的 `@vuepress/plugin-git`，默认只对
 **页面 md** 跑 `git log --follow`。但站上一批页面的正文并不在 md 里：
-`settings.md` 只有 12 行、整页是 `<CacheSettings />`；自测题来自
-`static/quiz/bank.json` 里的那几条。只认 md 的后果是设置页在离线包改了
-十几轮之后仍显示 10/26 —— 这个时间会从
+`settings.md` 只有 12 行、整页是 `<CacheSettings />`。只认 md 的后果是设置页
+在离线包改了十几轮之后仍显示 10/26 —— 这个时间会从
 「内容什么时候变过」退化成「壳文件什么时候被碰过」。
 
 `.vuepress/updated-time.ts` + `.vuepress/plugins/page-updated.ts` 把它补成
@@ -320,26 +319,18 @@ React root 里：
 | 依赖 | 怎么进来 |
 |---|---|
 | md 里手写的组件（`<CacheSettings />`） | `extendsPageOptions` 写 frontmatter 的 `gitInclude`；组件按相对 import 递归展开 |
-| 自测题库条目 | `git blame --line-porcelain` 一次，按条目占的行区间取 max |
+| 正文里引用的本地图片 | 同上，一并写进 `gitInclude` |
 
 几个别改的地方：
 
 - **`gitInclude` 必须在 `extendsPageOptions` 里写**：页面对象创建时
   `@vuepress/plugin-git` 的 `extendsPage` 就会读它，晚一步就来不及。
-- **题库不能按整份 `bank.json` 算一个时间**：529 条题共用一个文件，按文件算
-  会让新加一道题把另外一百多篇题解的日期一起跳到今天。所以按行 blame；
-  一次 blame 覆盖全文（6 千行 <100ms），**不要**每条题各起一次进程。
-- **自动注入的渲染管线不算依赖**（运行条、自测渲染、主题样式），
+- **自动注入的渲染管线不算依赖**（运行条、主题样式），
   模式页「相关题目」里那些别的题解也不算：改一次就让几百页同时「今天更新」，
   真正的变更反而被淹掉。口径与例外写在 `.vuepress/updated-time.ts` 文件头。
-- **`pnpm start` 里页脚没有这个时间**：hope 只在构建时挂
-  `@vuepress/plugin-git`，开发服务器下 `page.data.git` 是空的。所以
-  `page-updated` 的 `onInitialized` 只在 `app.env.isBuild` 时写题库时间 ——
-  dev 下一旦有 `updatedTime`，hope 的 `PageMeta` 会去读没有注入的
-  `latestUpdateAt`，整页白屏。不是坏了，用 `pnpm build` 看。
-- **浅克隆会毁掉题库那一路**：blame 拿不到历史时所有条目都算同一次提交，
-  `fetch-depth: 0` 又多一个必须。
-- 改口径后跑 `pnpm test:updated`（9 项：组件 / 关键帧图 / 题库行区间 /
+- **浅克隆会让所有页面挤在同一天**：两个部署 workflow 都必须是
+  `fetch-depth: 0`。
+- 改口径后跑 `pnpm test:updated`（7 项：组件 / 关键帧图 / 本地图片 /
   设置页依赖确实比 `settings.md` 新……）。
 
 ### 外观（首页 / 字体 / 沉浸阅读）
@@ -349,7 +340,7 @@ React root 里：
   CSS Module）。**不要改回 React 孤岛**：React 要等 app bundle 下载并执行完
   才在 `onMounted` 里挂载，首屏（尤其慢网络）只剩导航栏，看起来像首页没加载。
   现在标题、入口卡片、数字条都在 SSR 产物里；数字仍来自注入的
-  `doc-permalinks` / `visualizers` / `self-test` 清单，构建期真算。
+  `doc-permalinks` 清单，构建期真算。
   `index.md` 只留 `home: true` + `<HomePage />`，主题 hero 用 CSS 藏掉。
 - 字体与 JavaGuide 同一套思路（`palette.scss` 的 `$vp-font`，纯系统字体、
   衬线优先），>=960px 根字号 17px；导航栏阴影压到几乎不可见。
@@ -547,7 +538,7 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   图床。混进站内板块会让「完整可用」永远亮不起来（站内全下完了它仍是 0/N），
   而且它的指纹是 `sha1(url)`，永远判「没变」。改 `offline-shared.ts` 的板块类型
   或 `offline-package.ts` 的 `bucket()` 时把这条带上。
-  下载时按目标桶写进**已有的** `html-v2` / `assets` / `traces` / `quiz` /
+  下载时按目标桶写进**已有的** `html-v2` / `assets` / `traces` /
   `search`（搜索索引，见上文「全文搜索」），所以不需要新增 SW 路由。
   清单带构建版本，部署后旧包会被标成「需要更新」并
   删掉上一版遗留的页面 chunk。只下 HTML 也能读（SSR 产物在 HTML 里），但站内
@@ -563,7 +554,7 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
 ## 历史记录（Docusaurus 时代）
 
 以下内容写于 2026-10 迁移之前。**提到 Docusaurus 专有机制的地方已经不适用**，
-但其中关于内容管线、题库出题、Pyodide 执行协议的记录仍然有效，
+但其中关于内容管线、Pyodide 执行协议的记录仍然有效，
 是迁移时逐条对照过的依据。
 
 ### Content sources and data flow
@@ -575,10 +566,8 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
 - **CodeFun2000 华为 Pull**: Use `.agents/skills/codefun-processor/SKILL.md`. Start with `pnpm codefun:recent` (reads the `groups` date index, skips mocks and choice questions), not the `/contest` page. Two things are easy to get wrong:
   - **`/new-p/P####` is the public statement page；`/p/P####` 是登录受限的 IDE 页面**。后者在未登录时 `problem_content` 为空，不能据此判断题目要会员；完整题面在 `div#content-ZhContent`。
   - 「最近场次」看题库分组的 `groups`（日期 + 方向 + pids），不要只看 `/contest` 的模拟赛。选择题（`title: "选择题"`）不生成题解。
-- **自测题库** (`static/quiz/bank.json`): 主动回忆题，加在题解正文末尾。`plugins/self-test/index.ts` 只把「哪些题解有题」的清单放进 globalData，`src/theme/DocItem/Layout/index.tsx`（已 swizzle）在正文末尾渲染 `<SelfTest>`，题目数据由组件在用户点开时 fetch。**题解 md 一行都不用改** —— 题库是唯一事实来源。详见「自测题库」小节。
 - **知识图谱（题解 → 算法模式）** (`plugins/pattern-graph/index.ts`): 题解 frontmatter 的 `patterns` 是「题解 → 算法模式文档」的边，由 `scripts/gen-patterns.js`（`pnpm patterns:gen`）从 `tags` 机械推导（映射表在脚本里，`.agents/skills/leetcode-processor/SKILL.md` 有一份同步的）。插件在 `allContentLoaded` 里用 docs 插件给出的 `source`/`permalink`/`frontMatter` 建**反向索引**（pattern 文档 → 题目列表），只把标题/链接/难度发进 globalData；`src/components/training/pattern-graph/` 由已 swizzle 的 `DocItem/Layout` 在算法模式页末尾渲染「相关题目」，**md 一行都不用改**。改了题解 `tags` 后跑一次 `pnpm patterns:gen`。详见「知识图谱」小节。
 - **关键帧图解（内嵌模式/数据结构文档）**: `static/diagrams/src/*.drawio` 是源文件，导出成 `static/diagrams/*.png` 由正文引用。2026-12 之前还有一层手写 tracer 播放器，已整体删除，原因见「关键帧图解」一节。
-- **文档 permalink 映射** (`plugins/doc-permalinks/index.ts`): 全站 code-training 文档的「md 相对路径 → 真实 permalink」。自测题用它跳转。
 - **静态重定向** (`plugins/static-redirects/index.ts`): 页面搬家后 `postBuild` 写一个 `<meta refresh>` HTML，保住已上线的旧地址。详见「板块根路径与旧地址」。
 
 ### 板块根路径与旧地址
@@ -773,23 +762,6 @@ Minimal Python project (`pyproject.toml`, `uv.lock`) with numpy dependency. The 
 - **slug 差异**：力扣 API 的 `titleSlug`（如 `3sum-closest`）可能与插件生成的文件名 slug（`3-sum-closest`）不一致。文件名以标题匹配为准，新增文件用 API slug。
 - **新题生成的 md 是「结构化占位」**：含题目描述/示例/代码，解题思路留待补充。处理已同步题目的题解时，遵循 `code-training/AGENTS.md` 的撰写规范。
 
-### 自测题库（code-training）
-
-题解末尾的「自测」区块用于**主动回忆**，题库是唯一事实来源。
-
-```bash
-pnpm quiz:gen       # 从「复杂度分析」表格自动生成候选题 -> bank.generated.json
-pnpm quiz:merge     # 合并进 bank.json（自动题来自 generated，人工题保留）
-pnpm quiz:validate  # 校验；有 error 退出非 0
-```
-
-- `static/quiz/bank.generated.json` 是 `quiz:gen` 的产物，**已 gitignore，不要手改**。
-- `static/quiz/bank.json` 是正式题库，**要提交**。
-- `quiz:validate` 会**交叉校验答案**：凡 `source` 指向某个小节的题，都去题解
-  对应小节里字面核对答案文本，找不到就报错。**改动题解后必须重跑**。
-- 出题规范（含干扰项设计、红线、常见错误）见
-  `.agents/skills/quiz-bank-processor/SKILL.md`。
-
 ### 代码评测服务（judge-server）
 
 题解页的「提交评测」由 `hanphone-blog/judge-server` 提供：Express + PostgreSQL +
@@ -883,39 +855,11 @@ pnpm check:docs      # 顺带校验每个 patterns 路径真的存在
 - **`plugins/pattern-graph`** 在 `allContentLoaded` 里把它做成**反向索引**
   （pattern 文档 → 题目列表）。permalink 必须取 docs 插件给的
   （`0001_two_sum.md` → `/1`、`HJ48.xxx.md` → `/HJ48`），自己拼必错 ——
-  与 `plugins/doc-permalinks` 同一套取法。
-- **渲染接缝和自测一样**：`src/components/training/pattern-graph/` 由已 swizzle 的
-  `DocItem/Layout` 在 `</DocItemContent>` 之后渲染，`## 相关题目` 的 TOC 条目
-  通过 `ExtraTocProvider` 补（md 里没有这个标题）。**md 一行都不用改。**
+  与 `plugins/paths.ts` 的映射同一套取法。
+- **渲染接缝**：`src/components/training/pattern-graph/` 由 `.vuepress/plugins/training.ts`
+  在正文末尾注入 `PatternGraphMount`，`## 相关题目` 的标题与锚点写在组件里
+  （`RELATED_TITLE` / `RELATED_ANCHOR`）。**md 一行都不用改。**
 - 改动**既有**题解的 `tags` 之后记得重跑 `pnpm patterns:gen`；只改正文不用。
-
-### ⚠️ 为什么不用 remark 插件注入 JSX 组件
-
-试过，会被 MDX **静默丢弃**：手写进 mdast 的 `mdxjsEsm` 节点必须自带
-`data.estree` 才会被编译成 import，否则整条语句消失，SSR 直接报
-`Expected component SelfTest to be defined`。要补 estree 就得引 JS 解析器，
-为了一个组件不值得。改在已 swizzle 的 `DocItem/Layout` 里渲染，
-位置等价于「正文末尾」，且 126 篇 md 一行都不用改。
-
-另外两条弯路也记录一下，避免重复踩：
-- **不要用 JSX 属性传 JSON**：`mdxJsxAttributeValueExpression` 同样需要 `estree`，
-  题目数据会被丢弃。
-- **不要 `import` 整份题库**：几百道题会被打进每一个题解页面的 JS bundle。
-  题库放 `static/`，运行时 fetch。
-
-### 自测小节在右侧 TOC 里（别再用 remark 插件做这件事）
-
-TOC 是**构建期**从 mdast 抽标题的，渲染在 `</DocItemContent>` 之后的组件
-天然进不去。做法是 swizzle `DocItem/TOC/{Desktop,Mobile}`（各 20 行），
-由 `DocItem/Layout` 通过 `selftest/toc.tsx` 的 Context 追加一条，
-标题用**显式 id**（`SELF_TEST_ANCHOR`）而不是猜 slug。
-
-**别再尝试用 remark 插件在正文末尾补一个 `## 标题` 节点**（那样 TOC 与锚点
-本来都是白送的，方向更优雅）。实测 Docusaurus 3.9 下自定义 remark 插件
-**根本没被调用** —— 模块顶层、工厂函数、transformer 三层的
-`console.log` 一次都不打印；同时 230 个页面的 SSG 挂在 `useDocTOC`
-（`toc` 读到 `undefined`）。两种 import 写法（本仓库其它插件用的
-`path.join(__dirname, '...index.ts')`）都试过，一样。
 
 ### 关键帧图解（静态图）
 
@@ -1189,11 +1133,10 @@ webpack 打浏览器 bundle 时会连这些分支一起解析。**与体积无�
 
 **新写一篇题解的体检：`pnpm check:docs`（纯 Node、亚秒级）。**
 
-两个功能是从文档**派生**出来的，而且**都不报错**：样例抽不出来 → 页面静默退化成
-「手动填参数」；题库里没这道题 → 没有自测小节。
-新 agent 很容易以为「写完就好了」，而这两个一个都不会自己出现。
+有一个功能是从文档**派生**出来的，而且**不报错**：样例抽不出来 → 页面静默
+退化成「手动填参数」。新 agent 很容易以为「写完就好了」，而它不会自己出现。
 
-每篇 `problems/` 下的题解报三行（运行条样例数 / 有无自测题 / frontmatter），
+每篇 `problems/` 下的题解报两栏（运行条样例数 / frontmatter），
 并把问题分成两级：
 
 - **error**（退出码 1）：只有「新题一定能做对、且会让功能坏掉」的那些 ——

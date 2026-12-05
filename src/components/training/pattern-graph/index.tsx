@@ -18,16 +18,14 @@ import styles from './styles.module.css';
  *
  * ## 为什么渲染在正文之外
  *
- * 与自测同一个接缝（`DocItem/Layout` 的 `</DocItemContent>` 之后）：
- * 这批文档走 `markdown.format: 'detect'`，md 里写 JSX 会被小写成 HTML 标签
- * （见 AGENTS.md「组件注入」一节），所以组件只能挂在已 swizzle 的布局里。
- * 数据来自构建期插件 `pattern-graph` 的 globalData，md 一行都不用改。
+ * 这批文档走 `markdown.format: 'detect'`，md 里写 React 组件会被当成 HTML
+ * 小写标签；所以由 `.vuepress/plugins/training.ts` 在 token 流末尾插
+ * `<PatternGraphMount>`，再由 `.vuepress/components/PatternGraphMount.vue`
+ * 挂到 React root。数据来自构建期注入的 `pattern-graph` 表，md 一行都不用改。
  *
  * ## 为什么标题用显式 id
  *
- * TOC 是构建期从 mdast 抽的，这个组件不在 mdast 里，得由
- * `DocItem/Layout` 通过 `ExtraTocProvider` 补一条 —— 两边用同一个显式 id，
- * 不去猜 `@theme/Heading` 对中文标题生成的 slug。
+ * 锚点写死（`RELATED_ANCHOR`），不去猜 `@theme/Heading` 对中文标题生成的 slug。
  */
 export const RELATED_ANCHOR = 'related-problems';
 

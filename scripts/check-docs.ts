@@ -3,28 +3,26 @@
  *
  * ## 为什么需要它
  *
- * 页面上有两个功能是**从题解文档派生**出来的，而且它们**都不报错**：
+ * 页面上有一个功能是**从题解文档派生**出来的，而且它**不报错**：
  *
  * | 功能 | 数据来源 | 缺了会怎样 |
  * |---|---|---|
  * | 「▶ 跑样例」 | `plugins/py-samples` 抽 `## 完整代码实现` + `## 示例` 的 `输入：`/`输出：` | 样例区空着，退化成「手动填参数」——**没有任何提示** |
- * | 自测题 | `static/quiz/bank.json` 的 `docId`（`pnpm quiz:gen` + `merge` 产出） | 页面上没有自测小节——**没有任何提示** |
  *
  * 扫的目录是 `problems/` 下面递归，不含算法模式 / 数据结构那几页 ——
  * 那几页没有这类从文档派生的功能。
  *
- * 新写一篇题解的 agent 很容易以为「写完就好了」，而这两个功能一个都不会自己出现。
+ * 新写一篇题解的 agent 很容易以为「写完就好了」，而这类派生功能不会自己出现。
  * 这个脚本把「有没有」变成一眼能看的东西。
  *
  * ## 它检查什么
  *
- * 每篇题解（`problems/` 下面递归）报三行：
+ * 每篇题解（`problems/` 下面递归）报两项：
  *
  * 1. **运行条样例数** —— 与 `check-run-bar` 用**同一个抽取函数**，不是另写一套
- * 2. **有无自测题** —— `bank.json` 里有没有这个 `docId`
- * 3. **frontmatter** —— `id/title/platform/difficulty/tags/patterns/date_added`
+ * 2. **frontmatter** —— `id/title/platform/difficulty/tags/patterns/date_added`
  *
- * 第 3 条里 `difficulty` 影响题解页的难度徽标（认不出就不显示）、`patterns`
+ * 第 2 条里 `difficulty` 影响题解页的难度徽标（认不出就不显示）、`patterns`
  * 只影响知识图谱，缺了不会让页面坏掉，但会让复习卡片少信息 ——
  * 所以它们报成 **warn** 而不是 error。
  *
@@ -66,7 +64,6 @@ import {parseDifficulty} from '../src/components/training/difficulty';
 const ROOT = process.cwd();
 const DOCS_ROOT = path.join(ROOT, 'code-training', 'docs');
 const PROBLEMS_ROOT = path.join(DOCS_ROOT, 'problems');
-const BANK = path.join(ROOT, 'static', 'quiz', 'bank.json');
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const quiet = process.argv.includes('--quiet');
@@ -81,7 +78,6 @@ interface Row {
   name: string;
   samples: number;
   hasCode: boolean;
-  hasQuiz: boolean;
   fm: Record<string, boolean>;
   issues: Issue[];
 }
@@ -178,7 +174,7 @@ function section(md: string, title: string): string {
 
 // ============================================================
 
-function inspect(doc: {docId: string; abs: string}, bankDocIds: Set<string>): Row {
+function inspect(doc: {docId: string; abs: string}): Row {
   const md = fs.readFileSync(doc.abs, 'utf8');
   const name = path.basename(doc.docId, '.md');
   const codeSection = section(md, '完整代码实现');
@@ -272,13 +268,7 @@ function inspect(doc: {docId: string; abs: string}, bankDocIds: Set<string>): Ro
     }
   }
 
-  // ── 3. 自测题 ────────────────────────────────────────────────
-  const hasQuiz = bankDocIds.has(doc.docId);
-  if (!hasQuiz) {
-    issues.push({level: 'warn', text: '题库里没有这一篇（`pnpm quiz:gen && pnpm quiz:merge`）'});
-  }
-
-  // ── 4. frontmatter ───────────────────────────────────────────
+  // ── 3. frontmatter ───────────────────────────────────────────
   const {scalars: fmRaw, lists: fmLists} = readFrontMatter(md);
   const fm: Record<string, boolean> = {};
   /**
@@ -338,22 +328,12 @@ function inspect(doc: {docId: string; abs: string}, bankDocIds: Set<string>): Ro
     }
   }
 
-  return {docId: doc.docId, name, samples, hasCode, hasQuiz, fm, issues};
+  return {docId: doc.docId, name, samples, hasCode, fm, issues};
 }
 
 // ============================================================
 
 function main(): void {
-  if (!fs.existsSync(BANK)) {
-    console.error(`找不到题库 ${BANK}`);
-    process.exitCode = 1;
-    return;
-  }
-  const bank = JSON.parse(fs.readFileSync(BANK, 'utf-8')) as {
-    items?: Array<{docId: string}>;
-  };
-  const bankDocIds = new Set((bank.items ?? []).map((i) => i.docId));
-
   const docs = collectProblemDocs().filter(
     (d) => !only.length || only.some((o) => d.docId.includes(o)),
   );
@@ -362,7 +342,7 @@ function main(): void {
   /** SQL 题没有 python 块，运行条不适用，不算它的错 */
   const skipped: string[] = [];
   for (const d of docs) {
-    const row = inspect(d, bankDocIds);
+    const row = inspect(d);
     if (!row.hasCode) {
       skipped.push(row.docId);
       continue;
@@ -374,7 +354,7 @@ function main(): void {
     console.log('题解体检报告\n');
     console.log(
       '文档'.padEnd(46) +
-        '样例  自测  frontmatter',
+        '样例  frontmatter',
     );
     for (const r of rows) {
       const fmOk = r.issues.filter(
@@ -383,7 +363,6 @@ function main(): void {
       console.log(
         r.docId.padEnd(46) +
           String(r.samples).padEnd(6) +
-          (r.hasQuiz ? '✓' : '✗').padEnd(6) +
           (fmOk === 0 ? '✓' : `${fmOk} 处缺`),
       );
     }
@@ -399,7 +378,6 @@ function main(): void {
 
   console.log(`检查 ${rows.length} 篇（有 python 代码的题解）`);
   console.log(`  样例可跑: ${rows.filter((r) => r.samples > 0).length}`);
-  console.log(`  有自测题: ${rows.filter((r) => r.hasQuiz).length}`);
   console.log(`  跳过（无 python 块，多为 SQL 题）: ${skipped.length}`);
   console.log(`  error ${errors.length}｜warn ${warns.length}`);
 

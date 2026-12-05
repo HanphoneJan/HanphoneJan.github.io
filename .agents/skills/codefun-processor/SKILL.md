@@ -139,7 +139,6 @@ for span in div.xpath('.//span[contains(@class,"katex")]'):
 # 每条官方样例逐字节对拍（脚本从 md 抽代码和样例）
 pnpm check:docs
 pnpm check:runbar P####       # 有可判定样例时
-pnpm quiz:gen && pnpm quiz:merge && pnpm quiz:validate
 
 # 注释覆盖：只用来找「关键行裸奔」的地方，报告是给人看的，不要求清零
 python3 .agents/skills/leetcode-processor/scripts/check_doc_structure.py \

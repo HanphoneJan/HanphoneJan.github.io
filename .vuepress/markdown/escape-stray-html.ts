@@ -47,7 +47,7 @@ const ALLOWED_TAGS = new Set([
   'form', 'label', 'input', 'button', 'select', 'option', 'optgroup',
   'textarea', 'fieldset', 'legend',
   // 站内注入的 Vue 组件
-  'clientonly', 'selftestmount', 'patterngraphmount', 'recordedvisualizermount',
+  'clientonly', 'patterngraphmount', 'recordedvisualizermount',
   'snippetbarmount', 'reactmount',
 ])
 

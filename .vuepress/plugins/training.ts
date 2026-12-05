@@ -20,7 +20,6 @@ import { readFrontMatter } from '../paths'
  * |---|---|
  * | 每个可运行的 python 代码块之后 | 运行条（Pyodide） |
  * | 正文末尾 | 相关题目（算法模式页） |
- * | 正文末尾 | 自测题（题解页） |
  *
  * md 一行都不用改 —— 与旧站点同一个承诺。
  */
@@ -45,15 +44,13 @@ export const trainingPlugin = (app: App) => {
     name: 'training-inject',
 
     // 客户端只需要「模式 -> 相关题目」这一张反面表（几十 KB）。
-    // 题库仍然按需 fetch，不进主 bundle。
     define: () => {
       const data = trainingData(sourceDir)
       return {
         __SITE_DATA__: JSON.stringify({
           'pattern-graph': { byPattern: data.byPattern },
-          // 首页要的几个数字。只发清单，不发正文：题库只发 docId。
+          // 首页要的几个数字。只发清单，不发正文。
           'doc-permalinks': {map: data.permalinks},
-          'self-test': {docIds: [...data.selfTest]},
         }),
       }
     },
@@ -175,15 +172,12 @@ export const trainingPlugin = (app: App) => {
 
         state.tokens = output
 
-        // ── 正文末尾：相关题目 / 自测 ──────────────────────────────────
+        // ── 正文末尾：相关题目 ────────────────────────────────────────
         const tail: string[] = []
         if (!hasRelatedHeading && (data.byPattern[docId] ?? []).length > 0) {
           tail.push(
             `<PatternGraphMount doc-id="${escapeAttr(docId)}" />`,
           )
-        }
-        if (data.selfTest.has(docId)) {
-          tail.push(`<SelfTestMount doc-id="${escapeAttr(docId)}" />`)
         }
         for (const html of tail) {
           state.tokens.push(makeHtml(html))

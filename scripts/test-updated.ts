@@ -4,8 +4,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   pageContentFiles,
-  quizEntryRanges,
-  quizEntryUpdatedTimes,
 } from '../.vuepress/updated-time'
 
 /**
@@ -94,32 +92,6 @@ check('所有依赖文件都真实存在', () => {
       assert.ok(fs.existsSync(dep), `${page} -> ${dep} 不存在`)
     }
   }
-})
-
-check('题库条目的行区间覆盖全部条目且不重叠', () => {
-  const text = fs.readFileSync(path.join(root, 'static/quiz/bank.json'), 'utf8')
-  const bank = JSON.parse(text) as {
-    items: Array<{ docId?: string }>
-  }
-  const ranges = quizEntryRanges(text)
-  assert.equal(ranges.length, bank.items.length)
-  for (const [index, range] of ranges.entries()) {
-    assert.equal(range.docId, bank.items[index].docId)
-    assert.ok(range.start >= 1)
-    assert.ok(range.end >= range.start)
-    if (index > 0) assert.ok(range.start > ranges[index - 1].end)
-  }
-})
-
-check('题库更新时间按条目取，不按整份 bank.json', () => {
-  const times = quizEntryUpdatedTimes(root)
-  const first = times.get('problems/leetcode/0001_two_sum.md')
-  assert.ok(first && first > 0, '0001 的自测题要有时间')
-
-  const bankTime = gitTime('static/quiz/bank.json')
-  const docsWithQuiz = [...times.values()]
-  assert.ok(docsWithQuiz.some((time) => time < bankTime), '不能所有页都等于整份文件的时间')
-  assert.ok(docsWithQuiz.every((time) => time <= Date.now()))
 })
 
 check('设置页的依赖时间晚于壳文件 —— 这就是原来停在 10/26 的原因', () => {

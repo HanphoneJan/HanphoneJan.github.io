@@ -20,18 +20,15 @@ import { parseDifficulty } from '../../src/components/training/difficulty'
  *
  * 旧站点这些数据由六个 Docusaurus 插件分别注入 globalData。VuePress 没有
  * 那套 `loadContent / allContentLoaded` 接缝，但**数据本身与框架无关** ——
- * 抽取逻辑（py-samples 的样例解析、题库的清单）原样复用，只是把
+ * 抽取逻辑（py-samples 的样例解析）原样复用，只是把
  * 「怎么发到客户端」换成了「构建期直接注入页面」。
  *
  * 与旧站点同一个取舍：**只发清单，不发正文**。
- * - 自测题：页面只拿到 docId，题目数据在读者点开时 fetch `/quiz/bank.json`
  * - 运行条：样例很小，直接随页面走；代码本来就印在页面上，base64 一份
  */
 export interface TrainingData {
   /** md 相对 code-training/docs 的路径 -> 抽取结果 */
   pySamples: Record<string, PyEntry>
-  /** 有自测题的 md 相对路径 */
-  selfTest: Set<string>
   /** pattern 文档 docId -> 相关题目 */
   byPattern: Record<string, PatternProblem[]>
   /** md 相对路径 -> permalink */
@@ -91,23 +88,6 @@ function buildPySamples(docsRoot: string): Record<string, PyEntry> {
   return entries
 }
 
-function buildSelfTest(sourceDir: string): Set<string> {
-  const bankFile = path.join(sourceDir, 'static/quiz/bank.json')
-  const ids = new Set<string>()
-  if (!fs.existsSync(bankFile)) return ids
-  try {
-    const bank = JSON.parse(fs.readFileSync(bankFile, 'utf8')) as {
-      items?: Array<{ docId?: string }>
-    }
-    for (const item of bank.items ?? []) {
-      if (item.docId) ids.add(item.docId)
-    }
-  } catch {
-    /* 题库坏了不应该阻塞构建，`pnpm quiz:validate` 会单独报 */
-  }
-  return ids
-}
-
 function buildPatternGraph(
   sourceDir: string,
   permalinks: Record<string, string>,
@@ -164,7 +144,6 @@ export function trainingData(sourceDir: string): TrainingData {
   const permalinks = buildPermalinks(sourceDir)
   cached = {
     pySamples: buildPySamples(docsRoot),
-    selfTest: buildSelfTest(sourceDir),
     byPattern: buildPatternGraph(sourceDir, permalinks),
     permalinks,
   }

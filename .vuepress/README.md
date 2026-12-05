@@ -4,7 +4,7 @@
 （主题参照 JavaGuide 的配置）。
 
 这份文档只写**迁移本身**：为什么这么拆、哪些地方一改就坏、还没做完的是什么。
-站点功能（题解、可视化、题库、Pyodide）的说明在根目录 `AGENTS.md`。
+站点功能（题解、可视化、评测、Pyodide）的说明在根目录 `AGENTS.md`。
 
 ## 一眼看懂
 
@@ -69,8 +69,8 @@ problems/nowcoder/华为机试/HJ48.从…节点.md (id: HJ48)  -> /code-trainin
 - **首页**：沿用迁移前 Docusaurus 的设计，但实现是 **Vue SFC 服务端渲染** ——
   `.vuepress/components/HomePage.vue`（样式是原 `index.module.css` 搬过去的
   CSS Module），`index.md` 只留 `home: true` + `<HomePage />`，主题自带的
-  hero 用 CSS 藏掉（首页自带 hero）。统计数字取自注入的 `doc-permalinks` /
-  `visualizers` / `self-test` 三张清单，构建期真算，内容增删会自动跟着变。
+  hero 用 CSS 藏掉（首页自带 hero）。统计数字取自注入的 `doc-permalinks`
+  清单，构建期真算，内容增删会自动跟着变。
   **不要改回 React 孤岛**：实测慢网络下 app bundle 没下载完时，React 版
   首页只显示导航栏，读者会以为「首页内容没加载」；Vue SSR 的内容直接在
   HTML 里，和 JS 无关。
@@ -118,14 +118,14 @@ problems/nowcoder/华为机试/HJ48.从…节点.md (id: HJ48)  -> /code-trainin
 ### 1. 前端交互件：React 孤岛
 
 `src/components/**` 是 React，代码量一万行以上（Pyodide 执行协议、
-题库）。核心逻辑与框架无关，只有渲染层是 React，所以**没有重写**，
+代码编辑器）。核心逻辑与框架无关，只有渲染层是 React，所以**没有重写**，
 而是让它们跑在自己的 React root 里。
 
 ```
 Vue 页面
-  └── <SelfTestMount doc-id="…">        (.vuepress/components/)
-        └── onMounted -> import('src/components/training/selftest/index.tsx')
-              └── createRoot(div).render(<SelfTest … />)
+  └── <SnippetBarMount …>               (.vuepress/components/)
+        └── onMounted -> import('src/components/training/pyrunner/SnippetBar.tsx')
+              └── createRoot(div).render(<SnippetBar … />)
 ```
 
 - 组件源码里的 `@docusaurus/Link`、`@theme/Heading`、`usePluginData`
@@ -149,16 +149,15 @@ Vue 页面
 |---|---|
 | 每个「能跑」的 python 代码块之后 | `SnippetBarMount` |
 | 「完整代码实现」块 | `SnippetBarMount`（额外带 `judge-id`，渲染提交评测） |
-| 正文末尾 | `PatternGraphMount`、`SelfTestMount` |
+| 正文末尾（算法模式页） | `PatternGraphMount` |
 
 `PatternGraphMount` 只在文档**没有自己写** `## 相关题目` 时注入 ——
 现有 11 篇模式页都手写了这一节，所以页面上看到的通常是手写列表，
 不会出现两个同名小节。
 
 数据由 `.vuepress/data/training-data.ts` 在构建期算好：复用旧的
-`plugins/py-samples` 抽取函数、题库清单、`patterns` 反向索引。**只把
-「模式 -> 相关题目」这一张表**用 Vite `define` 注入客户端；题库
-（`/quiz/bank.json`）仍然按需 fetch。
+`plugins/py-samples` 抽取函数、`patterns` 反向索引。**只把
+「模式 -> 相关题目」这一张表**用 Vite `define` 注入客户端。
 
 「完整代码实现」块额外带 `judge-id`（`src/components/training/judge/id.ts` 归一化
 `platform + id`），`SnippetBar` 里的 `JudgePanel` 再按需请求
@@ -217,21 +216,18 @@ frontmatter。**必须在这个钩子做**：blog 插件的 `extendsPage` 读
 
 hope 自带 `@vuepress/plugin-git`，页脚的时间只按**页面 md** 的
 `git log --follow` 算。可站上有相当一批页面的正文不在 md 里：`settings.md`
-整页是 `<CacheSettings />`，自测题来自 `static/quiz/bank.json` 的条目。
+整页是 `<CacheSettings />`。
 
 `.vuepress/updated-time.ts` 算依赖集合，`.vuepress/plugins/page-updated.ts`
-把它接进两条现成的链路：
+把它接进现成的链路：
 
 - **文件依赖** → `extendsPageOptions` 里写 frontmatter 的 `gitInclude`
   （plugin-git 官方开关，会在 `extendsPage` 时合并这些文件的提交历史）。
-- **题库条目** → `onInitialized` 里抬 `page.data.git.updatedTime`。条目不是
-  独立文件，`gitInclude` 表达不了「这几行」；这个钩子在页面数据序列化之前，
-  改了就算数。
 
-依赖口径、为什么不算共享渲染管线、为什么题库要按行 blame，都写在
+依赖口径、为什么不算共享渲染管线，都写在
 `.vuepress/updated-time.ts` 的文件头。改完跑 `pnpm test:updated`。
 
-两个环境上的前提：`fetch-depth: 0`（blame 要完整历史），以及**开发服务器里
+两个环境上的前提：`fetch-depth: 0`（要完整历史），以及**开发服务器里
 页脚不显示这个时间** —— hope 只在构建时挂 git 插件，`pnpm start` 下
 `page.data.git` 为空，不是坏了。
 
@@ -346,7 +342,7 @@ oxc: { jsx: { runtime: 'automatic' } }
   与两张 logo，rc.31 下约 2.8MB）。默认行为会把 600 多个页面 chunk（39MB）全部塞进
   precache，首次安装要下 42MB —— 文档站不需要「一次装完所有页面」。其余资源走
   Workbox 运行时缓存：页面 `NetworkFirst`、JS/CSS `CacheFirst`（文件名带
-  内容哈希，不可变，见下）、图片 `CacheFirst`、题库单独分桶。
+  内容哈希，不可变，见下）、图片 `CacheFirst`。
 - **`generateSWConfig.directoryIndex: 'index.html'` —— 预缓存的 `index.html`
   应答 `/`。** 这一条改过两次，两次的理由都记在这里：
   - 最初是默认值 `'index.html'`：`start_url` 是 `/`，预缓存又是 cache-first，
@@ -444,7 +440,6 @@ oxc: { jsx: { runtime: 'automatic' } }
 | 页面 HTML | `html-v2` | `NetworkFirst`（在线永远是新的，离线回退缓存） |
 | 页面 chunk | `assets` | `CacheFirst`（文件名带内容哈希，不可变） |
 | 共享脚本（懒加载 chunk） | `assets` | 同上 |
-| 自测题库 | `quiz` | `StaleWhileRevalidate` |
 | Python 运行时（Pyodide 12.9MB） | `pyodide-runtime-v1` | 页面内 fetch 拦截（见 `pyrunner/runtime.ts`） |
 
 - **「共享脚本」是必需的，别当成可有可无的 3MB。** 页面 chunk 之外还有一批
@@ -471,7 +466,7 @@ oxc: { jsx: { runtime: 'automatic' } }
   `onGenerated` 里写 `offline-manifest.json`（1030 页 + 12.9MB
   运行时 + 约 43MB 图片 ≈ 207MB，
   `start` 2 / `stars` 1 / `projects` 1 / `shared` 88 / `pyodide` 5 /
-  `quiz` 1 / `docs` 174 / `training` 590 / `archive` 262）。页面 chunk 名从产物路由表读
+  `docs` 174 / `training` 590 / `archive` 262）。页面 chunk 名从产物路由表读
   （`assets/app-*.js` 里的
   `` [`/路径`,{loader:()=>import(`./xxx.js`)``），**不能靠猜**：`/tag/*`
   这类生成页没有 md 文件，不同目录还有同名 `intro.md`。`sitemap.xml` 少

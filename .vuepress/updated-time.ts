@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -12,8 +11,7 @@ import path from 'node:path'
  *
  * - `settings.md` 只有 12 行，整页是 `<CacheSettings />`：离线包的板块、
  *   体积、版本提示全来自组件与插件；
- * - `stars.md` / `projects.md` / `index.md` 同理，正文是 React 孤岛；
- * - 题解的自测题来自 `static/quiz/bank.json` 里那几条。
+ * - `stars.md` / `projects.md` / `index.md` 同理，正文是 React 孤岛。
  *
  * 只认 md 的后果是：11 月把设置页的离线包改了十几轮，页脚还停在 10/26
  * （`settings.md` 从那次之后一个字没动）。也就是说这个时间不是「页面
@@ -27,12 +25,11 @@ import path from 'node:path'
  * 1. 页面 md 自己（由插件负责，这里不返回）；
  * 2. md 里**手写**的组件（`<CacheSettings />`、`<HomePage />`），
  *    以及这些组件按相对路径 import 到的本地文件（递归）；
- * 3. 正文里引用的本地图片（`/img/...` 或相对路径）；
- * 4. 自测题库里属于这一页的条目（按行 blame，见 `quizEntryUpdatedTimes`）。
+ * 3. 正文里引用的本地图片（`/img/...` 或相对路径）。
  *
  * **刻意不包含**的东西：
  *
- * - 自动注入组件的实现（运行条、自测渲染、适配器、主题样式）。那是全站
+ * - 自动注入组件的实现（运行条、适配器、主题样式）。那是全站
  *   共用的渲染管线，改一次会让 600 页全部显示「今天更新」，反而把真正的
  *   内容变更淹掉。
  * - 算法模式页「相关题目」里那些别的题解。它是一张跨页索引，某道题改个
@@ -289,129 +286,4 @@ export function pageContentFiles(sourceDir: string, filePath: string): string[] 
   // md 自己由插件处理；万一被组件 import 绕回来也剔掉
   deps.delete(filePath)
   return [...deps].sort()
-}
-
-// ── 自测题库：按行 blame ──────────────────────────────────────────
-
-export interface QuizEntryRange {
-  docId: string
-  /** 1 起算的行号（闭区间） */
-  start: number
-  /** 1 起算的行号（闭区间） */
-  end: number
-}
-
-/**
- * 题库里每个条目的行区间。
- *
- * `bank.json` 是一个 `{version, items:[...]}` 的对象数组，每条都带
- * `docId`。这里不依赖 2 空格缩进这种格式细节：按 JSON 的括号层级扫描，
- * 记住**顶层 items 里那个对象**的起止行。字符串里的括号会被跳过。
- */
-export function quizEntryRanges(text: string): QuizEntryRange[] {
-  const ranges: QuizEntryRange[] = []
-  let line = 1
-  let depth = 0
-  let inString = false
-  let escaped = false
-  let startChar = -1
-  let startLine = 0
-
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i]
-
-    if (inString) {
-      if (escaped) escaped = false
-      else if (char === '\\') escaped = true
-      else if (char === '"') inString = false
-    } else if (char === '"') {
-      inString = true
-    } else if (char === '{' || char === '[') {
-      // 0 -> 根对象，1 -> items 数组，2 -> 一个条目对象
-      if (char === '{' && depth === 2) {
-        startChar = i
-        startLine = line
-      }
-      depth += 1
-    } else if (char === '}' || char === ']') {
-      if (char === '}' && depth === 3 && startChar >= 0) {
-        const chunk = text.slice(startChar, i + 1)
-        const docId = /"docId"\s*:\s*"([^"]+)"/.exec(chunk)
-        if (docId) ranges.push({ docId: docId[1], start: startLine, end: line })
-        startChar = -1
-      }
-      depth -= 1
-    }
-
-    if (char === '\n') line += 1
-  }
-
-  return ranges
-}
-
-/**
- * 每一行是哪个提交写的：`行号 -> 提交时间（ms）`。
- *
- * 一次 blame 覆盖整个文件（6 千多行，实测 <100ms），再按条目区间取最大值。
- * 不要每条题各跑一次 blame —— 529 次进程调用会把构建多拖几十秒。
- */
-function blameTimes(sourceDir: string, file: string): Map<number, number> {
-  const times = new Map<number, number>()
-  let output: string
-  try {
-    output = execFileSync('git', ['blame', '--line-porcelain', '--', file], {
-      cwd: sourceDir,
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    })
-  } catch {
-    // 没有 git、浅克隆、文件还没提交：退化成「题库不参与」
-    return times
-  }
-
-  let currentLine = 0
-  for (const line of output.split('\n')) {
-    const header = /^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/.exec(line)
-    if (header) {
-      currentLine = Number(header[2])
-      continue
-    }
-    const authorTime = /^author-time (\d+)$/.exec(line)
-    if (authorTime && currentLine > 0) {
-      times.set(currentLine, Number(authorTime[1]) * 1000)
-    }
-  }
-  return times
-}
-
-/**
- * 每篇题解（docId）的自测题最后一次被改动的时间。
- *
- * 一份文件里 500 多条题，各条目的历史不同：新加一道题不应该让另外 176 篇
- * 题解的「最近更新」一起跳到今天。所以按条目占的行区间取 max。
- */
-export function quizEntryUpdatedTimes(sourceDir: string): Map<string, number> {
-  const file = 'static/quiz/bank.json'
-  const absolute = path.join(sourceDir, file)
-  const result = new Map<string, number>()
-  if (!isFile(absolute)) return result
-
-  const ranges = quizEntryRanges(fs.readFileSync(absolute, 'utf8'))
-  if (ranges.length === 0) return result
-  const times = blameTimes(sourceDir, file)
-  if (times.size === 0) return result
-
-  for (const range of ranges) {
-    let newest = 0
-    for (let line = range.start; line <= range.end; line += 1) {
-      const time = times.get(line)
-      if (time && time > newest) newest = time
-    }
-    if (newest === 0) continue
-    const previous = result.get(range.docId) ?? 0
-    if (newest > previous) result.set(range.docId, newest)
-  }
-
-  return result
 }

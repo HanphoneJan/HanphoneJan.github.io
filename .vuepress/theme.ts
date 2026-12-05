@@ -367,12 +367,6 @@ export default hopeTheme({
               fetchOptions: {mode: 'cors', credentials: 'omit'},
             },
           },
-          {
-            // 自测题库：一次下载，全站复用
-            urlPattern: /\/quiz\/.*\.json$/,
-            handler: 'StaleWhileRevalidate' as const,
-            options: {cacheName: 'quiz'},
-          },
         ],
       },
       apple: {

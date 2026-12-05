@@ -10,7 +10,7 @@ import { imageTagsPlugin } from '../markdown/image-tags.js'
  * - 给代码块写下行数，供 `content-visibility` 估算高度（见 code-block-lines.ts）
  * - 给插图挂内容版本、补尺寸、外链补懒加载（见 image-tags.ts）
  *
- * 注入式组件（自测、可视化、运行条）后续也挂在这里。
+ * 注入式组件（可视化、运行条、相关题目）后续也挂在这里。
  */
 export const markdownEnhancePlugin = (app: App) => ({
   name: 'site-markdown-enhance',

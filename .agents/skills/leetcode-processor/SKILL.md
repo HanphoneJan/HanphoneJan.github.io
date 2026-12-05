@@ -547,7 +547,6 @@ if __name__ == "__main__":
 - [ ] **边界与失败方式就地讲**：二分 false 对应收哪侧、递归在哪一行停、标记在递归前还是后
 - [ ] **没有可以整段搬到别篇题解的段落**（套话）
 - [ ] **`## 示例` 每组样例都有 `输入：` / `输出：` 前缀** - 页面「跑样例」靠它抽样例；写不成这两个前缀，功能会**静默消失**（不报错）
-- [ ] **新题跑过 `pnpm quiz:gen && pnpm quiz:merge`** - 自测题库只认 `bank.json` 里有的 `docId`
 - [ ] **Original code is preserved** - user's handwritten code/comments are not deleted
 - [ ] **TreeNode/ListNode 不在提交区域** - 辅助类定义在 `@lcpr-template-start` 和 `@lcpr-template-end` 之间，不在 `@lc code=start` 和 `@lc code=end` 之间
 - [ ] **main 测试代码在文件最后** - `if __name__ == "__main__":` 位于文件末尾，在所有 LeetCode 注释之后
@@ -572,35 +571,21 @@ if __name__ == "__main__":
 
 ### 新增题解的收尾命令（**新题必跑，改既有题不必**）
 
-写完一篇**新**题解，页面上有两个功能是从文档里**派生**出来的，
-它们不会自己出现 —— 必须各跑一条命令，否则那一节就是空的：
+写完一篇**新**题解，页面上的「跑样例」是从文档里**派生**出来的，
+它不会自己出现 —— 必须跑一条命令确认，否则那一节就是空的：
 
 ```bash
-pnpm quiz:gen && pnpm quiz:merge   # 自测题：从「## 复杂度分析」的表格抽单选题
-node scripts/check-docs.ts  # 体检：运行条样例数 / 自测题 / frontmatter
+node scripts/check-docs.ts  # 体检：运行条样例数 / frontmatter
 ```
 
-两条都**不报错**地静默生效，所以「以为做完了」是这里最容易犯的错：
+它**不报错**地静默生效，所以「以为做完了」是这里最容易犯的错：
 
-- **自测题**：`quiz:gen` 从 `## 复杂度分析` 的表格机械抽题，产出候选到
-  `bank.generated.json`；`quiz:merge` 合进 `bank.json`（人工题保留）。
-  `plugins/self-test` 只认 `bank.json` 里有的 `docId`，所以新题不进 bank 就没自测小节。
 - **运行条**：`plugins/py-samples` 自动扫 `problems/**/*.md`，没有额外命令 ——
   但它抽不出样例时同样**不报错**，所以要以 `check-docs.ts` 的报告为准。
 
 > `patterns` / `data-structures` 那两页的图解不归这道流程管：图在
 > `static/diagrams/src/`，正文按 `/diagrams/<slug>.png` 引用 —— 那是文档
 > 加静图，`check-docs.ts` 管不到。
-
-### 题库同步
-
-写完或改动题解后，若该题在 `static/quiz/bank.json` 里已有题目：
-
-- [ ] 复杂度变了 → 同步改 `static/quiz/bank.generated.json`（或直接改 bank.json 的人工题）并跑 `pnpm quiz:merge`
-- [ ] 易错点变了 → 同步更新对应的 judge/single 题
-- [ ] 跑了 `pnpm quiz:validate` 且 0 error
-
-详见 `.agents/skills/quiz-bank-processor/SKILL.md`。
 
 ### 增量维护既有题解
 

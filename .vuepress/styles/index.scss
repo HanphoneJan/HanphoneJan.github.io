@@ -47,7 +47,7 @@ html {
   border-bottom: 1px solid var(--vp-c-divider);
 }
 
-// React 交互件（运行条 / 播放器 / 自测 / 相关题目）的挂载点。
+// React 交互件（运行条 / 代码编辑器 / 相关题目）的挂载点。
 // 组件在客户端挂载，SSR 时这里是个空 div —— 不能给它高度，
 // 否则未挂载前会空出一块。
 .react-mount {

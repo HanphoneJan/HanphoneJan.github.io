@@ -33,7 +33,7 @@ const __dirname = getDirname(import.meta.url)
  * 直接让 VuePress 按文件路径生成 URL 的话，`code-training/docs/problems/...`
  * 会多出一层 `/docs`，力扣题解的 `0001_two_sum` 也不会被压成 `1`。
  * 那意味着**所有已经在线上存在的链接全部 404**（书签、搜索引擎、站内
- * 自测与知识图谱的跳转都指着旧地址）。
+ * 知识图谱的跳转都指着旧地址）。
  *
  * VuePress 的 `extendsPageOptions` 允许在页面创建前改写 `options.path`，
  * 而 `options.path` 优先级最高（见 @vuepress/core 的 resolvePagePath），
@@ -135,10 +135,6 @@ export default defineUserConfig({
             __dirname,
             '../src/vuepress/compat/useDocusaurusContext.ts',
           ),
-          '@docusaurus/plugin-content-docs/client': path.resolve(
-            __dirname,
-            '../src/vuepress/compat/docsClient.ts',
-          ),
           '@docusaurus/BrowserOnly': path.resolve(
             __dirname,
             '../src/vuepress/compat/BrowserOnly.tsx',
@@ -173,7 +169,7 @@ export default defineUserConfig({
 
   theme,
 
-  // 静态资源仍然放在仓库根目录的 static/（图片、题库、Pyodide）
+  // 静态资源仍然放在仓库根目录的 static/（图片、Pyodide）
   public: path.resolve(__dirname, '../static'),
 
   pagePatterns: [

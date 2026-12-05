@@ -23,7 +23,7 @@ type Plugin<T> = any;
  * 为什么走 `allContentLoaded` 而不是读文件：`permalink` 是 docs 插件按
  * numberPrefixParser 等规则算出来的（`0001_two_sum.md` -> `/1`、
  * `HJ48.xxx.md` -> `/HJ48`），自己拼必错。这里直接从加载好的文档对象里取
- * `source` / `permalink` / `frontMatter`，与 `plugins/doc-permalinks` 同一套。
+ * `source` / `permalink` / `frontMatter`。
  *
  * ## 为什么只发题目元信息，不发正文
  *

@@ -281,17 +281,7 @@ export function buildManifest(app: App): OfflineManifest {
     pageCount++
   }
 
-  // 3) 题库 JSON。离线时没有它，题解页的自测就是空的。
-  const publicDir = app.dir.public()
-  const bank = path.join(publicDir, 'quiz', 'bank.json')
-  if (fs.existsSync(bank)) {
-    const section = bucket('quiz')
-    const bytes = sizeOf(bank)
-    section.entries.push(['/quiz/bank.json', null, bytes, 0, hashOf(bank)])
-    section.bytes += bytes
-  }
-
-  // 4) 页面之外被懒加载的脚本（约 3MB）。
+  // 3) 页面之外被懒加载的脚本（约 3MB）。
   //
   // 只下 HTML + 页面 chunk 的话，题解页离线打开是「能读，但运行条/播放器/
   // mermaid/公式全都不出现」—— 那些是**页面 chunk 之外**的懒加载 chunk
@@ -320,11 +310,12 @@ export function buildManifest(app: App): OfflineManifest {
     }
   }
 
-  // 5) Python 运行时（12.9MB）。文件清单与缓存名来自
+  // 4) Python 运行时（12.9MB）。文件清单与缓存名来自
   //    `src/components/training/pyrunner/runtime-files.ts` —— 那是客户端
   //    fetch 拦截、构建期清单、设置页三方共用的唯一口径。
   //    `static/pyodide/` 是 gitignore 的（CI 在 build 前 `node
   //    scripts/fetch-pyodide.js` 现下），本地没同步时这块就不出现。
+  const publicDir = app.dir.public()
   const pyodideDir = path.join(publicDir, 'pyodide')
   const pyodideFiles = PYODIDE_RUNTIME_FILES.filter((name) =>
     fs.existsSync(path.join(pyodideDir, name)),
@@ -388,7 +379,6 @@ export function buildManifest(app: App): OfflineManifest {
     'projects',
     'shared',
     'pyodide',
-    'quiz',
     'images',
     'remote',
     'docs',

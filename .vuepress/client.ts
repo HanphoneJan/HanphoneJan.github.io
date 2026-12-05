@@ -19,7 +19,6 @@ import LayoutToggle from './components/LayoutToggle.vue'
 import NavbarHomeLink from './components/NavbarHomeLink.vue'
 import NavbarSettingsLink from './components/NavbarSettingsLink.vue'
 import PatternGraphMount from './components/PatternGraphMount.vue'
-import SelfTestMount from './components/SelfTestMount.vue'
 import ProjectsMount from './components/ProjectsMount.vue'
 import SnippetBarMount from './components/SnippetBarMount.vue'
 import StarsMount from './components/StarsMount.vue'
@@ -108,7 +107,6 @@ function fixHashScroll(): void {
  */
 export default defineClientConfig({
   enhance({ app, router }) {
-    app.component('SelfTestMount', SelfTestMount)
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
     app.component('StarsMount', StarsMount)

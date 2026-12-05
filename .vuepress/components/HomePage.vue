@@ -7,7 +7,7 @@
           <p :class="$style.subtitle">{{ tagline }}</p>
           <p :class="$style.lead">
             技术文档与算法训练场 —— 静态笔记之外，还放得下可运行的代码、
-            就地展开的关键帧图解，以及看完就忘不了的自测题。
+            就地展开的关键帧图解。
           </p>
           <div :class="$style.buttons">
             <a href="/docs.html" :class="$style.heroButton">开始阅读</a>
@@ -92,10 +92,6 @@ interface DocPermalinkData {
   map: Record<string, string>
 }
 
-interface SelfTestData {
-  docIds: string[]
-}
-
 interface Entry {
   to: string
   icon: string
@@ -160,24 +156,25 @@ const FEATURES: Feature[] = [
     desc: '题解里点一下就能运行样例；完整代码可提交到服务器，用 10~25 个测试点判 AC / WA / TLE。',
   },
   {
-    to: '/code-training/category/题库.html',
-    icon: '🧠',
-    title: '主动回忆自测',
-    desc: '每道题解末尾都有一组自测题，看完解析当场检验自己是不是真的记住了。',
+    to: '/code-training/category/算法模式.html',
+    icon: '🎞',
+    title: '关键帧图解',
+    desc: '滑动窗口怎么缩、DP 表怎么填、回溯树怎么长：算法模式页把过程画成 4~6 帧关键帧，放在讲那一步的正文里，能搜索、能离线看。',
   },
 ]
 
 const docData = usePluginData<DocPermalinkData>('doc-permalinks')
-const selfTestData = usePluginData<SelfTestData>('self-test')
 
 const problemCount = Object.keys(docData?.map ?? {}).filter((key) =>
   key.startsWith('problems/'),
 ).length
-const selfTestCount = selfTestData?.docIds?.length ?? 0
+const patternCount = Object.keys(docData?.map ?? {}).filter((key) =>
+  key.startsWith('patterns/'),
+).length
 
 const stats = [
   { value: problemCount, label: '篇题解' },
-  { value: selfTestCount, label: '篇带自测题' },
+  { value: patternCount, label: '个算法模式' },
 ].filter((stat) => stat.value > 0)
 </script>
 

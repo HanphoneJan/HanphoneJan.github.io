@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 /**
  * 把一个 React 组件挂到 Vue 管着的 DOM 节点上。
  *
- * 站点的交互件（Pyodide 运行条、算法播放器、自测题）是 React 写的，而且
- * 核心逻辑（执行协议、trace adapter、题目校验）与框架无关 —— 只有渲染层
+ * 站点的交互件（Pyodide 运行条、代码编辑器）是 React 写的，而且
+ * 核心逻辑（执行协议、语法诊断）与框架无关 —— 只有渲染层
  * 是 React。与其为了换主题把几万行逻辑重写成 Vue，不如让它们原样跑在
  * 自己的 React root 里：Vue 负责页面骨架，React 负责这几个孤岛。
  *
