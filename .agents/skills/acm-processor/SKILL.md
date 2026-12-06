@@ -198,8 +198,9 @@ ACM 题解文档位于 `docs/problems/<platform>/<path>/`，路径映射规则�
 
 > 同一道题有**真正不同且正确**的解法时（另一种 DP、Floyd vs Dijkstra），
 > 每种单独起一节，写清思路、代价与适用场景，再给对应的完整代码或关键片段；
-> 会出错的启发式放「为什么不够」。没有第二种正确走法时只写一种，不要硬造
-> 「暴力」凑数。
+> 「解题思路」与「完整代码实现」两处的 `### 解法一` / `### 解法二` 用同一个名字，
+> 读者才对得上。会出错的启发式放「为什么不够」。没有第二种正确走法时只写一种，
+> 不要硬造「暴力」凑数。
 
 ```markdown
 ---
@@ -211,8 +212,7 @@ url: [Problem URL]
 tags:
   - [Tag1]
   - [Tag2]
-topics:
-  - ../../topics/[topic].md
+topics: []
 patterns:
   - ../../patterns/[pattern].md
 date_added: [YYYY-MM-DD]
@@ -284,16 +284,28 @@ date_reviewed: []
 [这一节结尾顺手把「失败时往哪边走」说掉（越界、不可行、判 false 之后怎么办），
 不要留给「易错点」回收。]
 
+### [如果存在第二个正确解法：解法二的名字]（配代码）
+[和上面平级：同样写观察、为什么成立、代价与适用场景；不要写成「优化版」。
+只有会出错的启发式才放「为什么不够」]
+
 ### [推演：拿示例走一遍]
 
-[只走一遍，编号与命名跟上面两节一致；行文式推演放这里，别在「示例推演」里再走一遍]
+[只走一遍，编号与命名跟上面各节一致；行文式推演放这里，别在「示例推演」里再走一遍]
 
 ---
 
 ## 完整代码实现
 
+### 解法一：[名字]（只有一种正确解法时可省掉这个 H3）
+
 ```python
 [可直接提交的完整程序，包含输入输出；第一个 python 块是页面运行入口]
+```
+
+### 解法二：[名字]（有第二种正确解法时才写）
+
+```python
+[第二种解法的完整程序]
 ```
 
 ---
@@ -598,6 +610,6 @@ if __name__ == "__main__":
 - [ ] **Test cases include edge cases** (original tests preserved + new ones added)
 - [ ] **Every real method's code follows its explanation** — no "all prose, code at the end" layout
 - [ ] **Only real ladders** — a "暴力→优化→最优" ladder appears only when those methods genuinely exist
-- [ ] **If editing an existing doc, the first python block under `## 完整代码实现` is unchanged**
+- [ ] **If editing an existing doc, the first python block under `## 完整代码实现` still runs the doc's samples** — it is the page's run entry, so inserting a new solution before it moves the entry
 - [ ] **`node scripts/check-docs.ts` reports no error for this doc**, and `pnpm check:runbar <id>` passes when samples are usable
 - [ ] **Complexity table** — only real alternatives; the best row is marked with 「（最优）」 and no other row contains it

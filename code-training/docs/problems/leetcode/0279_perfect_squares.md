@@ -201,8 +201,8 @@ class Solution:
     每个正整数都可以表示为最多 4 个完全平方数的和。
     因此答案只可能是 1, 2, 3, 4。
 
-    时间复杂度: O(n * sqrt(n))
-    空间复杂度: O(n)
+    时间复杂度: O(n * sqrt(n))（两种写法都是）
+    空间复杂度: 记忆化搜索 O(n * sqrt(n))，递推版本 O(n)
     """
 
     def numSquares(self, n: int) -> int:

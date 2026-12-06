@@ -112,30 +112,64 @@ grid = [[0, 0, 0], [0, 0, 0]]
 **思路：** 枚举每个海洋格子，再遍历所有陆地格子，直接计算曼哈顿距离取最小。
 
 ```python
-def maxDistance(self, grid):
-    m, n = len(grid), len(grid[0])
-    # 先把所有陆地坐标收集起来，后面每个海洋格子都要和它们逐个比距离
-    lands = [(i, j) for i in range(m) for j in range(n) if grid[i][j] == 1]
-    # 没有陆地，或全是陆地，都不存在"海洋到陆地"的距离
-    if not lands or len(lands) == m * n:
-        return -1
-    ans = -1
-    for i in range(m):
-        for j in range(n):
-            if grid[i][j] == 0:
-                # 只能上下左右走，最短步数就是行列差之和（曼哈顿距离）
-                d = min(abs(i - x) + abs(j - y) for x, y in lands)
-                ans = max(ans, d)
-    return ans
+class Solution:
+    def maxDistance(self, grid):
+        m, n = len(grid), len(grid[0])
+        # 先把所有陆地坐标收集起来，后面每个海洋格子都要和它们逐个比距离
+        lands = [(i, j) for i in range(m) for j in range(n) if grid[i][j] == 1]
+        # 没有陆地，或全是陆地，都不存在"海洋到陆地"的距离
+        if not lands or len(lands) == m * n:
+            return -1
+        ans = -1
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == 0:
+                    # 只能上下左右走，最短步数就是行列差之和（曼哈顿距离）
+                    d = min(abs(i - x) + abs(j - y) for x, y in lands)
+                    ans = max(ans, d)
+        return ans
 ```
 
 网格里没有障碍，任意两点间的最短步数确实等于行列差之和，所以这份代码的结果是对的 —— 慢在比较次数：每个海洋格子都要扫一遍所有陆地，时间复杂度 **O(m²·n²)**，m=n=100 就是 1 亿次，网格再大完全不可行。
 
-### 为什么还不够：每个海洋各搜一次
+### 另一种量法：每个海洋各搜一次 BFS
 
-把"距离"换成 BFS（Breadth-First Search，广度优先搜索）来量：对每个 `0` 格子做一次 BFS，第一个访问到的 `1` 格子的层数就是它到最近陆地的距离；对所有结果取最大值。
+距离也可以不靠坐标差、直接量出来：对每个 `0` 格子做一次 BFS（Breadth-First Search，广度优先搜索），第一个访问到的 `1` 格子的层数就是它到最近陆地的距离；对所有结果取最大值。
 
-**代价：** 单个 BFS 最坏 O(m·n)，共 O(m·n) 个海洋格子，总复杂度 **O(m²·n²)**，和曼哈顿那版同阶，并没有变快。但它揭示了下面要用的关键点：**BFS 的层数天然等于最短距离**，只要让所有陆地同时起步，就能一次扫完。
+**代价：** 单个 BFS 最坏 O(m·n)，共 O(m·n) 个海洋格子，总复杂度 **O(m²·n²)**，和曼哈顿那版同阶，并没有变快 —— 所以它同样只是一条基线。但它揭示了下面要用的关键点：**BFS 的层数天然等于最短距离**，只要让所有陆地同时起步，就能一次扫完。
+
+```python
+from collections import deque
+
+
+def max_distance_bfs_each(grid):
+    """对每个海洋格子单独 BFS 到最近的陆地；只作基线，大数据会超时。"""
+    m, n = len(grid), len(grid[0])
+    has_land = any(v == 1 for row in grid for v in row)
+    has_water = any(v == 0 for row in grid for v in row)
+    if not has_land or not has_water:
+        return -1
+
+    def bfs(si, sj):
+        q = deque([(si, sj, 0)])
+        seen = {(si, sj)}
+        while q:
+            i, j, d = q.popleft()
+            if grid[i][j] == 1:
+                return d
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ni, nj = i + di, j + dj
+                if 0 <= ni < m and 0 <= nj < n and (ni, nj) not in seen:
+                    seen.add((ni, nj))
+                    q.append((ni, nj, d + 1))
+
+    ans = -1
+    for i in range(m):
+        for j in range(n):
+            if grid[i][j] == 0:
+                ans = max(ans, bfs(i, j))
+    return ans
+```
 
 ### 解法二：所有陆地一起做多源 BFS（最优）
 
@@ -163,6 +197,10 @@ def maxDistance(self, grid):
 ---
 
 ## 完整代码实现
+
+### 解法二：所有陆地一起做多源 BFS（最优）
+
+下面的完整实现就是解法二，页面上的「跑样例」跑的也是它；解法一的完整代码在上面「解法一」小节，同样是一个完整的 `Solution` 类。
 
 ```python
 from collections import deque
@@ -267,15 +305,7 @@ class Solution:
 
 ### 3. 按层处理 vs 逐格处理
 
-如果不在 `for _ in range(len(q))` 中按层推进，而是一次只 `popleft` 一个格子，`distance` 就无法表示"层数"，结果会变成总步数。**必须按层批量处理。**
-
-### 4. 原地标记的语义
-
-把访问过的海洋格子直接改成 `1` 是合法的（题目允许修改），但要注意：如果后续代码还需要区分"原始陆地"和"被感染格子"，就要用独立的 `visited` 数组。
-
-### 5. 对角线不算距离
-
-题目只允许上下左右移动，不能走对角线。四个方向写好即可。
+如果不在 `for _ in range(len(q))` 中按层推进，而是一次只 `popleft` 一个格子，`distance` 就不再是层数，而会变成出队的格子数 —— 示例 1 返回 `8` 而不是 `2`。**必须按层批量处理。**
 
 ---
 

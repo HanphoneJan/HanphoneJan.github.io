@@ -48,6 +48,8 @@ date_added: 2026-03-25
 **思路**：一圈一圈地旋转，从外到内。每一圈里，上、右、下、左四条边上的四个位置组成一组，按顺时针方向轮换，只需要一个临时变量。
 
 ```python
+from typing import List
+
 class Solution:
     def rotate(self, matrix: List[List[int]]) -> None:
         n = len(matrix)

@@ -96,9 +96,9 @@ class MedianFinderBrute:
         return (self.nums[n // 2 - 1] + self.nums[n // 2]) / 2.0
 ```
 
-**为什么不够好？**
+**代价**：
 - `addNum` 是 O(1)，但 `findMedian` 是 O(n log n)
-- 每次查询都排序，效率太低
+- 每次查询都排序，插入很便宜、查询很贵
 
 ### 解法二：维护有序列表
 

@@ -177,6 +177,8 @@ i + j = (m + n + 1) // 2   # 使用 // 是整数除法
 
 所以二分的落点不是「`mid` 靠近中位数」，而是找一对切线：`i` 往哪边收，只看 `nums1[i-1]` 与 `nums2[j]` 谁大。
 
+图里为了把两条切线和四个边界值放在同一屏，把较长的数组放在 `nums1`；完整代码会先交换，让较短的数组参与二分，切点条件和判定方向完全一样。
+
 **为什么选较短的数组二分？**
 - 时间复杂度是 O(log(min(m,n)))
 - 避免 `j` 计算出来超出范围（如果 `nums1` 比 `nums2` 长，`i` 可能很大导致 `j` 为负数）
@@ -264,24 +266,31 @@ class Solution:
 
 **示例**：`nums1 = [1, 3]`, `nums2 = [2]`
 
-**初始化**：
-- `nums1` 较短，不需要交换。`m=2, n=1`
-- `left=0, right=2`，目标 `j = (2+1+1)//2 - i = 2 - i`
+**初始化**：`len(nums1) = 2 > len(nums2) = 1`，代码先交换，让较短的数组在 `nums1`：`nums1 = [2]`、`nums2 = [1, 3]`，即 `m = 1, n = 2`。
 
-**第一次迭代**：`i=1, j=1`
+- `left = 0, right = 1`，左半部分的目标长度 `(m + n + 1) // 2 = 2`
+- 所以 `j = 2 - i`
+
+**第一次迭代**：`i = (0 + 1) // 2 = 0, j = 2`
 
 计算各值：
-- `nums1_left = nums1[0] = 1`, `nums1_right = nums1[1] = 3`
-- `nums2_left = nums2[0] = 2`, `nums2_right = +∞` (j==n)
+- `nums1_left = -∞`（`i == 0`），`nums1_right = nums1[0] = 2`
+- `nums2_left = nums2[1] = 3`，`nums2_right = +∞`（`j == n`）
 
 检查划分条件：
-- 条件1：`nums1_left <= nums2_right` → `1 <= +∞` ✓
-- 条件2：`nums2_left <= nums1_right` → `2 <= 3` ✓
+- 条件1：`nums1_left <= nums2_right` → `-∞ <= +∞` ✓
+- 条件2：`nums2_left <= nums1_right` → `3 <= 2` ✗
 
-两个条件都满足，找到正确划分！
+不是合法划分，而 `nums1_left > nums2_right` 也不成立，所以走 `else` 分支：说明 `i` 太小，`left = i + 1 = 1`。
 
-计算中位数：
-- 总长=3是奇数，返回 `max(nums1_left, nums2_left) = max(1, 2) = 2` ✓
+循环结束（`left == right == 1`），按循环后的统一步骤再算一次：
+
+**最后一次**：`i = 1, j = 2 - 1 = 1`
+
+- `nums1_left = nums1[0] = 2`，`nums1_right = +∞`（`i == m`）
+- `nums2_left = nums2[0] = 1`，`nums2_right = nums2[1] = 3`
+
+总长 3 是奇数，返回 `max(nums1_left, nums2_left) = max(2, 1) = 2` ✓
 
 **结果**：中位数为 2，与合并数组 `[1, 2, 3]` 的中位数一致。
 

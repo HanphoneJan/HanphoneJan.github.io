@@ -61,6 +61,8 @@ date_reviewed: []
 每次将数组最后一个元素取出，所有元素右移一位，再将取出的元素放到首位。重复 k 次。
 
 ```python
+from typing import List
+
 # 每次只把数组右移一位，重复 k 次；k 接近 n 时退化成 O(n^2)
 def rotate(self, nums: List[int], k: int) -> None:
     n = len(nums)
@@ -83,6 +85,8 @@ def rotate(self, nums: List[int], k: int) -> None:
 创建一个新数组，直接按轮转后的位置放置元素。
 
 ```python
+from typing import List
+
 # 借一块同样大的空间，直接按轮转后的最终下标摆放，省掉逐个移动
 def rotate(self, nums: List[int], k: int) -> None:
     n = len(nums)
@@ -213,29 +217,17 @@ class Solution:
 **正确**：`k %= n`，因为轮转 n 次等于原数组。
 
 ```python
-# 错误：不取模，k > n 时翻转下标就越界了
-k = k  # 当 k > n 时会出错
+# 错误：k = 10、n = 7 时，翻转区间 [0, 9] 的右端直接越界
+self.reverse(nums, 0, k - 1)
 
-# 正确
-k %= n  # 处理 k > n 的情况
+# 正确：先取模把 k 压回 [0, n)
+k %= n
+self.reverse(nums, 0, k - 1)
 ```
 
-### 2. 翻转边界处理
+### 2. 三次翻转的顺序不能换
 
-翻转区间 `[left, right]` 是闭区间，双指针相遇时停止。
-
-```python
-# 闭区间 [left, right]：相遇时只剩一个元素，不用再和自己交换
-while left < right:  # 不是 <=
-    nums[left], nums[right] = nums[right], nums[left]
-    # 换完两端就向中间收拢一格，区间逐步缩小
-    left += 1
-    right -= 1
-```
-
-### 3. 三次翻转的顺序
-
-必须是：整体 → 前k个 → 剩余。顺序错误会导致错误结果。
+先翻前 `k` 个、再翻剩余、最后翻整体，`[1,2,3,4,5,6,7]`、`k = 3` 会得到 `[4,5,6,7,1,2,3]`，整体左移了 `n-k` 位。必须先用整体翻转把后 `k` 段搬到前面，再用两次局部翻转把各自段翻正。
 
 ---
 

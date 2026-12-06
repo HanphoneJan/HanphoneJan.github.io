@@ -226,13 +226,14 @@ group_prev = temp         # 最后移动 group_prev
 ### 2. 链表翻转的通用模板
 
 ```python
-prev, curr = None, head
-while curr:
-    next_temp = curr.next
-    curr.next = prev
-    prev = curr
-    curr = next_temp
-return prev  # 新的头节点
+def reverseList(head):
+    prev, curr = None, head
+    while curr:
+        next_temp = curr.next
+        curr.next = prev
+        prev = curr
+        curr = next_temp
+    return prev  # 新的头节点
 ```
 
 ### 3. 如何反转从位置 m 到 n 的链表？

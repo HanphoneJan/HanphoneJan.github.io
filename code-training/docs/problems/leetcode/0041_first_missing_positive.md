@@ -65,6 +65,8 @@ date_reviewed: []
 最直接的思路是用一个哈希集合记录数组中出现了哪些数，然后从 1 开始往上找，第一个不在集合中的就是答案。
 
 ```python
+from typing import List
+
 class Solution:
     def firstMissingPositive(self, nums: List[int]) -> int:
         # 集合只回答"某个数出现过没有"，与顺序无关
@@ -124,6 +126,8 @@ class Solution:
 所以 `while` 每换一次至少让一个数就位，总交换次数不超过 n。
 
 ```python
+from typing import List
+
 class Solution:
     def firstMissingPositive(self, nums: List[int]) -> int:
         size = len(nums)

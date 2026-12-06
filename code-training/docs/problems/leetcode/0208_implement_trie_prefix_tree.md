@@ -75,23 +75,63 @@ class Trie:
         # 依次切出 word[:1]、word[:2] … word 本身，全部塞进前缀集合
         for i in range(len(word)):
             self.prefixes.add(word[:i+1])
+
+    def search(self, word: str) -> bool:
+        # 完整单词才在 words 里，只匹配到前缀不算
+        return word in self.words
+
+    def startsWith(self, prefix: str) -> bool:
+        # insert 时已经把每个前缀存了一份，这里直接查
+        return prefix in self.prefixes
 ```
 
-**为什么不够好**：
-- 空间复杂度高，每个前缀都要存储
-- 无法实现前缀相关的扩展功能（如自动补全）
+**代价**：
+- 每个单词的每个前缀都要单独存一份，空间是 O(所有单词长度之和 × 平均长度)
+- 只能回答「这个前缀存不存在」，拿不到它下面挂了哪些单词（自动补全要靠遍历）
 
 ### 方法二：字典式 Trie 节点
 
-每个节点用字典存储子节点，适用于字符集较大的情况。
+每个节点用字典存储子节点，适用于字符集较大的情况。节点只为真正出现过的字符建分支，`insert` / `search` / `startsWith` 与下面数组式的三个方法逐行对应，只把按下标取孩子换成按字符取：
 
 ```python
-# 链表式 Trie 的节点：子节点放在字典里，用到哪个字符才建哪个分支
+# 链表式 Trie：子节点放在字典里，用到哪个字符才建哪个分支
 class TrieNode:
     def __init__(self):
         self.children = {}  # 字典存储子节点
         # 只有恰好在这里结束的单词才算存在，路径中间的节点不算
         self.is_end = False
+
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        cur = self.root
+        for c in word:
+            # 没有这条边才新建，已有分支直接复用
+            if c not in cur.children:
+                cur.children[c] = TrieNode()
+            cur = cur.children[c]
+        cur.is_end = True
+
+    def search(self, word: str) -> bool:
+        cur = self.root
+        for c in word:
+            if c not in cur.children:
+                return False
+            cur = cur.children[c]
+        # 走通路径还不够，要确认单词正好在这里结束
+        return cur.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        cur = self.root
+        for c in prefix:
+            if c not in cur.children:
+                return False
+            cur = cur.children[c]
+        # 前缀只要求这段路径存在，不关心是不是词尾
+        return True
 ```
 
 ### 方法三：数组式 Trie 节点（推荐）
@@ -137,23 +177,24 @@ class Trie:
             cur = cur.son[idx]
         cur.end = True
 
-    def search(self, word: str) -> bool:
+    def _find(self, word: str):
+        # 把「顺着字符走」抽出来，search 和 startsWith 只差最后看什么
         cur = self.root
         for c in word:
             idx = ord(c) - ord('a')
             if cur.son[idx] is None:
-                return False
+                return None
             cur = cur.son[idx]
-        return cur.end
+        return cur
+
+    def search(self, word: str) -> bool:
+        node = self._find(word)
+        # 路径通还不够，要确认单词正好在这里结束，否则 "app" 会匹配上 "apple"
+        return node is not None and node.end
 
     def startsWith(self, prefix: str) -> bool:
-        cur = self.root
-        for c in prefix:
-            idx = ord(c) - ord('a')
-            if cur.son[idx] is None:
-                return False
-            cur = cur.son[idx]
-        return True
+        # 前缀只要求这段路径存在，不关心它是不是词尾
+        return self._find(prefix) is not None
 ```
 
 ---
@@ -206,12 +247,12 @@ class Trie:
 
 | 解法 | 时间复杂度 | 空间复杂度 | 说明 |
 |------|-----------|-----------|------|
-| 每层用长度为 26 的数组存孩子（最优） | insert / search / startsWith 均 O(m) | O(总字符数 × 26 个指针) | 下标直接定位，`m` 为单词长度 |
-| 每层用字典存孩子 | 均 O(m) | O(总字符数) | 省空间，但常数更大、哈希开销 |
+| 每层用长度为 26 的数组存孩子（最优） | insert / search / startsWith 均 O(m) | O(总字符数) | 下标直接定位，`m` 为单词长度；每个节点固定 26 个指针，常数较大 |
+| 每层用字典存孩子 | 均 O(m) | O(总字符数) | 只存真正出现的边，省空间，但哈希开销更大 |
 
 **空间复杂度分析**：
-- 最坏情况：O(26^n)，无共享前缀
-- 最好情况：O(总字符数)，完全共享前缀
+- 节点数不超过「所有插入单词的字符总数 + 1」，所以最坏也是 O(总字符数)
+- 共享前缀只会减少节点数，不会超过这个上界；数组式多花的只是每个节点那 26 个指针的常数
 
 ---
 

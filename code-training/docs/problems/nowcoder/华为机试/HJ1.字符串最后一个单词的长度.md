@@ -194,9 +194,14 @@ if __name__ == "__main__":
 ### 1. 忽略末尾空格
 
 ```python
-# 错误：没有 strip，末尾空格会导致错误
-for ch in reversed(line):  # 如果 line 末尾有空格，会先遇到空格
-# 一进循环就 break，count 停在 0，答案会直接错成 0
+# 错误：没有 strip，末尾空格会让循环第一次就 break
+line = "abc   "
+count = 0
+for ch in reversed(line):
+    if ch == ' ':
+        break
+    count += 1
+# count 停在 0，答案直接错成 0
 ```
 
 **解决**：先用 `strip()` 去除首尾空格。
@@ -206,8 +211,10 @@ for ch in reversed(line):  # 如果 line 末尾有空格，会先遇到空格
 如果输入为空字符串或全空格，`split()` 返回空列表，`words[-1]` 会报错。需要加判断：
 
 ```python
-return len(words[-1]) if words else 0
-# words 为空时 words[-1] 会抛 IndexError，所以必须先判空
+def last_word_split(line):
+    words = line.split()
+    # words 为空时 words[-1] 会抛 IndexError，所以必须先判空
+    return len(words[-1]) if words else 0
 ```
 
 ---

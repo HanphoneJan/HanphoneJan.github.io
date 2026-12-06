@@ -84,8 +84,8 @@ def findMin(nums):
 - 如果 `nums[mid] < nums[right]`：最小值在 `mid` 左侧（包括 `mid`），`right = mid`
 
 为什么和 `right` 比较？
-- 因为右半段一定是有序的或包含最小值
-- 和 `right` 比较可以更快缩小范围
+- `nums[right]` 是当前区间的右端点。`nums[mid] > nums[right]` 说明 `mid` 还站在左段（值整体更大），分界点只能在 `mid` 右边；否则 `mid` 落在右段，最小值不会在 `mid` 右边。
+- 和 `left` 比时，基准 `left` 自己也在移动，未旋转数组上根本没有分界点可找；`[1,2,3,4,5]` 会返回 `4` 而不是 `1`（易错点 3）。
 
 循环条件用 `left < right`，最终 `left == right` 时就是答案。
 
@@ -169,7 +169,7 @@ class Solution:
 
 1. **`right = mid` 必须配 `while left < right`**：写成 `left <= right` 且 `right = mid`，`left == right` 时会原地死循环。
 2. **`left = mid + 1` 不能写成 `left = mid`**：`nums[mid] > nums[right]` 已排除 mid 是答案，少加 1 同样会死循环。
-3. **比较对象要统一成 `nums[right]`**：一半分支和 `right` 比、另一半和 `left` 比，未旋转的数组会被判成「在右半段」，返回最大值。
+3. **比较对象要统一成 `nums[right]`**：把判断写成 `nums[mid] > nums[left]` 再 `left = mid + 1`，未旋转的 `[1,2,3,4,5]` 会收在错误的位置，返回 `4` 而不是最小值 `1`。`nums[left]` 会随着 `left` 一起移动，不能当作「最小值在哪边」的基准。
 
 ## 扩展思考
 

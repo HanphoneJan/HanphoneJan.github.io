@@ -95,8 +95,7 @@ def jump(nums):
 
 完整实现见「完整代码实现」：`current_end` 是当前步数的边界，`farthest` 是下一步能到的最远处，只有 `i == current_end` 时才结算一步。
 
-**核心思想**：
-每一步都选择"能跳最远"的那个位置作为下一跳的起点。
+**核心思想**：把能到达的位置按步数分层。`current_end` 之内都是走 `ans` 步能到的位置；扫描这一层时只更新下一层能到的最远处 `farthest`。扫到 `current_end` 说明这一层用完了，步数加一，边界推到 `farthest`。
 
 **关键变量**：
 - `current_end`：当前这一步能到达的最远位置
@@ -192,19 +191,16 @@ if i == current_end:                     # 再判断
     current_end = farthest
 ```
 
-顺序反过来时 `current_end` 拿到的是**上一轮**的 `farthest`，跳跃次数会多算一次。
+顺序反过来时，`i = 0` 拿到的是初始的 `current_end = 0`，结算后边界又被这个 0 覆盖，之后 `i` 再也不会等于它；`[2,3,1,1,4]` 只会返回 1，少算一步。
 
 ### 2. 循环只到 `n - 2`
 
 ```python
 for i in range(n - 1):   # 不是 range(n)
+    farthest = max(farthest, i + nums[i])
 ```
 
 到达最后一格时任务已经完成。多跑一轮会让 `i == current_end` 再触发一次 `ans += 1`，答案偏大 1。
-
-### 3. `n <= 1` 要单独返回 0
-
-`current_end` 的初值是 0，长度为 1 时循环体不执行，若不提前返回，`ans` 会停在 0 但语义上「已经到达终点」，后续逻辑容易写错。
 
 ## 扩展思考
 

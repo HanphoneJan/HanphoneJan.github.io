@@ -164,8 +164,7 @@ url: [Problem URL]
 tags:
   - [Tag1]
   - [Tag2]
-topics:
-  - ../../topics/[topic].md
+topics: []
 patterns:
   - ../../patterns/[pattern].md
 date_added: [YYYY-MM-DD]
@@ -310,10 +309,13 @@ SQL 与代价对比，不要只让一种占「完整 SQL」、其余一句带过
 放进易错点。
 
 ### Progressive Teaching
-Always present solutions in order:
+When the versions really do improve on each other, present them in order:
 1. **Basic approach** - simplest SQL that works
 2. **Optimized approach** - more efficient or cleaner SQL
 3. **Alternative approaches** - different ways to solve the same problem
+
+多个**等价**的正确写法（窗口函数 vs 自连接、CTE vs 子查询）不排成基本→优化，
+平级各给完整 SQL 与代价；只有确实更快或更稳时才放进「优化解法」。
 
 ### No Thinking Traces
 - Never include phrases like "让我重新推演", "等等", "实际上这个判断有误"
