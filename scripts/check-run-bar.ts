@@ -39,12 +39,18 @@
 
 import fs from 'fs';
 import path from 'path';
-import {extractDocSamples, extractSignature, crossCheckEntryName} from '../plugins/py-samples';
+import {
+  crossCheckEntryName,
+  extractDocDesignSamples,
+  extractDocSamples,
+  extractSignature,
+} from '../plugins/py-samples';
 import {analyzeSnippet, nodeParams, callTarget} from '../src/components/training/pyrunner/snippet';
-import {buildCallDriver} from '../src/components/training/pyrunner/driver';
+import {buildCallDriver, buildDesignDriver} from '../src/components/training/pyrunner/driver';
 import {execPython} from '../src/components/training/pyrunner/exec';
 import {compare, isUsableExpected} from '../src/components/training/pyrunner/compare';
 import {
+  designRows,
   sampleCase,
   usableSamples,
   usesDummyHead,
@@ -131,6 +137,44 @@ async function main(): Promise<void> {
     }
     const sig = extractSignature(code);
     const entryName = crossCheckEntryName(md, code, sig.method) ?? sig.method;
+
+    /**
+     * 设计题（0295 / 0208）：操作序列走 design 通道，与页面上的按钮**同一个**
+     * `buildDesignDriver` + `designRows`，不另写一套判定。
+     */
+    const design = extractDocDesignSamples(md);
+    if (design.length > 0) {
+      const result = await execPython(py, {
+        code,
+        filename: `runbar-${++seq}.py`,
+        stdin: '',
+        asMain: false,
+        driver: buildDesignDriver(design),
+      });
+      if (result.error) {
+        rows.push({
+          doc,
+          status: 'fail',
+          detail: `定义阶段失败：${result.error.slice(0, 90)}`,
+        });
+        continue;
+      }
+      const judged = designRows(design, result.value, result.driverError);
+      const bad = judged.filter((r) => r.verdict !== 'pass');
+      rows.push({
+        doc,
+        status: bad.length === 0 ? 'pass' : 'fail',
+        detail:
+          bad.length === 0
+            ? `${judged.length} 组设计题操作序列通过`
+            : bad
+                .slice(0, 2)
+                .map((r) => `${r.call}：${r.reason ?? '不一致'}`)
+                .join('；'),
+      });
+      continue;
+    }
+
     const samples = usableSamples(extractDocSamples(md, sig.paramNames, sig.requiredCount));
     if (samples.length === 0) {
       continue;

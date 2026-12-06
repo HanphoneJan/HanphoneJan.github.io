@@ -51,6 +51,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   crossCheckEntryName,
+  extractDocDesignSamples,
   extractDocSamples,
   extractDocStdinSamples,
   extractSignature,
@@ -189,19 +190,24 @@ function inspect(doc: {docId: string; abs: string}): Row {
     const sig = extractSignature(code);
     const entryName = crossCheckEntryName(md, code, sig.method) ?? sig.method;
     const raw = extractDocSamples(md, sig.paramNames, sig.requiredCount);
-    samples = usableSamples(raw).length;
+    // 设计题的「操作序列」也算可跑样例：运行条已经支持这条通道
+    // （见 runner.ts 的 design 分支），不能再报「没有可判定期望值」。
+    const design = extractDocDesignSamples(md).length;
+    samples = usableSamples(raw).length + design;
     if (samples === 0) {
       // ── 为什么这是 warn 而不是 error ──
       //
       // 「抽不出样例」有四种成因，只有一种是**这篇题解写得不对**：
       //
       // 1. 题面根本没写 `输入：`（0031/0543/0761/1480/0160 —— 散文推演）
-      // 2. 样例是「构造一次 + 挨个调方法」的**操作脚本**（0146/0155/0208/0295）
+      // 2. 样例是「构造一次 + 挨个调方法」的**操作脚本**，但没抽成设计题样例
+      //    （设计题已支持，见上面的 design；抽不出来时才落到这里）
       // 3. 样例多一个用来造环的 `pos` 键（0141/0142，力扣环形链表约定）
       // 4. 期望值是散文（0095 的「5 棵不同的 BST」）
       //
-      // 第 2、3 种录制器**能**处理（脚本模式 / cyclePos），只有运行条不支持；
-      // 第 1、4 种是题面本来就那样。所以这类一律 warn ——
+      // 第 2、3 种录制器**能**处理（脚本模式 / cyclePos）；第 2 种运行条
+      // 现在也能处理（designSamples），抽不出才是问题；第 1、4 种是题面本来
+      // 就那样。所以这类一律 warn ——
       // 报成 error 的话这个脚本会**永久是红的**，而红着红的脚本等于没有。
       const stdin = extractDocStdinSamples(md).length;
       const exampleSection = section(md, '示例');
@@ -223,7 +229,7 @@ function inspect(doc: {docId: string; abs: string}): Row {
       } else if (isScriptSample) {
         issues.push({
           level: 'warn',
-          text: '样例是「构造 + 挨个调方法」的操作脚本，运行条不支持',
+          text: '样例是「构造 + 挨个调方法」的操作脚本，但没抽成设计题样例',
         });
       } else if (hasCyclePos) {
         issues.push({

@@ -557,6 +557,63 @@ export function buildCallDriver(
 }
 
 /**
+ * 设计题（class-API 题）的驱动：构造一次 + 按顺序调方法。
+ *
+ * ## 和 `buildCallDriver` 不是同一种东西
+ *
+ * 0295 / 0208 的题面样例是**一条操作序列**：
+ *
+ * ```
+ * 输入：["MedianFinder", "addNum", "findMedian"]
+ *      [[], [1], []]
+ * 输出：[null, null, 1.0]
+ * ```
+ *
+ * 而 `buildCallDriver` 把每组样例当「一次函数调用」。用后者跑设计题，
+ * `addNum(["MedianFinder", …])` 必然报错，那个 ✗ 会挂在**正确**的题解下面。
+ *
+ * ## 输出形态
+ *
+ * 每条样例产出 `{"v": "[null, null, 1.0]"}` —— 一个 JSON 数组字符串，
+ * 与 `expected` 同一形态，直接交给 `compare`。构造那一步固定记 `null`，
+ * 和力扣题面的约定一致。
+ *
+ * 单个方法抛错时整条样例记 `{"e": traceback}`：后面的操作依赖同一个对象，
+ * 前一步炸了再往下调只会得到一串无意义的错误。
+ */
+export function buildDesignDriver(
+  cases: Array<{ops: string[]; args: string[][]}>,
+  resultPath?: string,
+): string {
+  return [
+    'import json as __json__',
+    'import traceback as __tb__',
+    'import ast as __ast__',
+    `__r__ = []`,
+    `for __c__ in ${JSON.stringify(cases)}:`,
+    '    try:',
+    '        __ops__ = __c__["ops"]',
+    // args 已经是 Python 字面量源码（null 在抽取时翻成了 None），
+    // 这里逐项 literal_eval，语义与 buildCallDriver 完全一致。
+    '        __vals__ = [[__ast__.literal_eval(x) for x in __a__] for __a__ in __c__["args"]]',
+    // ops[0] 是类名。用 globals() 取而不是拼 eval：类定义在用户代码里，
+    // 与驱动共用同一个 globals（见 exec.ts）。
+    '        __obj__ = globals()[__ops__[0]](*__vals__[0])',
+    '        __out__ = [None]',
+    '        for __name__, __a__ in zip(__ops__[1:], __vals__[1:]):',
+    '            __out__.append(__enc__(getattr(__obj__, __name__)(*__a__)))',
+    '        __r__.append({"v": __j__(__out__)})',
+    '    except Exception:',
+    '        __r__.append({"e": __tb__.format_exc()})',
+    resultPath
+      ? `with open(${JSON.stringify(resultPath)}, "w", encoding="utf-8") as __f__:\n    __f__.write(__json__.dumps(__r__, ensure_ascii=False))`
+      : '__json__.dumps(__r__, ensure_ascii=False)',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
  * 供 Python 执行的顶层环境。
  *
  * ## 两种模式给不同的 `__name__`，这不是随意选的

@@ -10,7 +10,7 @@
  */
 
 import {compare, isUsableExpected} from './compare';
-import {buildCallDriver} from './driver';
+import {buildCallDriver, buildDesignDriver} from './driver';
 import {
   callTarget,
   nodeParams,
@@ -46,11 +46,28 @@ export interface StdinSample {
   expected: string;
 }
 
+/**
+ * 与 plugins/py-samples 的 DesignSample 同构。
+ *
+ * 重复定义的原因同上：runner 是动态 import 的独立 chunk，
+ * 不能把构建期插件拖进依赖图。字段必须与插件侧保持一致。
+ */
+export interface DesignSample {
+  /** 操作序列，第一个元素是类名 */
+  ops: string[];
+  /** 与 ops 一一对应的位置实参（Python 字面量源码） */
+  args: string[][];
+  /** 期望返回值序列（原始 JSON 文本） */
+  expected: string;
+}
+
 export type RunMode =
   /** textCompare 的样例按「程序打印的文本」比较，见 PySample.textCompare */
   | {type: 'samples'; samples: PySample[]; textCompare?: boolean}
   | {type: 'manual'; argsText: string}
   | {type: 'stdin'; stdin: string; expected: string}
+  /** 设计题：构造一次 + 按顺序调方法（0295 / 0208） */
+  | {type: 'design'; samples: DesignSample[]}
   | {type: 'plain'};
 
 export interface SampleRow {
@@ -217,6 +234,71 @@ function parseDriverRows(value: unknown): Array<{v?: string; e?: string; m?: boo
   }
 }
 
+/**
+ * 一条设计题样例在结果卡片里的标题。
+ *
+ * 操作序列可能很长（0295 有 6 步、0146 可能十几步），只展示前三个调用，
+ * 免得把结果行撑到屏幕外；步数更多时用省略号收尾。类名始终保留 ——
+ * 读者一眼能看出跑的是哪组。
+ */
+function designCallLabel(sample: DesignSample): string {
+  const steps = sample.ops.slice(1).map((op, i) => {
+    const args = sample.args[i + 1] ?? [];
+    return `${op}(${args.join(', ')})`;
+  });
+  const preview = steps.slice(0, 3).join(' → ');
+  const more = steps.length > 3 ? ' → …' : '';
+  return (
+    `设计题操作序列：${sample.ops[0]}()` +
+    (preview ? ` → ${preview}${more}` : '')
+  );
+}
+
+/**
+ * 把设计题驱动的返回值逐条判成 SampleRow。
+ *
+ * 一条 design 样例产出一行 —— 驱动返回的是**整条操作序列**的返回值列表，
+ * 与 `expected` 一比到底，不拆成「每个方法一行」（那会把 6 步的题撑成 6 行，
+ * 而且中间某步错了也说不清是第几步）。
+ */
+export function designRows(
+  samples: DesignSample[],
+  value: unknown,
+  driverError: string,
+): SampleRow[] {
+  const parsed = parseDriverRows(value);
+  return samples.map((sample, i) => {
+    const call = designCallLabel(sample);
+    const item = parsed[i];
+    if (!item) {
+      return {
+        call,
+        expected: sample.expected,
+        actual: '（没有返回结果）',
+        verdict: 'error' as const,
+        reason: driverError || '驱动没有产出这一条的结果',
+      };
+    }
+    if (item.e !== undefined) {
+      return {
+        call,
+        expected: sample.expected,
+        actual: item.e.trim().split('\n').slice(-1)[0] ?? '',
+        verdict: 'error' as const,
+        reason: item.e.trim(),
+      };
+    }
+    const ok = compare(item.v ?? '', sample.expected);
+    return {
+      call,
+      expected: sample.expected,
+      actual: item.v ?? '（没有返回值）',
+      verdict: (ok.ok ? 'pass' : 'fail') as 'pass' | 'fail',
+      reason: ok.reason,
+    };
+  });
+}
+
 export async function runSnippet(opts: {
   code: string;
   entry: SnippetEntry | null;
@@ -251,16 +333,18 @@ export async function runSnippet(opts: {
       }
 
       const driver =
-        cases && target
-          ? buildCallDriver(
-              cases,
-              target,
-              nodeParams(entry!, code),
-              mode.type === 'samples' ? mode.textCompare : false,
-              usesDummyHead(code),
-              mode.type === 'manual',
-            )
-          : undefined;
+        mode.type === 'design'
+          ? buildDesignDriver(mode.samples)
+          : cases && target
+            ? buildCallDriver(
+                cases,
+                target,
+                nodeParams(entry!, code),
+                mode.type === 'samples' ? mode.textCompare : false,
+                usesDummyHead(code),
+                mode.type === 'manual',
+              )
+            : undefined;
       const result = await execPython(py, {
         code,
         filename,
@@ -296,6 +380,8 @@ export async function runSnippet(opts: {
           },
         ];
         outcome.output = result.stdout;
+      } else if (mode.type === 'design') {
+        outcome.rows = designRows(mode.samples, result.value, result.driverError);
       } else if (cases && target) {
         const parsed = parseDriverRows(result.value);
         const samples = mode.type === 'samples' ? mode.samples : [];

@@ -20,17 +20,20 @@
 import fs from 'fs';
 import path from 'path';
 import {analyzeSnippet, parseParams, samplesFit, splitTopLevel, usesPageLocals} from '../src/components/training/pyrunner/snippet';
-import {buildCallDriver, buildPrelude} from '../src/components/training/pyrunner/driver';
-import {compare, isUsableExpected} from '../src/components/training/pyrunner/compare';
-import {errorLinesOf} from '../src/components/training/pyrunner/exec';
 import {
   crossCheckEntryName,
+  extractDesignSamples,
+  extractDocDesignSamples,
   extractSamples,
   extractSignature,
   extractStdinSamples,
 } from '../plugins/py-samples';
+import {buildCallDriver, buildDesignDriver, buildPrelude} from '../src/components/training/pyrunner/driver';
+import {compare, isUsableExpected} from '../src/components/training/pyrunner/compare';
+import {errorLinesOf} from '../src/components/training/pyrunner/exec';
 import {
   asCallArgument,
+  designRows,
   manualCase,
   quoteIfStr,
   toPythonLiteral,
@@ -804,6 +807,148 @@ def f(tasks):
   eq('无标注的 None 原样传', asCallArgument('None'), 'None');
 }
 
+/* ---------------- 5e. 设计题操作序列 ---------------- */
+
+{
+  // 0295：`输入：` 有冒号，ops / args / 输出各占一行
+  const md = [
+    '## 示例',
+    '',
+    '```',
+    '输入：',
+    '["MedianFinder", "addNum", "addNum", "findMedian", "addNum", "findMedian"]',
+    '[[], [1], [2], [], [3], []]',
+    '输出：[null, null, null, 1.5, null, 2.0]',
+    '',
+    '解释：',
+    'MedianFinder medianFinder = new MedianFinder();',
+    '```',
+  ].join('\n');
+  const got = extractDocDesignSamples(md);
+  eq('0295 抽到一组操作序列', got.length, 1);
+  eq('类名是第一个 op', got[0]?.ops[0], 'MedianFinder');
+  eq('构造参数是空数组', got[0]?.args[0], []);
+  eq('方法实参逐个对齐', got[0]?.args.slice(1), [['1'], ['2'], [], ['3'], []]);
+  eq(
+    '期望值保留原始 JSON',
+    got[0]?.expected,
+    '[null, null, null, 1.5, null, 2.0]',
+  );
+  // 「解释」里的数组不能被读成下一组样例
+  eq('解释行不参与抽取', got[0]?.ops.length, 6);
+}
+
+{
+  // 0208：`输入` / `输出` **没有冒号**，输出另起一行
+  const md = [
+    '## 示例',
+    '',
+    '```',
+    '输入',
+    '["Trie", "insert", "search", "search", "startsWith", "insert", "search"]',
+    '[[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]]',
+    '',
+    '输出',
+    '[null, null, true, false, true, null, true]',
+    '',
+    '解释',
+    'Trie trie = new Trie();',
+    '```',
+  ].join('\n');
+  const got = extractDocDesignSamples(md);
+  eq('0208（无冒号）抽到操作序列', got.length, 1);
+  eq('0208 类名', got[0]?.ops[0], 'Trie');
+  eq('0208 构造参数', got[0]?.args[0], []);
+  eq('0208 的字符串实参带引号', got[0]?.args[1], ['"apple"']);
+  eq(
+    '0208 期望值含布尔',
+    got[0]?.expected,
+    '[null, null, true, false, true, null, true]',
+  );
+}
+
+{
+  // JSON 的 null / true 要翻成 Python 字面量，驱动才能 literal_eval
+  const md = [
+    '输入：',
+    '["Codec", "deserialize", "serialize"]',
+    '[[], [[1, null, 2]], [[]]]',
+    '输出：[null, [1, null, 2], "[]"]',
+  ].join('\n');
+  const got = extractDesignSamples(md);
+  eq('null 翻成 None', got[0]?.args[1], ['[1, None, 2]']);
+  eq('嵌套空数组保留', got[0]?.args[2], ['[]']);
+  eq('字符串实参保持 JSON 引号', got[0]?.ops[2], 'serialize');
+}
+
+{
+  // 普通样例不能被误认成操作序列：ops 第一个元素不是大写类名
+  eq(
+    '普通数组样例不误判',
+    extractDesignSamples(['输入：', '[1, 2, 3]', '[4, 5, 6]', '输出：[9]'].join('\n')),
+    [],
+  );
+  eq('只有一组数组时为空', extractDesignSamples('输入：\n[1, 2, 3]\n输出：[3]'), []);
+}
+
+{
+  const driver = buildDesignDriver([
+    {
+      ops: ['MedianFinder', 'addNum', 'findMedian'],
+      args: [[], ['1'], []],
+    },
+  ]);
+  check(
+    '驱动按 ops[0] 实例化类',
+    driver.includes('globals()[__ops__[0]](*__vals__[0])'),
+  );
+  check(
+    '驱动按 ops[1:] 逐个 getattr',
+    driver.includes('getattr(__obj__, __name__)(*__a__)'),
+  );
+  check('构造那一步记 null', driver.includes('__out__ = [None]'));
+  check(
+    '驱动以裸表达式收尾',
+    driver.trimEnd().endsWith('__json__.dumps(__r__, ensure_ascii=False)'),
+  );
+  check('单条 try，失败保留 traceback', driver.includes('except Exception:'));
+}
+
+{
+  // 一条 design 样例一行；void 的 null 与布尔、浮点都按 JSON 比
+  const samples = [
+    {
+      ops: ['MedianFinder', 'addNum', 'findMedian'],
+      args: [[], ['1'], []],
+      expected: '[null, null, 1.0]',
+    },
+  ];
+  const okRows = designRows(
+    samples,
+    JSON.stringify([{v: '[null, null, 1.0]'}]),
+    '',
+  );
+  eq('设计题判定通过', okRows[0]?.verdict, 'pass');
+  check('一行一条样例', okRows.length === 1);
+  check('标题写明是操作序列', okRows[0]?.call.includes('设计题操作序列'));
+
+  const badRows = designRows(
+    samples,
+    JSON.stringify([{v: '[null, null, 2.0]'}]),
+    '',
+  );
+  eq('值不符判失败', badRows[0]?.verdict, 'fail');
+  check('失败时保留原因', Boolean(badRows[0]?.reason));
+
+  const errRows = designRows(
+    samples,
+    JSON.stringify([{e: 'Traceback\nAttributeError: x'}]),
+    '',
+  );
+  eq('方法抛错判 error', errRows[0]?.verdict, 'error');
+  check('错误行取 traceback 最后一行', errRows[0]?.actual.includes('AttributeError'));
+}
+
 /* ---------------- 6. stdin 样例抽取（真实语料） ---------------- */
 
 {
@@ -1087,6 +1232,28 @@ def f(tasks):
 /* ---------------- 8. 真实语料回归 ---------------- */
 
 const docsRoot = path.join(__dirname, '../code-training/docs/problems');
+
+{
+  // 真实题解上的抽取回归：格式稍有出入这里会先红，不必等到开浏览器
+  const cases = [
+    ['leetcode/0295_find_median_from_data_stream.md', 'MedianFinder'],
+    ['leetcode/0208_implement_trie_prefix_tree.md', 'Trie'],
+  ] as const;
+  for (const [rel, className] of cases) {
+    const file = path.join(docsRoot, rel);
+    if (!fs.existsSync(file)) {
+      continue;
+    }
+    const got = extractDocDesignSamples(fs.readFileSync(file, 'utf8'));
+    check(`${className} 真实题解抽到操作序列`, got.length > 0, got.length);
+    eq(`${className} 类名`, got[0]?.ops[0], className);
+    eq(
+      `${className} ops 与 args 等长`,
+      got[0]?.args.length,
+      got[0]?.ops.length,
+    );
+  }
+}
 
 function walk(dir: string): string[] {
   const out: string[] = [];

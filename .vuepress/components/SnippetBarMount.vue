@@ -10,6 +10,7 @@ const props = defineProps<{
   codeB64: string
   samplesB64: string
   stdinB64: string
+  designB64?: string
   entryName: string
   /**
    * primary：完整代码块，整条运行条摆出来；
@@ -25,6 +26,7 @@ const host = useReactMount(
     code: decodeBase64(props.codeB64),
     samples: decodeJson(props.samplesB64) ?? [],
     stdinSamples: decodeJson(props.stdinB64) ?? [],
+    designSamples: decodeJson(props.designB64 ?? '') ?? [],
     entryName: props.entryName || null,
     emphasis: props.emphasis === 'inline' ? 'inline' : 'primary',
     judgeId: props.judgeId || null,

@@ -4,11 +4,13 @@ import { legacyPathFor, readFrontMatter, relativeSource } from '../paths'
 import { analyzeSnippet } from '../../src/components/training/pyrunner/snippet'
 import {
   crossCheckEntryName,
+  extractDocDesignSamples,
   extractDocSamples,
   extractDocStdinSamples,
   extractSignature,
   pythonBlock,
   section,
+  type DesignSample,
   type PyEntry,
   type PySample,
   type StdinSample,
@@ -83,6 +85,7 @@ function buildPySamples(docsRoot: string): Record<string, PyEntry> {
       requiredCount,
       samples: extractDocSamples(md, paramNames, requiredCount),
       stdinSamples: extractDocStdinSamples(md),
+      designSamples: extractDocDesignSamples(md),
     }
   }
   return entries
@@ -159,4 +162,4 @@ export function docIdOf(filePathRelative: string | null | undefined): string | n
   return rel.slice(marker.length)
 }
 
-export type { PySample, StdinSample, PyEntry }
+export type { PySample, StdinSample, DesignSample, PyEntry }

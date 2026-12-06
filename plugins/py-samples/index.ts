@@ -35,10 +35,12 @@ type Plugin<T> = any;
  *    判断这篇值不值得挂运行条）
  * 2. 入口签名：`Solution` 类里第一个 `def xxx(self, ...)`；牛客题没有类，
  *    退化成顶层 `def xxx(...)`
- * 3. `## 示例` 小节里的两种样例写法：
+ * 3. `## 示例` 小节里的三种样例写法：
  *    - 「输入：nums = [2,7], target = 9」+「输出：[0,1]」→ `samples`（直接调函数）
  *    - 「**输入：**」+ 围栏块 +「**输出：**」+ 围栏块 → `stdinSamples`
  *      （牛客题的 stdin/stdout 形态）
+ *    - 「输入：["MedianFinder", …] / [[], …]」+「输出：[null, …]」→
+ *      `designSamples`（设计题的「构造 + 挨个调方法」操作序列）
  *
  * ## 样例抽取不完整是预期内的
  *
@@ -90,6 +92,33 @@ export interface StdinSample {
   expected: string;
 }
 
+/**
+ * 设计题的「操作序列」样例（class-API 题）。
+ *
+ * 力扣有一批题要你实现一个类，题面的样例不是一次调用，而是
+ *
+ * ```
+ * 输入：["MedianFinder", "addNum", "addNum", "findMedian"]
+ *      [[], [1], [2], []]
+ * 输出：[null, null, null, 1.5]
+ * ```
+ *
+ * 这里把三行分别存成 ops / args / expected：
+ * - `ops[0]` 是类名，`args[0]` 是构造参数；
+ * - 之后每个 op 调一次同名方法，`null` 表示那次调用没有返回值。
+ *
+ * `args` 的元素已经是 **Python 字面量源码**（`null` 翻成 `None`），
+ * 与 `PySample.args` 的叫法一致，驱动里直接 `literal_eval`。
+ */
+export interface DesignSample {
+  /** 操作序列，第一个元素是类名 */
+  ops: string[];
+  /** 与 ops 一一对应的位置实参 */
+  args: string[][];
+  /** 期望返回值序列（原始 JSON 文本，如 `[null, null, 1.5]`） */
+  expected: string;
+}
+
 export interface PyEntry {
   /** `## 完整代码实现` 里的 ```python 代码块全文 */
   code: string;
@@ -103,6 +132,8 @@ export interface PyEntry {
   samples: PySample[];
   /** 喂 stdin 的样例（牛客题） */
   stdinSamples: StdinSample[];
+  /** 设计题的「构造 + 挨个调方法」样例（0295 / 0208 这类） */
+  designSamples: DesignSample[];
 }
 
 export interface PySamplesData {
@@ -688,6 +719,232 @@ export function extractDocStdinSamples(md: string): StdinSample[] {
 }
 
 /**
+ * 从「输入」标签里剥出后面的内容。
+ *
+ * 力扣题面的写法有两种：`输入：`（0295）与 `输入`（0208），星号加粗也常见。
+ * 这里**只剥标签**，不要求冒号 —— 冒号有没有都合法。
+ */
+function stripDesignLabel(line: string, word: string): string | null {
+  const re = new RegExp(
+    `^[ \\t]*\\*{0,2}${word}\\*{0,2}[ \\t]*[：:]?[ \\t]*\\*{0,2}`,
+  );
+  const m = re.exec(line);
+  return m ? line.slice(m[0].length) : null;
+}
+
+/**
+ * 这一行是不是**只有**标签（`输入` / `输入：` / `**输入：**`）。
+ *
+ * 设计题的「输入」标签都是独占一行，下一行才是数组。要求独占一行是为了
+ * 避开普通样例的 `输入：nums = [1,2,3]` —— 那种值的形状完全不同。
+ */
+function isBareDesignLabel(line: string, word: string): boolean {
+  const rest = stripDesignLabel(line, word);
+  return rest !== null && rest.trim() === '';
+}
+
+/** 「解释 / 提示 / 进阶」这些行意味着这一组样例结束了 */
+function isDesignProseLabel(line: string): boolean {
+  return /^\s*\*{0,2}(?:解释|提示|说明|进阶|注意|示例)\b/.test(line);
+}
+
+/**
+ * 从 `text` 的 `from` 处起读一个**配平的 JSON 数组**。
+ *
+ * 不能按行截断：0208 的 args 是 `[[], ["apple"], ...]`，0295 的 args 也是
+ * 一整行，但设计题里偶尔会把长序列折行。引号里的 `]` 也不能算作结束。
+ */
+function readBalancedArray(
+  text: string,
+  from: number,
+): {raw: string; end: number} | null {
+  const start = text.indexOf('[', from);
+  if (start === -1) {
+    return null;
+  }
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '[') {
+      depth++;
+    } else if (ch === ']') {
+      depth--;
+      if (depth === 0) {
+        return {raw: text.slice(start, i + 1), end: i + 1};
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * JSON 值 -> Python 字面量源码。
+ *
+ * 设计题的实参从 JSON 里来（`null` / `true` / `false`），而驱动里要
+ * `literal_eval` 它。`JSON.stringify(null)` 是 `null`，Python 不认。
+ * 递归转换一次，比在驱动里做字符串替换安全（不会误伤字符串里的 "null"）。
+ */
+function toPythonLiteralValue(value: unknown): string {
+  if (value === null) {
+    return 'None';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'True' : 'False';
+  }
+  if (typeof value === 'number' || typeof value === 'string') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(toPythonLiteralValue).join(', ')}]`;
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).map(
+      ([k, v]) => `${JSON.stringify(k)}: ${toPythonLiteralValue(v)}`,
+    );
+    return `{${entries.join(', ')}}`;
+  }
+  return JSON.stringify(String(value));
+}
+
+/**
+ * 抽设计题的「操作序列」样例。
+ *
+ * ## 形态
+ *
+ * ```
+ * 输入：                         ← 0208 是 `输入`，没有冒号
+ * ["Trie", "insert", "search"]
+ * [[], ["apple"], ["apple"]]
+ * 输出：[null, null, true]
+ * ```
+ *
+ * `ops` 与 `args` 各占一行；`预期` 可能跟在标签后面，也可能另起一行
+ * （两种在语料里都有）。**输出后面那行「解释」不能读进来**，否则
+ * `readBalancedArray` 会撞到解释里下一个数组。
+ *
+ * 抽不出来就返回空数组 —— 不猜。
+ */
+export function extractDesignSamples(
+  sampleText: string | undefined,
+): DesignSample[] {
+  if (!sampleText) {
+    return [];
+  }
+  const lines = sampleText.split('\n');
+  const out: DesignSample[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    if (!isBareDesignLabel(lines[i], '输入')) {
+      continue;
+    }
+
+    // 输入体：直到下一个「输出」或下一个「输入」
+    const inputLines: string[] = [];
+    let j = i + 1;
+    for (; j < lines.length; j++) {
+      if (
+        stripDesignLabel(lines[j], '输出') !== null ||
+        isBareDesignLabel(lines[j], '输入')
+      ) {
+        break;
+      }
+      inputLines.push(lines[j]);
+    }
+    if (j >= lines.length || stripDesignLabel(lines[j], '输出') === null) {
+      continue;
+    }
+
+    // 输出体：标签后面可能直接是值，也可能另起一行；到「解释」为止
+    const outLines = [stripDesignLabel(lines[j], '输出') ?? ''];
+    for (let k = j + 1; k < lines.length; k++) {
+      if (
+        isBareDesignLabel(lines[k], '输入') ||
+        isDesignProseLabel(lines[k])
+      ) {
+        break;
+      }
+      outLines.push(lines[k]);
+    }
+
+    const inputText = inputLines.join('\n');
+    const opsPart = readBalancedArray(inputText, 0);
+    if (!opsPart) {
+      continue;
+    }
+    const argsPart = readBalancedArray(inputText, opsPart.end);
+    if (!argsPart) {
+      continue;
+    }
+    const expectedPart = readBalancedArray(outLines.join('\n'), 0);
+    if (!expectedPart) {
+      continue;
+    }
+
+    let ops: unknown;
+    let args: unknown;
+    let expected: unknown;
+    try {
+      ops = JSON.parse(opsPart.raw);
+      args = JSON.parse(argsPart.raw);
+      expected = JSON.parse(expectedPart.raw);
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(ops) || ops.length < 2) {
+      continue;
+    }
+    if (!ops.every((op): op is string => typeof op === 'string')) {
+      continue;
+    }
+    // ops[0] 是类名。没有大写开头基本可以断定不是操作序列。
+    if (!/^[A-Z]/.test(ops[0])) {
+      continue;
+    }
+    if (!Array.isArray(args) || args.length !== ops.length) {
+      continue;
+    }
+    if (!args.every((a) => Array.isArray(a))) {
+      continue;
+    }
+    if (!Array.isArray(expected) || expected.length !== ops.length) {
+      continue;
+    }
+
+    out.push({
+      ops,
+      args: args.map((callArgs) => callArgs.map(toPythonLiteralValue)),
+      expected: expectedPart.raw.trim(),
+    });
+    // 最多 3 组，和普通样例的口径一致
+    if (out.length >= 3) {
+      break;
+    }
+  }
+
+  return out;
+}
+
+/** 从整篇题解里取设计题样例（`## 示例` 优先，其次 `## 题目描述`） */
+export function extractDocDesignSamples(md: string): DesignSample[] {
+  const fromExample = extractDesignSamples(section(md, '示例'));
+  if (fromExample.length > 0) {
+    return fromExample;
+  }
+  return extractDesignSamples(section(md, '题目描述'));
+}
+
+/**
  * 从 `输入：`/`输出：` 后面读出值。
  *
  * 题解里这个值有三种写法：
@@ -1155,6 +1412,7 @@ export default function pySamplesPlugin(
             requiredCount,
             samples: extractDocSamples(md, paramNames, requiredCount),
             stdinSamples: extractDocStdinSamples(md),
+            designSamples: extractDocDesignSamples(md),
           };
         }
       }
@@ -1179,10 +1437,12 @@ export default function pySamplesPlugin(
       const all = Object.values(content.entries);
       const withSamples = all.filter((e) => e.samples.length > 0).length;
       const withStdin = all.filter((e) => e.stdinSamples.length > 0).length;
+      const withDesign = all.filter((e) => e.designSamples.length > 0).length;
       const noEntry = all.filter((e) => e.method === null).length;
       console.log(
         `[py-samples] ${all.length} 篇有可运行代码，` +
           `${withSamples} 篇抽到调用样例，${withStdin} 篇抽到 stdin 样例` +
+          (withDesign > 0 ? `，${withDesign} 篇抽到设计题操作序列` : '') +
           (noEntry > 0 ? `，${noEntry} 篇抽不到入口（不挂运行条）` : ''),
       );
       actions.setGlobalData(content);

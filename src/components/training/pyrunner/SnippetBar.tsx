@@ -37,7 +37,7 @@ import React, {
 } from 'react';
 import {createPortal} from 'react-dom';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import type {PySample, StdinSample} from '@site/plugins/py-samples';
+import type {DesignSample, PySample, StdinSample} from '@site/plugins/py-samples';
 import {analyzeSnippet, normalizeCode, samplesFit} from './snippet';
 import {isUsableExpected} from './compare';
 import {JudgeReport, JudgeSubmit, useJudge} from '../judge/JudgePanel';
@@ -58,6 +58,8 @@ interface Props {
   code: string;
   samples: PySample[];
   stdinSamples: StdinSample[];
+  /** 设计题的「构造 + 挨个调方法」样例；普通题为空数组 */
+  designSamples: DesignSample[];
   /**
    * 这篇题解的入口方法名（取自「完整代码实现」小节）。
    *
@@ -109,6 +111,23 @@ function VerdictIcon({pass}: {pass: boolean}): ReactNode {
 }
 
 /**
+ * 这个块有没有实现操作序列要求的**那个类**。
+ *
+ * 设计题的样例靠 `ops[0]` 实例化（0295 是 `MedianFinder`、0208 是 `Trie`），
+ * 之后每个 op 都要能在对象上找到同名方法。只查类名不够：思路块可能也写着
+ * `class Trie`，但只实现了一半 —— 那样点下去会在中途 `AttributeError`。
+ * 所以类名和每个方法都查一遍，缺一个就不挂「跑样例」。
+ */
+function implementsDesignApi(code: string, sample: DesignSample): boolean {
+  if (!new RegExp(`^[ \\t]*class\\s+${sample.ops[0]}\\b`, 'm').test(code)) {
+    return false;
+  }
+  return sample.ops.slice(1).every((op) =>
+    new RegExp(`^[ \\t]+def\\s+${op}\\s*\\(`, 'm').test(code),
+  );
+}
+
+/**
  * 鼠标设备：`hover: hover` + `pointer: fine`。
  *
  * 桌面默认直接可编辑；触屏（以 pointer 为准）保持只读，免得手指滑过代码就
@@ -150,6 +169,7 @@ export default function SnippetBar({
   code,
   samples,
   stdinSamples,
+  designSamples,
   entryName,
   judgeId,
   emphasis = 'primary',
@@ -317,6 +337,21 @@ export default function SnippetBar({
   );
 
   /**
+   * 设计题样例只给**定义了那个类**的块用。
+   *
+   * 页面级抽取出来的样例对所有块都是同一份，而思路块可能是另一种写法
+   * （0208 思路里是「两个 set」版，完整代码是「数组 + end 标记」版）。
+   * 类名对得上就说明这个块实现了题目要求的类；对不上就别挂按钮。
+   */
+  const usableDesign = useMemo(
+    () =>
+      designSamples.filter(
+        (s) => s.ops.length > 1 && implementsDesignApi(code, s),
+      ),
+    [designSamples, code],
+  );
+
+  /**
    * 牛客/ACM 题：把 stdin 样例当成调用参数。
    *
    * ## 为什么需要
@@ -388,6 +423,11 @@ export default function SnippetBar({
         textCompare: derivedCallSamples[0]?.textCompare === true,
       };
     }
+    // 设计题（0295 / 0208）：题面样例是「构造 + 挨个调方法」，不是一次调用。
+    // 放在 samples 之后：真的能按函数调用跑时仍走原路，不抢普通题的样例。
+    if (usableDesign.length > 0) {
+      return {type: 'design', samples: usableDesign};
+    }
     if (canRunStdin) {
       return {
         type: 'stdin',
@@ -396,7 +436,14 @@ export default function SnippetBar({
       };
     }
     return null;
-  }, [entry, canRunSamples, derivedCallSamples, canRunStdin, usableStdin]);
+  }, [
+    entry,
+    canRunSamples,
+    derivedCallSamples,
+    usableDesign,
+    canRunStdin,
+    usableStdin,
+  ]);
 
   /**
    * 输入框里那行文本对应的运行方式。
@@ -592,7 +639,10 @@ export default function SnippetBar({
    * 它同时是「这条代码跑过没有」的唯一提示 —— 结果卡片在代码块下方，
    * 读者停在代码上时不往下看也知道刚才那一下成没成。
    */
-  const sampleCount = derivedCallSamples.length;
+  const sampleCount =
+    sampleMode?.type === 'design'
+      ? sampleMode.samples.length
+      : derivedCallSamples.length;
   const chipState = busy
     ? 'busy'
     : result?.error

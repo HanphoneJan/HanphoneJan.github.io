@@ -89,7 +89,10 @@ export const trainingPlugin = (app: App) => {
 
         const py = data.pySamples[docId]
         const hasRunnableSamples =
-          py && (py.samples.length > 0 || py.stdinSamples.length > 0)
+          py &&
+          (py.samples.length > 0 ||
+            py.stdinSamples.length > 0 ||
+            py.designSamples.length > 0)
 
         /**
          * 只有题解页参与评测；模式/数据结构页没有题号。
@@ -147,6 +150,9 @@ export const trainingPlugin = (app: App) => {
                       )}" ` +
                       `stdin-b64="${b64(
                         JSON.stringify(py?.stdinSamples.slice(0, SAMPLE_LIMIT) ?? []),
+                      )}" ` +
+                      `design-b64="${b64(
+                        JSON.stringify(py?.designSamples.slice(0, SAMPLE_LIMIT) ?? []),
                       )}" ` +
                       `entry-name="${escapeAttr(py?.method ?? '')}" ` +
                       `emphasis="${emphasis}"${judgeAttr} />`,
