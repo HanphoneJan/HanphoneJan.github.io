@@ -696,6 +696,14 @@ Minimal Python project (`pyproject.toml`, `uv.lock`) with numpy dependency. The 
 
 **回归是 `pnpm test:bold`**：它用线上同一套规则（`vuepress/markdown` + `markdown-it-cjk-friendly`）渲染 `docs/`、`code-training/docs/` 与四个根页面，正文 text token 里出现字面 `**` 就红并列出 `文件:行号`。`markdown-it-cjk-friendly` 之所以是**直接 devDependency**（它本来只是 hope 的传递依赖），就是为了让测试和线上用同一份规则、而不是各写一份正则 —— 构建本身不会因为星号没生效而失败，只能显式挡住。
 
+### 表格：最后一行后面必须空一行
+
+GFM 表格（markdown-it 14 的 `table` 规则）在表体里**只认空行和块级终止符**（标题、列表、引用、围栏等）为结束：紧跟在最后一行后面的普通段落、链接、图片行会被当作**新的一行**吞进表格，缺的格子自动补空。页面上的表现是链接变成一行表格、图片塞进某个单元格，而构建、类型检查、`test:bold` 全都不会报。
+
+所以表格后面要接正文时留一个空行；两张相邻的图之间也要留，否则它们会并进同一个段落（图片内联跟在上一行文字后面）。
+
+2026-12 修过 3 处：`docs/计算机基础/计算机网络系统.md` 的 DNS 记录类型表（知乎链接 + 解析流程图被吞成两行）、`docs/Agent/Agent的设计.md` 的「六大核心能力」表（架构图）与「三种训练数据格式」表（`**SFT 格式**` 段落）。扫描办法：用 `vuepress/markdown` 渲染后看 `<td>` 里有没有 `image` / `link_open`，或者找「表格行后面紧跟非空、非 `|` 开头」的行。要长期拦住得照 `test:bold` 的样子加一个 `test:table`。
+
 ### 缩写：首次出现必须「英文全称 + 中文」
 
 `code-training/docs/` 里的缩写，**在每篇文档的首次出现处**写成

@@ -976,6 +976,7 @@ Agentic RL 的关键特征是多步交互、每一步的行动都会改变环境
 | 规划 (Planning)           | 制定行动序列达成目标。RL 支持动态规划，通过试错发现有效路径，权衡短期与长期收益。         |
 | 自我改进 (Self-Improvement) | 回顾输出、纠正错误并优化策略。RL 让智能体学会自我反思与调整，实现持续改进。            |
 | 感知 (Perception)         | 理解多模态信息。RL 可提升视觉推理能力，使智能体学会使用视觉工具并进行视觉规划。          |
+
 ![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/HelloAgents%20Agentic%20RL%20%E6%9E%B6%E6%9E%84.webp)
 
 ### 三种训练数据格式
@@ -985,6 +986,7 @@ Agentic RL 的关键特征是多步交互、每一步的行动都会改变环境
 | 原始  | 数据存储 | answer(含步骤) | 人类可读 |
 | SFT | 监督学习 | 完整解答        | 学习格式 |
 | RL  | 强化学习 | 仅答案         | 自主推理 |
+
 **SFT 格式**:用于监督微调，需要包含以下字段:
 
 - `prompt`: 输入提示(包含 system 和 user 消息)
