@@ -1,7 +1,7 @@
 ---
 title: HTML / CSS / JS 速查
 sidebar_position: 1
-description: 三件套的语法速查：标签与语义化、选择器与布局、DOM 与事件、ES6+ 常用特性。
+description: 三件套的语法速查：标签与语义化、选择器与布局、DOM 与事件，以及 ES6 版本脉络与 Proxy/Reflect 元编程。
 ---
 内容主要参考自：[html css js（这一篇就够了） - 小liii - 博客园](https://www.cnblogs.com/xxctx/p/18426729)
 
@@ -108,14 +108,14 @@ animation动画、transition过渡、transform变换（rotate/scale）、linear-
 #### CSS变量
 `:root { --color: red; }` + `div { color: var(--color); }`
 
-## JavaScript：网页的交互逻辑
+## JavaScript：语言与交互
 
-JS是脚本语言，核心是操作DOM（文档对象模型）实现动态交互，支持异步编程。
+JS 是脚本语言，在浏览器里主要用来操作 DOM 实现动态交互；它自己还有一套逐年演进的语法，所以这一章既有 DOM、事件、异步，也有「ES6 是什么」和 Proxy / Reflect。
 - **核心语法**：变量（let/const/var）、数据类型（基本类型+引用类型）、运算符、控制结构（if-else/for/switch）
 - **函数特性**：声明/表达式、箭头函数（无this绑定）、闭包（数据私有）、作用域（全局/函数/块级）
 - **DOM操作**：选择（querySelector）、改内容（innerHTML）、改样式（classList）、操节点（appendChild）
 - **事件处理**：addEventListener绑定、事件流（捕获→目标→冒泡）、事件委托（优化性能）
-- **ES6+特性**：解构赋值、模板字符串、Promise、async/await、class类、import/export模块
+- **语言版本与元编程**：ES5 到 ES2015+ 的演进脉络、Proxy / Reflect 的拦截机制，见下面两节
 ### ⭐JS的DOM操作
 ![DOM树示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/frontend/DOM%E6%A0%91%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
 
@@ -224,34 +224,205 @@ fetchData();
 - 定时器：`setTimeout`/`setInterval` + `clearTimeout`/`clearInterval`
 - 表单操作：`input.value`（读取/设置值）、`form.checkValidity()`（验证）
 
+### 语言版本：ES5、ES6、ES2015+
+
+这一段回答「ES6 是什么」，以及为什么到现在还有配置在写 `target: es5`。
+
+**ECMAScript 是规范，JavaScript 是实现。** ECMA-262 定义语法、类型、内建对象；V8、SpiderMonkey、JavaScriptCore 是各自的实现。实现在语言之上再挂一套宿主 API —— 浏览器给 DOM/BOM，Node.js 给 `fs`、`net`。所以「JavaScript」实际是 ECMAScript + 宿主 API，说「ES6 的 `Proxy`」是在说语言规范里新增的东西，和 Vue、和浏览器都没有关系。
+
+**ES6 就是 ES2015。** 2015 年之前按序号命名（ES1 … ES5），从 2015 年起改成按年份：ES2015 即 ES6、ES2016 即 ES7，一年一版。日常口语里的「ES6」常被当成「ES2015 之后所有新语法」的总称，严谨写法是 **ES6+** 或 **ES2015+**。
+
+| 版本 | 年份 | 能记住的几样东西 |
+|---|---|---|
+| ES5 | 2009 | `"use strict"`、`JSON`、`forEach/map/filter`、`Object.defineProperty` |
+| ES2015（ES6） | 2015 | `let`/`const`、箭头函数、`class`、模板字符串、解构、默认参数、`Promise`、模块、`Map`/`Set`、`Symbol`、迭代器与生成器、`Proxy`/`Reflect` |
+| ES2016 | 2016 | `**` 幂运算、`Array.prototype.includes` |
+| ES2017 | 2017 | `async`/`await`、`Object.entries/values`、字符串补白 |
+| ES2018 | 2018 | 异步迭代 `for await...of`、对象展开/剩余、`Promise.finally` |
+| ES2019 | 2019 | `flat`/`flatMap`、`Object.fromEntries` |
+| ES2020 | 2020 | 可选链 `?.`、空值合并 `??`、`BigInt`、动态 `import()` |
+| ES2021 | 2021 | 逻辑赋值运算符（`&&=`、`??=`）、`replaceAll` |
+| ES2022 | 2022 | 顶层 `await`、class 字段与私有 `#x`、`Object.hasOwn`、`.at()` |
+| ES2023 | 2023 | `findLast`、`toSorted`/`toReversed`/`toSpliced`、`Array.prototype.with` |
+| ES2024 起 | 2024+ | `Object.groupBy`、`Map.groupBy`、`Promise.withResolvers`，之后每年小步增补 |
+
+**语法能降级，API 不能。** babel 做的是「把新语法改写成旧语法能表达的等价写法」：箭头函数改成 `function`、`const` 改成 `var`、`class` 改成原型链。但 `Proxy`、`Reflect`、`Map`、`Set`、`Promise` 是**运行时提供的对象**，没有等价的旧写法，只能靠 polyfill 补一个实现 —— 而 `Proxy` 的拦截能力无法用 ES5 模拟，所以连 polyfill 都补不了。这也是「Vue 3 不支持 IE11」的真正原因：不是不想兼容，是语言层面做不到。
+
+查目标环境看三处：`browserslist`（package.json 里一行，babel / postcss / autoprefixer 都读它）、[caniuse.com](https://caniuse.com/)、tsconfig 的 `target` 与 `lib`（前者决定编译产物，后者决定类型检查时你认为有哪些内建对象）。
+
 ### ES6+ 常用特性
 
-```javascript
-// 解构赋值
-const { name, age } = user;
-const [first, second] = array;
+每条标了「解决什么」，不熟的按顺序看。
 
-// 模板字符串
+```javascript
+// 1. 块级作用域：let/const 替代 var，循环里的回调不再共享同一个变量
+for (let i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 0 1 2
+
+// 2. 解构赋值：按位置/名称取值，替代一层层 obj.a
+const { name, age = 18 } = user;
+const [first, ...others] = array;
+
+// 3. 模板字符串：拼字符串不用加号，还能直接换行
 const message = `Hello ${name}, you are ${age} years old`;
 
-// 箭头函数
+// 4. 箭头函数：不绑定自己的 this，回调里不用再写 const self = this
 const add = (a, b) => a + b;
 
-// 展开运算符
+// 5. 展开运算符：浅拷贝与合并，改状态时全靠它造新对象
 const newArray = [...array1, ...array2];
 const newObj = { ...obj1, ...obj2 };
 
-// 可选链
+// 6. 可选链与空值合并：只在 null/undefined 时短路，0 和 '' 不会被误判
 const city = user?.address?.city;
+const nickname = username ?? 'Guest';
 
-// 空值合并
-const name = username ?? 'Guest';
-
-// 数组方法
+// 7. 数组方法：map 转换、filter 筛选、reduce 归约，替代手写 for 循环
 const doubled = numbers.map(n => n * 2);
 const adults = users.filter(u => u.age >= 18);
 const sum = numbers.reduce((acc, n) => acc + n, 0);
 ```
+
+没写进上面代码块的，按用途记住就行：
+
+- **`class`**：原型继承的语法糖，`extends` / `super` / `static`；真正的私有字段 `#x` 是 ES2022 才有的。
+- **`Promise` / `async` / `await`**：异步的两种写法，机制在 [浏览器原理](./浏览器原理.md) 的事件循环里。
+- **模块 `import` / `export`**：为什么它和 `require` 同时存在、`Cannot use import statement outside a module` 怎么解，见 [CommonJS 与 ES 模块](./CommonJS与ES模块.md)。
+- **`Map` / `Set` / `WeakMap` / `WeakSet`**：`Map` 的键可以是任意类型（对象也行），`Set` 天然去重；`Weak*` 不阻止垃圾回收，用来挂元数据。
+- **`Symbol`**：唯一且不可变的键，框架用它藏内部属性；`Symbol.iterator` 是迭代器协议的入口。
+- **迭代器与生成器**：`for...of`、展开、解构能作用于任何实现了 `Symbol.iterator` 的对象；`function*` + `yield` 把状态机写成顺序代码。
+- **`Proxy` / `Reflect`**：见下一节。
+
+### 元编程：Proxy 与 Reflect
+
+**元编程**指让程序操作程序自己。平时你读写对象属性，元编程让你**拦截**这些读写，在中间插一段逻辑。ES6 给了配套的两件工具：`Proxy` 造一个可拦截操作的替身，`Reflect` 把语言内部的那些操作暴露成普通函数。
+
+#### Proxy：给对象套一层替身
+
+`new Proxy(target, handler)` 返回代理对象，所有对它的操作先经过 `handler` 里同名的 trap（陷阱函数），trap 决定放行、改写还是拒绝。
+
+```js
+const target = { count: 0 }
+
+const proxy = new Proxy(target, {
+  get(t, key, receiver) {
+    console.log(`读 ${String(key)}`)
+    return Reflect.get(t, key, receiver)
+  },
+  set(t, key, value, receiver) {
+    console.log(`写 ${String(key)} = ${value}`)
+    return Reflect.set(t, key, value, receiver)
+  },
+})
+
+proxy.count       // 读 count
+proxy.count = 1   // 写 count = 1
+target.count      // 1 —— 代理不复制数据，改的还是 target
+```
+
+13 个 trap 与它们对应的一次操作：
+
+| trap | 什么时候触发 |
+|---|---|
+| `get` / `set` | `obj.x`、`obj.x = 1`、`obj.x++` |
+| `has` | `key in obj` |
+| `deleteProperty` | `delete obj.x` |
+| `ownKeys` | `Object.keys(obj)`、`for...in`、对象展开 |
+| `getOwnPropertyDescriptor` / `defineProperty` | 两个同名的 `Object` 方法 |
+| `getPrototypeOf` / `setPrototypeOf` | 原型读写、`instanceof` |
+| `isExtensible` / `preventExtensions` | `Object.isExtensible`、`Object.freeze` |
+| `apply` / `construct` | `fn()`、`new Fn()`，**traps 的是调用本身，不是属性** |
+
+几条必须知道的性质：
+
+- **代理对象和 target 不是同一个对象**，`proxy !== target`，数据仍然存在 target 上。
+- **只代理一层**：`proxy.user.name = 'x'` 里的 `user` 是普通对象，这次赋值不经过 trap。Vue 必须在 `get` 里把读到的对象再包一层代理，原因就在这里。
+- **只能代理对象**，`new Proxy(1, {})` 直接 `TypeError`。
+- **`Map` / `Set` / `Date` 的内部槽不走 trap**：在代理上调用 `proxy.get(k)` 时 `this` 是代理，内建方法会报 `incompatible receiver`，得在 `get` 里把方法绑回 target —— Vue 的集合类型处理器专门处理这件事。
+- **可撤销**：`Proxy.revocable(target, handler)` 返回 `{ proxy, revoke }`，`revoke()` 之后代理上的任何操作都抛 `TypeError`。
+
+#### Reflect：把内部方法变成函数
+
+`Reflect` 不是构造函数，也不能 `new`，只有 13 个静态方法，与 Proxy 的 13 个 trap 一一对应：
+
+| 分组 | 方法 | 对应的内部操作 |
+|---|---|---|
+| 属性读写 | `Reflect.get` / `Reflect.set` | `[[Get]]` / `[[Set]]` |
+| | `Reflect.has` / `Reflect.deleteProperty` | `[[HasProperty]]` / `[[Delete]]` |
+| | `Reflect.ownKeys` | `[[OwnPropertyKeys]]` |
+| 属性描述符 | `Reflect.getOwnPropertyDescriptor` / `Reflect.defineProperty` | 同名内部方法 |
+| 原型 | `Reflect.getPrototypeOf` / `Reflect.setPrototypeOf` | `[[GetPrototypeOf]]` / `[[SetPrototypeOf]]` |
+| 可扩展性 | `Reflect.isExtensible` / `Reflect.preventExtensions` | 同名内部方法 |
+| 调用与构造 | `Reflect.apply` / `Reflect.construct` | `[[Call]]` / `[[Construct]]` |
+
+和 `Object.*` 的差别（面试常问）：
+
+| | `Reflect` | `Object` |
+|---|---|---|
+| 失败时 | 返回 `false`，不抛错 | `defineProperty` / `setPrototypeOf` 失败抛 `TypeError` |
+| 参数不是对象 | `get` / `set` 等抛 `TypeError` | `Object.getPrototypeOf(1)` 返回包装对象，不报错 |
+| 构造调用 | `Reflect.construct(Fn, args, NewTarget)` 能改 `new.target` | 没有对应能力 |
+| 定位 | 只做「操作」一件事，配套 Proxy 使用 | 杂糅工具函数（`Object.assign`、`Object.keys`） |
+
+另外 `Reflect.get(target, key, receiver)` 的第三个参数是 `this` 的落点。普通函数能用 `fn.call(thisArg)` 指定 `this`，而属性读取的 `this` 只能靠 `receiver` 指定，这是它存在的第三个理由（前两个是「不抛错」「与 trap 签名对齐」）。
+
+#### handler 里为什么写 Reflect.get(target, key, receiver)
+
+因为**直接 `target[key]` 会让访问器属性（getter）里的 `this` 落回 target**：
+
+```js
+const raw = {
+  first: '张',
+  last: '三',
+  get full() {
+    return this.first + this.last   // this 决定读谁
+  },
+}
+
+const proxy = new Proxy(raw, {
+  get(target, key, receiver) {
+    return Reflect.get(target, key, receiver) // ✅ this === 代理/派生对象
+    // return target[key]                     // ❌ this === raw
+  },
+})
+
+const child = Object.create(proxy)
+child.first = '李'
+child.last = '四'
+
+child.full // 上一种写法得 '李四'，注释掉的写法得 '张三'
+```
+
+`child.full` 沿原型链找到代理，trap 收到的 `receiver` 是 `child`，`Reflect.get(raw, 'full', child)` 于是让 getter 里的 `this` 是 `child`，读到子对象覆盖后的字段。换成 `target[key]`，`this` 被钉死在 `raw` 上，继承链上的覆盖全部读不到。
+
+Vue 的响应式就是靠这个：`reactive()` 的 `get` 里必须写 `Reflect.get(target, key, receiver)`，否则 getter 内部读到的属性不会被 `track` 收集，改它不触发更新。
+
+#### 不变量：唯一会运行时抛 TypeError 的地方
+
+trap 里怎么写都行，但不能违反代理的**内部方法不变量**（invariant）—— 语言要保证代理对外像个正常对象。常见的几条：
+
+- target 上的属性如果**不可写且不可配置**，`get` 必须返回它原本的值；
+- `ownKeys` 返回的键必须**包含所有不可配置的自有键**；
+- `getOwnPropertyDescriptor` 对不可配置属性必须返回与 target 一致的描述符，不能报 `undefined`；
+- target 不可扩展时，`ownKeys` 不能报出 target 上不存在的键。
+
+违反时报错长这样：
+
+```text
+TypeError: 'get' on proxy: property 'x' is a read-only and non-configurable
+data property on the proxy target but the proxy did not return its actual value
+```
+
+这也是 trap 里一律用 `Reflect.xxx` 的最后一个理由：它天然满足这些约束，同时保留了改写余量。
+
+#### 用途
+
+- **响应式**：Vue 3 的 `reactive()` 用 `get` 收集依赖、`set` 触发更新。
+- **校验**：`set` 里检查类型与范围，不合法就 `return false`（严格模式下会抛 `TypeError`，调用方能立刻发现）。
+- **默认值与日志**：`get` 里对不存在的键返回默认值，或者埋点记录属性访问。
+- **只读包装**：`set` / `deleteProperty` 一律拒绝，比 `Object.freeze` 更可控（freeze 之后 target 自己也改不了）。
+- **负索引数组**：`get` 里把 `arr[-1]` 翻译成 `arr[arr.length - 1]`。
+
+`Proxy` 不是免费的：每次属性访问都多一次函数调用，所以库内部通常用 `WeakMap` 缓存「原对象 → 代理」，同一个对象只代理一次，原对象被回收时代理一起走。
 
 ### 性能优化技巧
 #### 防抖
