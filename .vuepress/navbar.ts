@@ -22,6 +22,4 @@ export default navbar([
       { text: '时间轴', link: '/timeline/' },
     ],
   },
-  { text: 'Stars', link: 'https://hanphone.cn/stars/' },
-  { text: '开源项目', link: 'https://hanphone.cn/opensource/' },
 ])
