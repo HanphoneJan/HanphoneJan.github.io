@@ -23,7 +23,7 @@ import katex from 'katex'
 
 const root = process.cwd()
 const contentDirs = ['docs', 'code-training/docs']
-const rootPages = ['index.md', 'stars.md', 'projects.md', 'settings.md']
+const rootPages = ['index.md', 'settings.md']
 
 /** Quarto 生成的目录：改公式要改源 ipynb 再 `pnpm sync:ml`，所以不查围栏写法 */
 const GENERATED_DIR = 'code-training/docs/machine-learning/'

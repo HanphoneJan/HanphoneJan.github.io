@@ -132,39 +132,6 @@ html[data-theme='dark'] .page-difficulty-info {
   }
 }
 
-// stars / projects 这两页是整宽布局的独立页面。
-// `.react-wide` 是挂载点本身，先让它撑满正文栏。
-.react-wide {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-// 默认正文栏只有 --content-width（约 780px），桌面端两侧浪费很多空间；
-// 用 frontmatter.containerClass 挂上的类放宽正文栏，并藏掉主题页面标题
-// （这两页的 React 头部自带 h1，保留一个就够，也少占一行高度）。
-.stars-page [vp-content]:not(.custom),
-.projects-page [vp-content]:not(.custom) {
-  max-width: 100%;
-  padding-inline: 0;
-}
-
-.stars-page .vp-page-title,
-.projects-page .vp-page-title {
-  display: none;
-}
-
-.stars-page .vp-page-meta,
-.projects-page .vp-page-meta {
-  max-width: 100%;
-}
-
-// 宽屏下让出一点边距，卡片网格自己决定列数。
-.stars-page .container,
-.projects-page .container {
-  width: 100%;
-}
-
 // 设置页（`/settings.html`）：主题那套大号页面标题（h1 + `<hr>` + 上下留白）
 // 在设置页里要占掉一百多像素，而设置页的标题只是「设置」两个字。
 // 标题改由 `CacheSettings.vue` 自己渲染（它是 SSR 的，源码里仍有 h1）。

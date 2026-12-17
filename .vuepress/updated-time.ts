@@ -11,7 +11,7 @@ import path from 'node:path'
  *
  * - `settings.md` 只有 12 行，整页是 `<CacheSettings />`：离线包的板块、
  *   体积、版本提示全来自组件与插件；
- * - `stars.md` / `projects.md` / `index.md` 同理，正文是 React 孤岛。
+ * - `index.md` 同理：正文由 `HomePage.vue` 服务端渲染，数字来自构建插件。
  *
  * 只认 md 的后果是：11 月把设置页的离线包改了十几轮，页脚还停在 10/26
  * （`settings.md` 从那次之后一个字没动）。也就是说这个时间不是「页面

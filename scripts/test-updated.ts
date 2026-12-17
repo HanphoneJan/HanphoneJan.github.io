@@ -60,10 +60,8 @@ check('设置页依赖 CacheSettings 组件与它 import 的运行时清单', ()
   )
 })
 
-check('三个整页孤岛的 md 都挂到页面实现上', () => {
+check('首页的 md 挂到 HomePage 实现上', () => {
   assert.ok(depsOf('index.md').includes('.vuepress/components/HomePage.vue'))
-  assert.ok(depsOf('stars.md').includes('src/pages/stars/index.tsx'))
-  assert.ok(depsOf('projects.md').includes('src/pages/projects/index.tsx'))
 })
 
 check('算法模式页把正文里的关键帧图算进依赖', () => {
@@ -84,7 +82,6 @@ check('代码块里的示例标签不会被当成真实组件', () => {
 check('所有依赖文件都真实存在', () => {
   for (const page of [
     'settings.md',
-    'stars.md',
     'code-training/docs/problems/leetcode/0001_two_sum.md',
     'code-training/docs/patterns/dynamic_programming.md',
   ]) {

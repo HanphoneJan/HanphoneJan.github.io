@@ -19,9 +19,7 @@ import LayoutToggle from './components/LayoutToggle.vue'
 import NavbarHomeLink from './components/NavbarHomeLink.vue'
 import NavbarSettingsLink from './components/NavbarSettingsLink.vue'
 import PatternGraphMount from './components/PatternGraphMount.vue'
-import ProjectsMount from './components/ProjectsMount.vue'
 import SnippetBarMount from './components/SnippetBarMount.vue'
-import StarsMount from './components/StarsMount.vue'
 
 /**
  * 搜索（slimsearch）的中文口径，收两道。
@@ -109,8 +107,6 @@ export default defineClientConfig({
   enhance({ app, router }) {
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
-    app.component('StarsMount', StarsMount)
-    app.component('ProjectsMount', ProjectsMount)
     app.component('HomePage', HomePage)
     app.component('CacheSettings', CacheSettings)
     /**

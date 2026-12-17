@@ -16,8 +16,7 @@ const sourceDir = path.resolve(__dirname, '..')
  * JavaGuide 的 `/category/`、`/tag/`、`/timeline/` 就是 hope 的这套东西，
  * 而它们只统计「文章」：默认过滤掉了没有 `filePathRelative` 的生成页
  * （`/code-training/category/*`、`/code-training/tags` 那些）与首页。
- * 这里再收窄到两个内容目录，`stars.md` / `projects.md` 两个 React 孤岛
- * 就不会混进文章列表。
+ * 这里再收窄到两个内容目录，首页等根目录固定页就不会混进文章列表。
  *
  * 分类 / 标签 / 日期由 `.vuepress/plugins/taxonomy.ts` 在页面创建前写进
  * frontmatter，见那个文件头。

@@ -91,7 +91,7 @@ export function legacyPathFor(
     base = '/code-training'
     rest = rel.slice('code-training/docs/'.length)
   } else if (!rel.includes('/')) {
-    // 根目录下的独立页面（stars.md / projects.md）
+    // 根目录下的独立页面（index.md / settings.md）
     return `/${rel.replace(/\.(md|mdx)$/, '')}.html`
   } else {
     return null

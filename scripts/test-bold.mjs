@@ -30,7 +30,7 @@ md.use(cjkFriendly)
 
 /** 站上会被渲染成页面的 md：两个内容目录 + 四个根页面 */
 const contentDirs = ['docs', 'code-training/docs']
-const rootPages = ['index.md', 'stars.md', 'projects.md', 'settings.md']
+const rootPages = ['index.md', 'settings.md']
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

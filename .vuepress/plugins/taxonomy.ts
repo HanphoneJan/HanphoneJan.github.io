@@ -36,8 +36,8 @@ function fallbackTitle(filePath: string): string | undefined {
  * - 而 `extendsPageOptions` 在页面对象创建**之前**运行，是唯一能保证
  *   「blog 插件读到的时候字段已经在了」的接缝。
  *
- * 只处理 `docs/**` 与 `code-training/docs/**`。根目录的 `stars.md` /
- * `projects.md` / `index.md` 是 React 孤岛或首页，不进文章列表。
+ * 只处理 `docs/**` 与 `code-training/docs/**`。根目录的 `index.md` 是
+ * 首页、`settings.md` 是设置页，都不进文章列表。
  */
 export const taxonomyPlugin = (app: App) => ({
   name: 'site-taxonomy',

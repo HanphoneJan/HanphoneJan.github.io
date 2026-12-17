@@ -174,8 +174,6 @@ export default defineUserConfig({
 
   pagePatterns: [
     'index.md',
-    'stars.md',
-    'projects.md',
     'settings.md',
     'docs/**/*.md',
     'code-training/docs/**/*.md',

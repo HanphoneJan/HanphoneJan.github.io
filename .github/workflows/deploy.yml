@@ -50,13 +50,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Fetch latest GitHub data
-        env:
-          GITHUB_TOKEN: ${{ secrets.STARS_PAT || secrets.GITHUB_TOKEN }}
-        run: |
-          node scripts/fetch-stars.js
-          node scripts/fetch-projects.js
-
       - name: Fetch Pyodide runtime
         # static/pyodide/ 有 12.9MB 且已 gitignore，必须在构建时下载。
         # 浏览器内跑代码功能依赖它 —— 缺了页面仍能构建，只是按钮会报加载失败。
@@ -82,9 +75,8 @@ jobs:
         run: pnpm run build
 
       - name: Verify Pyodide runtime is in the artifact
-        # 与 refresh-data.yml 同样的护栏：构建期不需要 Pyodide（轨迹已进 git），
-        # 缺了不会让 build 失败，只会让线上 /pyodide/pyodide.mjs 静默 404。
-        # 见 refresh-data.yml 里 Fetch 步骤的注释。
+        # 构建期不需要 Pyodide（轨迹已进 git），缺了不会让 build 失败，
+        # 只会让线上 /pyodide/pyodide.mjs 静默 404。这里显式挡住。
         run: |
           if [ ! -f .vuepress/dist/pyodide/pyodide.mjs ]; then
             echo "::error::.vuepress/dist/pyodide/pyodide.mjs 不存在 —— 运行时没进构建产物，线上「▶ 运行」会 404"

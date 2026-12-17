@@ -133,17 +133,17 @@ const ENTRIES: Entry[] = [
     cta: '开始刷题',
   },
   {
-    to: '/stars.html',
+    to: 'https://hanphone.cn/stars/',
     icon: '⭐',
     title: 'Stars',
     desc: '收藏并打标签的优质开源仓库，支持搜索、标签筛选与排序。',
     cta: '浏览收藏',
   },
   {
-    to: '/projects.html',
+    to: 'https://hanphone.cn/opensource/',
     icon: '🚀',
-    title: '项目',
-    desc: '自己做过与正在做的开源项目与作品。',
+    title: '开源项目',
+    desc: '启用了 GitHub Pages 的个人仓库与文档站点。',
     cta: '查看项目',
   },
 ]

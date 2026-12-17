@@ -91,13 +91,6 @@ problems/nowcoder/华为机试/HJ48.从…节点.md (id: HJ48)  -> /code-trainin
   下的 `light.css` / `dark.css` 是 hope 模板主题 CSS + 末尾字体覆盖，
   `theme.ts` 的 `lightTheme` / `darkTheme` 指向线上绝对 URL。升级 hope 时
   要同步更新这两个文件。
-- **stars / projects 整宽布局**：两个 md 的 `containerClass` 分别挂
-  `stars-page` / `projects-page`；`index.scss` 把 `[vp-content]` 的
-  `--content-width` 限制放开并去掉主题页面标题（React 头部自带 h1）。
-  卡片网格在桌面端 4 列，卡片内边距和行高都收紧过。两个 md 还设了
-  `externalLinkIcon: false`，否则主题自动加的外链 ↗ 会和卡片标题里的
-  图标重复。Stars / 项目卡片标题都跳 GitHub 仓库，文档入口是 meta 行
-  末尾的书籍小图标（列表视图是右侧「文档」按钮）。
 - **归档右侧面板切换**：主题 `InfoList` 的 `DropTransition` 在切换
   「文章 / 分类 / 标签 / 时间轴」时旧面板的 leave 过渡不结束，旧内容会
   留在 DOM 里、新面板停在 `opacity: 0`。`index.scss` 里改成按当前激活
@@ -179,7 +172,7 @@ Docusaurus 自动生成的。VuePress 不会生成，而板块落地页的正文
 不用自己写。
 
 站点仍然没有博客正文板块：插件只负责归档，`isArchivePage` 把文章限定在
-`docs/` 与 `code-training/docs/`，`stars.md` / `projects.md` / 首页都不进。
+`docs/` 与 `code-training/docs/`，首页和设置页都不进。
 
 分类/标签/日期的口径只有一处（`.vuepress/taxonomy.ts`）：
 
@@ -416,10 +409,11 @@ oxc: { jsx: { runtime: 'automatic' } }
   Service Worker 静默不注册（本机 headless 稳定复现）。所以
   `.vuepress/client.ts` 里静态 `import 'register-service-worker'` 了一次，
   并在 `package.json` 里把它提成直接依赖。
-- **站内链接必须带 `.html`**：`/docs`、`/stars` 这类无后缀地址不会命中
+- **站内链接必须带 `.html`**：`/docs`、`/code-training` 这类无后缀地址不会命中
   VuePress 的路由（路由是 `/docs.html`，见 `paths.ts`），点击会退化成
   **整页导航**。首页的按钮与卡片曾经就是这种写法（`HomePage.vue`），
-  在 PWA 里表现为「点了没反应 / 白等」—— 现在全部带 `.html`。
+  在 PWA 里表现为「点了没反应 / 白等」—— 现在站内链接全部带 `.html`，
+  指向 `hanphone.cn` 的外链直接写绝对 URL。
 - **`maxSize` 是 `4096`，别改回 `2048`。** 它是 Workbox 的
   `maximumFileSizeToCacheInBytes`（单位 KB），不是「整个预缓存的上限」。
   应用外壳 `assets/app-*.js` 曾经长到 **2.04MB**（rc.31 之后是 1.16MB），越 2MB 线之后会被
@@ -463,31 +457,14 @@ oxc: { jsx: { runtime: 'automatic' } }
   本地没 `pnpm sync:pyodide` 时这块直接不出现。
   实测（`localhost` 断网、题解页点「▶ 跑样例」）：三组样例全过。
 - **清单是构建期生成的**：`.vuepress/plugins/offline-package.ts` 在
-  `onGenerated` 里写 `offline-manifest.json`（1030 页 + 12.9MB
+  `onGenerated` 里写 `offline-manifest.json`（1028 页 + 12.9MB
   运行时 + 约 43MB 图片 ≈ 207MB，
-  `start` 2 / `stars` 1 / `projects` 1 / `shared` 88 / `pyodide` 5 /
-  `docs` 174 / `training` 590 / `archive` 262）。页面 chunk 名从产物路由表读
+  `start` 2 / `shared` 84 / `pyodide` 5 / `docs` 174 / `training` 590 /
+  `archive` 262；`start` 是首页与设置页）。页面 chunk 名从产物路由表读
   （`assets/app-*.js` 里的
   `` [`/路径`,{loader:()=>import(`./xxx.js`)``），**不能靠猜**：`/tag/*`
   这类生成页没有 md 文件，不同目录还有同名 `intro.md`。`sitemap.xml` 少
   240 条（标签页、分类页、归档页），也不能当清单来源。
-- **`/stars.html` 与 `/projects.html` 各自成一个板块，别并回「首页与固定页」。**
-  这两页是整页 React 孤岛：HTML 里只有一个空 div，真正的组件（GitHub 数据
-  **内联**在那份 JS 里）是从外壳动态 `import()` 的，路由表里找不到 ——
-  所以以前它的页面代码会被算进「共享脚本」，而数据每天的定时刷新会让
-  `stars-*.js` / `projects-*.js` 每天改名，于是「共享脚本」永远显示有更新、
-  而这两页本身反而看不出变了。现在：
-  - 页面代码按 chunk stem（`stars` / `projects`）认出来，连同它静态依赖
-    那一小串（`jsx-runtime-*.js` / `Layout-*.js` / `rolldown-runtime-*.js`，
-    合计约 1.4KB）写进条目的第 6 项（`[[chunk, 字节数]]`），跟着页面一起下；
-    这样设置页上只点「GitHub Stars → 缓存」，断网打开就是完整页面（实测）；
-  - 这些依赖**同时仍在「共享脚本」里**（其它孤岛也要用），所以清一个板块时
-    `clearSection` 会跳过还被别的板块引用的脚本，否则会把别人的离线页面删坏；
-  - 页面内容指纹**把孤岛 chunk 的字节也混进去**，否则只改数据不会标记成更新；
-  - `pages[url].islands` 记下缓存这份 HTML 时用的那份孤岛代码，prune 时保留，
-    旧 HTML + 旧外壳 + 旧孤岛代码仍然能离线打开；
-  - 读不到（chunk 名不再等于页面名）时构建会 warn，设置页里那页只剩空壳。
-
 - **`ExpirationPlugin` 不会淘汰页面用 `cache.put()` 塞进去的条目。** 它只按
   IndexedDB 里的时间戳结算**自己写进去的**那些（workbox-expiration 的
   `CacheExpiration.expireEntries`），所以 1100 条离线包待在
@@ -519,8 +496,7 @@ oxc: { jsx: { runtime: 'automatic' } }
   代价是 `assets` 里会同时躺两三份 app（每份约 2MB），按引用回收。
 - **离线包必须绑构建版本。** HTML 引用的 `assets/<页面>-<hash>.js` 部署一次
   就换名。清单带 `build`（CI 只用 `GITHUB_SHA`，本地用 git HEAD，本地脏工作区
-  才加时间戳 —— CI 的检出在 build 前就被 `fetch-stars.js` 写脏了，拿「脏」
-  判断版本会让每天的定时重建都提示一次更新），下载成功记进 localStorage；
+  才加时间戳），下载成功记进 localStorage；
   两边不一致时页面标「需要更新」，
   重新缓存成功后把上一版遗留的 chunk 从 `assets` 里删掉 —— 不删的话每部署
   一次就多堆几十 MB，而 `ExpirationPlugin` 管不到它们。
@@ -580,5 +556,6 @@ oxc: { jsx: { runtime: 'automatic' } }
   `patterns/` 下那篇页面末尾会自动出现「相关题目」。
 - **加一张关键帧图**：源文件放 `static/diagrams/src/<slug>.drawio`，导出
   `static/diagrams/<slug>.png`，正文按 `/diagrams/<slug>.png` 引用。
-- **加一个整页 React 页面**：新建 `.vuepress/components/XxxMount.vue`（照抄
-  `StarsMount.vue`），在 `.vuepress/client.ts` 注册，页面 md 里写 `<XxxMount />`。
+- **加一个 React 交互组件**：新建 `.vuepress/components/XxxMount.vue`（参考
+  `SnippetBarMount.vue` / `PatternGraphMount.vue`），由构建期插件在 markdown-it
+  token 流里注入，或直接在 md 里写 `<XxxMount />`（组件目录会被自动注册）。

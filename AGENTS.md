@@ -6,9 +6,10 @@ This file provides guidance to AI coding agents when working with code in this r
 
 Personal tech documentation site, **built with VuePress 2 + vuepress-theme-hope**
 (theme modeled on JavaGuide), deployed via GitHub Pages to `docs.hanphone.cn`.
-The site includes docs, a code-training sub-site (algorithm solutions), a GitHub
-Stars showcase, and a projects page. **There is no blog here — the real blog is
-the separate site `hanphone.cn`.**
+The site includes docs, a code-training sub-site (algorithm solutions), and the
+settings page for the offline package. **There is no blog here — the real blog is
+the separate site `hanphone.cn`.** GitHub Stars / 开源项目展示已经迁到
+`hanphone.cn`（`/stars/`、`/opensource/`），本仓库不再抓取或构建 GitHub 数据。
 
 > 2026-10 从 Docusaurus 3.9 迁移到 VuePress。迁移的**完整说明、易错点、以及
 > 「为什么这么做」**都在 `.vuepress/README.md`。本文件的下半部分（
@@ -60,7 +61,6 @@ pnpm test:judge      # judgeId 归一化契约
 
 ```
 index.md                    # 首页（home: true；内容由 HomePage.vue 服务端渲染）
-stars.md / projects.md      # 两个 React 孤岛页面
 settings.md                 # 设置（/settings.html，CacheSettings.vue）
 docs/                       # 主文档：/docs/**
 code-training/docs/         # 算法训练：/code-training/**
@@ -76,7 +76,6 @@ code-training/docs/         # 算法训练：/code-training/**
   components/*.vue          # 首页 HomePage + React 孤岛壳子 + 沉浸阅读 LayoutToggle + 导航图标
   styles/                   # config.scss / palette.scss / index.scss
 src/components/             # 交互件（React：Pyodide 运行条、代码编辑器）
-src/pages/stars|projects/   # 整页 React 组件（Stars / 项目，通过孤岛挂载）
 src/vuepress/               # React 孤岛的挂载器 + Docusaurus API 替身
 ```
 
@@ -251,7 +250,7 @@ React root 里：
   它们不经过 `paths.ts`，也不要给它们补 `.html`；GitHub Pages 对目录会
   自动找 `index.html`。`paths.ts` 只管 `docs/**` 与 `code-training/docs/**`。
 - **文章筛选只看两个内容目录**（`theme.ts` 的 `isArchivePage`）。
-  `stars.md` / `projects.md` / `index.md` 是 React 孤岛与首页，不该进归档；
+  `index.md` 是首页、`settings.md` 是设置页，不该进归档；
   生成页（`/code-training/category/*`）没有 `filePathRelative`，自然被排除。
 - **`excerpt: false`**：600 页全抽摘要会让构建多做一遍正文渲染，归档页
   只要标题、日期、分类/标签。
@@ -372,14 +371,6 @@ React root 里：
   布局，与默认 `Layout` 是两棵组件树，站内切过去会把 Navbar 卸载重挂，
   插进去的节点回不来 —— 现象是「从归档页回首页，两个图标不见了」，
   安装版 PWA 里尤其像「首页经常没有按钮」。GitHub 仓库图标由 `repo` 配置提供。
-- **stars / projects 是整宽页面**：`stars.md` / `projects.md` 的
-  `containerClass` 挂 `stars-page` / `projects-page`，`index.scss` 里把
-  `[vp-content]` 放宽到 100% 并去掉主题页面标题（React 头部自带 h1，
-  只保留一个）。桌面端卡片网格 4 列，卡片内边距/行高都收紧过；
-  两个 md 还设了 `externalLinkIcon: false`，否则主题会给每个外链自动加
-  ↗，和卡片标题里自带的图标重复。Stars / 项目卡片的标题都跳 GitHub 仓库，
-  文档入口收成了 meta 行末尾的书籍小图标（列表视图里是右侧「文档」按钮）；
-  改这两页布局时不要把这些覆盖掉。
 - **导航栏是英文 wordmark + 统一字体**：`theme.ts` 的 `navbarTitle:
   'MapleField'` 只改导航栏标题，中文站名仍保留在 `<title>` / 首页 / 页脚。
   `index.scss` 把字体统一设在 `.vp-navbar` 上并直接复用 `--vp-font`
@@ -504,7 +495,7 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   的站内点击会先扣下，等初始路由就绪再走 SPA（2.5 秒兜底整页跳转）。首页
   手写的链接必须带 `.html`，否则也不走路由。
 - **离线包在 `/settings.html`**：`offline-manifest.json` 由
-  `plugins/offline-package.ts` 在构建期生成（1030 页 + 约 13MB
+  `plugins/offline-package.ts` 在构建期生成（1028 页 + 约 13MB
   懒加载共享脚本（其中 11MB 是搜索索引）+ 12.9MB 的 Python 运行时 +
   约 43MB 图片 ≈ 207MB；运行时的文件清单与缓存名在
   `src/components/training/pyrunner/runtime-files.ts`，客户端 fetch 拦截与
@@ -519,14 +510,6 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
   重下 14MB。日期按 `config.ts` 钉死的 `Asia/Shanghai` 渲染 —— 不钉的话
   CI（UTC）与本地（+08:00）构建差 8 小时，跨午夜的文章在时间轴上会差一天，
   两边产物互相算「内容更新」。
-  **`/stars.html` 与 `/projects.html` 各自一个板块**（不是并进「首页与固定页」）：
-  它们是整页 React 孤岛，页面代码从外壳 `import()`、路由表里没有，数据内联在
-  那份 JS 里且**每天刷新** —— 混进「共享脚本」会让那 3MB 天天显示有更新。
-  页面代码连同它静态依赖的那 1.4KB（`jsx-runtime` / `Layout` / `rolldown-runtime`）
-  写进条目的第 6 项（`[[chunk, 字节数]]`），所以单独缓存这个板块离线就能打开；
-  这些依赖同时还在「共享脚本」里，`clearSection` 要跳过被别的板块引用的文件。
-  页面指纹把孤岛 chunk 的字节也混进去，`pages[url].islands` 让 prune 留住旧 HTML
-  配的那份。
   **设置页的操作模型是一行一个状态、一个动作。** 板块状态只有七种（运行中 /
   失败 / 部分 / 有更新 / 缺脚本 / 未下载 / 已下载），按钮文案从状态推出来：
   下载、继续、更新、重试、修复、取消，已下载的行没有按钮。页面上只有一个主按钮
@@ -560,7 +543,6 @@ IIFE。所以 core 是 rc.31、插件 rc.137 —— **不要单独降 `vuepress`
 ### Content sources and data flow
 
 - **ML notebook sync** (`scripts/sync-machine-learning.ts`): Converts `.ipynb` files in `code-training/machine-learning/` to markdown via Quarto, outputs to `code-training/docs/machine-learning/`. 页面标题优先取源 notebook 的 `metadata.title`（可读中文标题），否则回退到文件名。
-- **GitHub data** (`data/`): `github-stars.json`, `projects.json`, `star-tags.json` are auto-fetched/updated by GitHub Actions workflows and consumed at build time by the Stars and Projects pages via `@site/data/`.
 - **LeetCode progress sync** (`scripts/sync-leetcode.js`): Pulls accepted LeetCode (leetcode.cn) submissions using the `LEETCODE_SESSION` cookie, diffs against local `code-training/leetcode/`, and generates new `*.py` + `docs/problems/leetcode/*.md` files. The scheduled `sync-leetcode.yml` workflow **has been removed** (2026-10-25); the script is kept **only as the reference implementation of the sync logic**, to be run by an AI/agent when explicitly requested. It also **records the rolling cookie renewal** (LeetCode returns a renewed `LEETCODE_SESSION` in `Set-Cookie` on every call) into `.lc-cookie.tmp`, but nothing persists it any more — the caller has to save it by hand. See 「LeetCode 同步」.
 - **NowCoder progress sync** (`scripts/sync-nowcoder.js`): Pulls accepted NowCoder submissions using `NOWCODER_COOKIE` + `NOWCODER_UID`, diffs against local `code-training/nowcoder/`, and generates new code files + `docs/problems/nowcoder/*.md`. The scheduled `sync-nowcoder.yml` workflow has been removed. The script is kept **only for AI/agent-driven sync when explicitly requested** — there is no scheduled or routine manual sync. It prints `COOKIE_EXPIRED=true` / `COOKIE_UNKNOWN=true` for cookie handling.
 - **CodeFun2000 华为 Pull**: Use `.agents/skills/codefun-processor/SKILL.md`. Start with `pnpm codefun:recent` (reads the `groups` date index, skips mocks and choice questions), not the `/contest` page. Two things are easy to get wrong:
@@ -635,8 +617,6 @@ classic preset 里的 `blog` 选项、导航栏「博客」项、`src/theme/Blog
 
 ### Custom pages
 
-- `src/pages/stars/index.tsx` — GitHub Stars showcase with search, tag filter, sort, card/list views
-- `src/pages/projects/index.tsx` — GitHub projects showcase with search, sort, card/list views
 - `src/components/GiscusComments.tsx` — Giscus comment widget, used in swizzled theme components
 
 ### Swizzled theme components
@@ -645,12 +625,11 @@ classic preset 里的 `blog` 选项、导航栏「博客」项、`src/theme/Blog
 
 ### CI/CD (GitHub Actions)
 
-- **deploy.yml**: Triggered on push to `main`. Fetches latest GitHub data (stars/projects, no commit), builds Docusaurus site and deploys to GitHub Pages.
-- **refresh-data.yml**: Daily at 3am UTC. Fetches stars and projects via `scripts/fetch-stars.js` / `scripts/fetch-projects.js`, then rebuilds and redeploys. Data is used at build time only — **never committed to git**, keeping history clean. `data/*.json` are fallback snapshots for local development.
+- **deploy.yml**: Triggered on push to `main`. Builds the VuePress site and deploys to GitHub Pages. GitHub Stars / 开源项目数据已迁到 `hanphone.cn` 的后端定时采集，本仓库只在文档变更推送时构建。
 - **sync-leetcode.yml 已删除**（2026-10-25）。原因不在接口改版：`LEETCODE_SESSION` 过期后 `/api/submissions/` 一律返回 `HTTP 401 {"detail":"身份认证信息未提供。"}`（不带 cookie 与带过期 cookie 的报文完全一样），而仓库里**没有 `SYNC_PAT`/`STARS_PAT`**，`GITHUB_TOKEN` 又改不了 secret，于是脚本每次算出的新 cookie 都只落到 runner 的临时文件里就随机器销毁 —— 自动续期从来没真正闭环，断一次就永久失败（10-21 还是绿的，10-23 起连续两次红）。**脚本保留，只作同步逻辑的参考实现**，需要时由 AI/agent 手动跑。
 - **NowCoder sync**: No scheduled workflow and no routine manual sync. `scripts/sync-nowcoder.js` is kept only for AI/agent use when explicitly requested; it still needs `NOWCODER_COOKIE` / `NOWCODER_UID`.
-- **两个部署 workflow 的步骤必须逐条对齐（deploy.yml 与 refresh-data.yml）。** `static/pyodide/` 已 gitignore，CI 每次都要 `node scripts/fetch-pyodide.js` 现下。refresh-data.yml 早先漏了这一步，于是**每天的定时刷新都会用一份不含运行时的产物覆盖线上**：构建不失败，站点照常上线，只有读者点题解里的「▶ 运行」时浏览器 fetch `/pyodide/pyodide.mjs` 得到 404，报 `Failed to fetch dynamically imported module`。两个 workflow 现在都有 `Fetch Pyodide runtime`，并在 build 之后加了 `Verify Pyodide runtime is in the artifact`（查 `build/pyodide/pyodide.mjs` 是否存在）—— 这类缺口**永远不会让 `pnpm build` 失败**，只能显式挡住。
-- **两个 workflow 都必须是 `build` → `deploy` 两个 job，上传与部署不能塞进同一个 job。** `upload-pages-artifact` 的产物要过零点几秒才在 Pages API 里可见，同一 job 里紧挨着调 `deploy-pages` 是抢跑：2026-11-25 的定时刷新上传 12:16:33.835 finalized，部署 12:16:34.086 去查就拿到 `No artifacts named "github-pages" were found`；前一天同样写法间隔 730ms 才查，蒙混过关。**这不是偶发网络抖动，是缺一个 job 边界**——`deploy.yml` 一直是两个 job，`refresh-data.yml` 曾是一个 `build-and-deploy`，已改成同样的结构（`environment: github-pages` 挂在 deploy 上）。
+- **deploy.yml 必须先 `node scripts/fetch-pyodide.js` 再 build，并在构建后校验 `.vuepress/dist/pyodide/pyodide.mjs` 存在。** `static/pyodide/` 已 gitignore，CI 每次都要现下。缺了运行时**不会让 `pnpm build` 失败**，只会让线上读者点题解「▶ 运行」时浏览器 fetch `/pyodide/pyodide.mjs` 得到 404（`Failed to fetch dynamically imported module`）—— 这类缺口只能靠显式校验挡住。
+- **deploy.yml 的 `build` 与 `deploy` 必须是两个 job，上传与部署不能塞进同一个 job。** `upload-pages-artifact` 的产物要过零点几秒才在 Pages API 里可见，同一 job 里紧挨着调 `deploy-pages` 是抢跑：2026-11-25 的上传 12:16:33.835 finalized，部署 12:16:34.086 去查就拿到 `No artifacts named "github-pages" were found`。**这不是偶发网络抖动，是缺一个 job 边界**（`environment: github-pages` 挂在 deploy 上）。
 
 ### 字体：不用任何 Web Font
 
