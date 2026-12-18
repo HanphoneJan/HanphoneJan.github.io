@@ -15,7 +15,7 @@
 | 构建 | `docusaurus build` → `build/` | `vuepress build .` → `.vuepress/dist/` |
 | 内容 | `docs/` + `code-training/docs/` | 原样不动 |
 | 交互件 | React（swizzle 注入） | React（Vue 壳子里挂 React root） |
-| 搜索 | `@easyops-cn/docusaurus-search-local` | `@vuepress/plugin-slimsearch`（全文） |
+| 搜索 | `@easyops-cn/docusaurus-search-local` | 站点自管 MiniSearch（中文二元组 + 自管弹窗） |
 | 评论 | 自写 `GiscusComments` | hope 的 `comment` 插件（同一套 Giscus 配置） |
 | 数学 | `remark-math` + `rehype-katex` | `@vuepress/plugin-markdown-math`（KaTeX） |
 | 图片放大 | 无 | PhotoSwipe（`plugins.photoSwipe`） |
@@ -245,62 +245,45 @@ rc.110 里 `userStyle` 没有被接进 sass-palette，主题色与自定义样�
 - 自定义规则放进 `.vuepress/styles/index.scss`，并在 `.vuepress/client.ts`
   **显式 `import './styles/index.scss'`**
 
-### 搜索：只能用 slimsearch，且版本不能退
+### 搜索：站点自管的 MiniSearch
 
-**`@vuepress/plugin-search` 只索引标题。** 它的索引项是
-`{title, headers, path, pathLocale, extraFields}`，正文一个字都不进索引 ——
-搜一个只出现在段落里的词永远是空结果。2026-11 之前站点用的就是它，
-`search: true` 在 `theme.ts` 里已经换成 `plugins.slimsearch`。
+**`@vuepress/plugin-search` 只索引标题**（索引项没有正文），不能用；现在也
+不再挂 `@vuepress/plugin-slimsearch` 或 `@vuepress/search-helper`。搜索引擎是
+`minisearch@7.2.0`，构建/worker/弹窗都在仓库内：
 
-**为什么曾经退回 plugin-search**：slimsearch rc.128 的 `dist/worker/build.js`
-是 ESM（文件头 `import … from "vuepress/shared"`），而生产客户端用
-`new Worker(url)`（经典脚本）加载，线上直接报
-`Cannot use import statement outside a module`。rc.129 打成自包含脚本，
-但末尾留了 `export{}`，经典脚本照样 SyntaxError；**rc.130 起 worker 变成
-IIFE**（`(function(){…})()`）才真正能加载。所以现在整套是 core rc.31 +
-插件 rc.137，**不要再把 `vuepress` 单独降到 rc.28/插件 rc.128** ——
-搜索会在构建、SSR、所有单测都正常的情况下于线上静默失效。
+- `.vuepress/plugins/search-index.ts`：构建期从 `page.contentRendered` 抽取
+  标题、小节（h2~h6 + anchor）、正文、分类/标签；一个页面一个文档（页面级
+  AND，跨小节词也能命中）。字段先用 `tokenizeSearchText` 切好并用空格拼接，
+  再构建 MiniSearch 索引；用 fflate zlib+base64 编码后由 esbuild 打成自包含
+  经典 IIFE worker。
+- `.vuepress/search/worker.ts` / `worker-client.ts`：worker 只按空白切查询
+  token（不会二次分词），生成摘要/高亮；客户端管理 worker 的空闲销毁、失败
+  重建和请求序号。dev 模式由 Vite 中间件提供 `/__search-worker.js`，不要写
+  静态 `new Worker(new URL(...))`（否则生产多出几 MB 的 dev worker）。
+- `.vuepress/components/SearchBox.vue` / `SearchModal.vue` /
+  `SearchModalPanel.vue`：弹窗自管（IME composition、过期结果、原始输入历史、
+  错误重试）。
+- 构建顺序：`searchIndexPlugin` 必须排在 `offlinePackagePlugin` 之前，否则
+  `onGenerated` 扫 assets 时 worker 还没写出，离线清单的共享脚本会漏。
 
-索引口径与归档一致（`filter: isArchivePage`），只索引 `docs/` 与
-`code-training/docs/`；`/tag/`、`/article/`、`/timeline/` 是标题罗列页，
-索引进去只是噪音。索引约 **10.8MB**（正文 250 万字符，`pre` 不进索引，
-其中约 2.8MB 是中文二元组），GitHub Pages gzip 后约 8MB，**只在点开搜索时
-加载**，不进预缓存。
+**离线接入沿用旧契约**：worker 文件名继续是
+`assets/slimsearch.<BUILD_ID>.js`（内部是 MiniSearch），所以 `theme.ts` 的 SW
+`search` 桶 `CacheFirst`、`CacheSettings.vue` 的分类正则、离线包自动收集
+`assets/*.js` 共享脚本都不用改。worker 约 **6.8MB raw / 5.1MB gzip**
+（MiniSearch JSON 12.8MB，编码后 6.76MB，包含 sections 原文用于摘要），只在
+点开搜索时加载。
 
-**中文索引要补二元组。** `Intl.Segmenter` 会把 ICU 不认识的词拆成单字：
-「可重复读」→ `可 / 重复 / 读`，索引里没有整词，只按单字 AND 仍会命中
-「开发与兼容」「ARM 处理器」这类无关页。`theme.ts` 的
-`slimsearch.indexOptions.tokenize` 因此用 `.vuepress/search-tokenize.ts` 的
-`tokenizeSearchText`：Segmenter 词之外，再给连续中文补全部二元组。客户端
-`querySplitter` 用同一文件的 `splitSearchQuery` 分流：≤4 字且被拆出单字的
-中文段发二元组（`可重复读` → `可重 重复 复读`），更长的查询仍按词
-（`事务隔离级别` → `事务 隔离 级别`），长词召回不退。**索引与查询的规则必须
-一起改**，否则查询词在索引里不存在。查询历史存的是切词后的串
-（`queries.join(' ')`），「可重复读」会显示成「可重 重复 复读」；只影响历史
-条目的文字。
+**中文切词**：`search-tokenize.ts` 的 `tokenizeSearchText` 给索引补
+Segmenter 词 + 连续中文全部二元组；`splitSearchQuery` 查询侧短词发二元组
+（`可重复读` → `可重 重复 复读`），长查询按词并把孤零单字并入相邻词
+（`事务隔离级别` → `事务 隔离 级别`，`两阶段提交` → `两阶 阶段 提交`）。
+两边规则要一起改，`pnpm test:search` 钉住短词精度、正文可搜、页面级 AND、
+标题排序、摘要高亮。
 
-几个不显眼但一改就坏的地方：
-
-- **worker 名字带 `BUILD_ID`、放在 `assets/` 下**：文件名变了才允许
-  `CacheFirst`；放 `assets/` 是为了让离线包的「共享脚本」板块自动带上它，
-  离线也能搜。它和 HTML 里的路径没有引用关系，prune 靠清单里的
-  `/assets/` 条目保留。
-- **worker 请求的 `request.destination` 是 `worker`，不是 `script`**：
-  `theme.ts` 里必须有一条单独的 SW 路由（缓存桶 `search`，`maxEntries: 2`）。
-  并进 `assets` 的话旧索引（每次部署一份 10MB）会越堆越多。
-- **客户端用 `defineSearchConfig` 改了查询语义**（`.vuepress/client.ts`）：
-  `querySplitter: splitSearchQuery`（见上）、`combineWith: 'and'`。默认 `or`
-  太宽（二元组之前「页缓存」在 OR 下命中 400 页、2788 条），AND 之后还要
-  配合二元组才够精确。另外把结果截到前 20 页、每页 5 条，否则全量渲染会
-  卡住弹窗。
-- **`suggestion: false`**：slimsearch 的 `createSearchWorker()` 每调一次就
-  新建一个 Worker、各自解压一份索引；开着输入联想时弹窗里会同时存在
-  「联想」「结果」两个 Worker，10MB 下两遍、解两遍。关掉后只剩结果那一个，
-  输入照样即时出结果。
-- **回归测试 `pnpm test:search`**：在 Node 里用 `self` shim 真跑产物里的
-  worker，断言「页缓存」命中「数据库理论」的 `text`（正文）而不是标题；
-  同时钉 `splitSearchQuery` 的短词/长词分流、`可重复读` 的精度和
-  `事务隔离级别` 的召回。worker 变回 ESM 时这里会先报错，不用等线上。
+**结果排序**：MiniSearch 字段权重 `title 5 / headings 2 / text 1 /
+customFields 4`；worker 返回前 50 页，弹窗再按原始输入做标题重排并截到
+20 页 / 每页 5 条。查询历史保存原始输入，localStorage key 沿用旧版，老历史
+可读。
 
 ### VuePress 2 没有 `vuepress serve`
 
@@ -520,7 +503,8 @@ oxc: { jsx: { runtime: 'automatic' } }
 |---|---|
 | `vuepress` / `@vuepress/bundler-vite` / `@vuepress/core` | `2.0.0-rc.31` |
 | `vuepress-theme-hope` | `2.0.0-rc.110` |
-| `@vuepress/plugin-pwa` / `-slimsearch` | `2.0.0-rc.137` |
+| `@vuepress/plugin-pwa` | `2.0.0-rc.137` |
+| `minisearch`（站点搜索 worker，devDependency 打包进产物） | `7.2.0` |
 | `@vuepress/plugin-markdown-math` / `-photo-swipe` | 不单独锁，用 hope 内嵌的 rc.137（顶层再装一份是重复的） |
 | `vue` | `^3.5.44` |
 | `react` / `react-dom` | `^19.0.0` |

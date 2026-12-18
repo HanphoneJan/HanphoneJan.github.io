@@ -4,32 +4,27 @@ import path from 'node:path'
 import { splitSearchQuery, tokenizeSearchText } from '../.vuepress/search-tokenize'
 
 /**
- * 全文搜索的口径测试（跑在构建产物上）。
+ * 全文搜索产物测试（跑在构建产物上）。
  *
  * 这里钉几件**错了不会让构建失败**的事：
  *
- * 1. **worker 是经典脚本。** slimsearch 的生产客户端用 `new Worker(url)`
- *    加载，不传 `{type: 'module'}`；rc.128/129 的 worker 是 ESM（`import` /
- *    末尾 `export{}`），浏览器直接 SyntaxError，搜索框打不开，而构建、SSR、
- *    所有单测全程正常。所以用 `new Function(src)` 按经典脚本解析一遍。
- * 2. **正文真的进了索引。** 搜「页缓存」必须命中「数据库理论」这一页，且命中
- *    的是 `text` 而不是小节标题。加了二元组之后这条是**相邻两字**的命中，
- *    不再靠「页 / 缓 / 存」散落在同一页里。
- * 3. **标题与小节标题仍然能搜。** 换插件不能把原来能用的那部分弄丢。
- * 4. **查询按客户端的方式切词。** 客户端 `querySplitter` 发的是二元组/词混排
- *    的串（`splitSearchQuery(query).join(' ')`）；直接发原词在默认分词器里是
- *    一个词，一个也匹配不上。
- * 5. **短词精度与长词召回。** 「可重复读」不再命中「开发与兼容」「ARM处理器」，
- *    但「事务隔离级别」仍要命中「数据库理论」——只收紧短词，不能把长查询的
- *    召回一起收掉。
+ * 1. **worker 是经典脚本。** 客户端用 `new Worker(url)` 加载，不传
+ *    `{type: 'module'}`，所以生产产物必须能被普通脚本解析。
+ * 2. **MiniSearch 索引真的能用。** 搜「页缓存」必须命中「数据库理论」的正文，
+ *    说明构建期生成的页面级索引、编码/解码、worker 查询链路都通了。
+ * 3. **标题与小节标题仍能搜。** 标题、正文里的词都要命中。
+ * 4. **中文二元组口径两边一致。** 索引侧 `tokenizeSearchText` 与查询侧
+ *    `splitSearchQuery` 同时决定能否命中；短词按二元组、长词按词。
+ * 5. **页面级 AND。** 查询词分散在页面不同小节时也要命中（如
+ *    `量化交易 RSI`：量化交易在标题/正文，RSI 在另一小节），这是迁移到
+ *    整页 MiniSearch 文档的核心收益。
+ * 6. **标题排序**：查询「动态规划」「滑动窗口」时标题页至少出现在结果里
+ *    （worker 侧排序；客户端还会做精确标题重排）。
  *
- * 查询请求里必须带 `prefix: false`：生产环境 `useSearchOptions` 会合并
- * `getLocaleSearchOptions` 的 `{prefix: !isCJKLang(locale)}`，中文是 `false`；
- * 不传的话 worker 默认 `prefix: true`，比线上松，精度断言会失效。
- *
- * `self` 是 worker 里唯一用到的宿主 API（`addEventListener` / `postMessage`），
- * 用 shim 在 Node 里就能真跑一遍：索引在 worker 文件里是
- * `encodeData`（zlib + base64）压缩的，解析、切词、查询都走产物里那份代码。
+ * `self` 是 worker 里唯一用到的宿主 API（`addEventListener` /
+ * `postMessage`），用 shim 在 Node 里就能真跑一遍：索引在 worker 文件里是
+ * fflate zlib + base64 内嵌的 MiniSearch JSON，解析、查询、摘要都走产物里
+ * 那份代码。
  *
  * 运行：`pnpm test:search`（先 `pnpm build`）
  */
@@ -53,13 +48,15 @@ const workerFile = (): string | null => {
 
 interface ResultContent {
   type: string
-  id: number
+  path: string
   anchor?: string
-  display: unknown[]
+  header?: string
+  display: Array<{text: string; highlights: number[]}>
 }
 
 interface SearchResult {
   title: string
+  path: string
   contents: ResultContent[]
 }
 
@@ -81,21 +78,26 @@ function openWorker(src: string): {search: (query: string) => SearchResult[]} {
   return {
     search(query: string) {
       posted.length = 0
-      // 与 @vuepress/search-helper 的 WorkerMessageData 同形；options 与
-      // `.vuepress/client.ts` 的 `defineSearchConfig` + 中文 locale 默认值一致。
+      const tokens = splitSearchQuery(query).filter(Boolean)
+      // 与 SearchModalPanel 的请求同形：raw query 用于摘要短语，tokens 用于匹配
       onMessage!({
         data: {
           type: 'search',
           id: 1,
-          query: splitSearchQuery(query).join(' '),
-          locale: '/',
-          options: {combineWith: 'and', prefix: false},
+          query,
+          tokens,
         },
       })
-      const [type, id, results] = posted[0] as [string, number, SearchResult[]]
-      assert.equal(type, 'search', 'worker 回的不是 search 响应')
-      assert.equal(id, 1, 'worker 响应的请求 id 对不上')
-      return results
+      const response = posted[0] as {
+        type: string
+        id: number
+        results: SearchResult[]
+        error?: string
+      }
+      assert.equal(response?.type, 'search', 'worker 回的不是 search 响应')
+      assert.equal(response?.id, 1, 'worker 响应的请求 id 对不上')
+      assert.equal(response?.error, undefined, `worker 返回错误：${response?.error}`)
+      return response.results
     },
   }
 }
@@ -116,11 +118,11 @@ if (!file) {
   check('worker 是经典脚本（不含 import/export 语法）', () => {
     assert.doesNotThrow(
       () => new Function(src),
-      `${path.basename(file)} 解析失败：slimsearch 换版本后 worker 可能又变回 ESM 了`,
+      `${path.basename(file)} 解析失败：worker 必须能按经典脚本加载`,
     )
   })
 
-  check('索引与查询同一套切词：短词二元组、长词按词', () => {
+  check('索引与查询同一套切词：短词二元组、长词按词/合并单字', () => {
     const indexed = tokenizeSearchText('可重复读')
     for (const token of ['可', '重复', '读', '可重', '复读']) {
       assert.ok(indexed.includes(token), `索引里缺少「${token}」：${indexed.join(' ')}`)
@@ -132,6 +134,8 @@ if (!file) {
     assert.deepEqual(splitSearchQuery('事务隔离级别'), ['事务', '隔离', '级别'])
     assert.deepEqual(splitSearchQuery('事务的隔离级别'), ['事务', '隔离', '级别'])
     assert.deepEqual(splitSearchQuery('锁的类型'), ['锁', '类型'])
+    assert.deepEqual(splitSearchQuery('两阶段提交'), ['两阶', '阶段', '提交'])
+    assert.deepEqual(splitSearchQuery('布隆过滤器'), ['布隆', '过滤', '滤器'])
   })
 
   check('短词精度：可重复读不再按单字散命中', () => {
@@ -179,6 +183,30 @@ if (!file) {
     )
   })
 
+  check('页面级 AND：跨小节词也能命中同一页', () => {
+    const results = worker.search('量化交易 RSI')
+    assert.ok(
+      results.some((item) => item.title.includes('Python 量化交易')),
+      `「量化交易 RSI」没有命中 Python 量化交易；实际：${results
+        .map((item) => item.title)
+        .slice(0, 5)
+        .join('、')}`,
+    )
+  })
+
+  check('标题排序：动态规划 / 滑动窗口标题页在结果里', () => {
+    const dp = worker.search('动态规划')
+    assert.ok(
+      dp.some((item) => item.title === '动态规划'),
+      `「动态规划」结果里没有标题页；实际：${dp.map((i) => i.title).slice(0, 5).join('、')}`,
+    )
+    const sw = worker.search('滑动窗口')
+    assert.ok(
+      sw.some((item) => item.title.includes('滑动窗口模式')),
+      `「滑动窗口」结果里没有滑动窗口模式；实际：${sw.map((i) => i.title).slice(0, 5).join('、')}`,
+    )
+  })
+
   check('题解正文同样可搜', () => {
     // 「单调栈」只出现在题解正文里，标题是「84. 柱状图中最大的矩形」
     const results = worker.search('单调栈')
@@ -195,6 +223,16 @@ if (!file) {
       results.some((item) => item.title === '动态规划'),
       '标题命中里没有「动态规划」这一页',
     )
+  })
+
+  check('摘要高亮带路径并可按路径跳转', () => {
+    const results = worker.search('页缓存')
+    const hit = results.find((item) => item.title === '数据库理论')
+    assert.ok(hit?.path.endsWith('.html'), '结果 path 不是页面地址')
+    const marked = hit!.contents.some((item) =>
+      item.display.some((content) => content.highlights.length >= 2),
+    )
+    assert.ok(marked, '命中的摘要没有任何高亮区间')
   })
 
   check('正文词的判定前提：它不在任何标题里', () => {

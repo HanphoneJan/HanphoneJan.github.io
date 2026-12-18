@@ -1,35 +1,12 @@
 import { hopeTheme } from 'vuepress-theme-hope'
 import type { PageInfoType } from 'vuepress-theme-hope'
 import { getDirname, path } from 'vuepress/utils'
-import { BUILD_ID } from './build-id.js'
 import navbar from './navbar.js'
-import { tokenizeSearchText } from './search-tokenize.js'
+import { isArchivePage } from './search/filter.js'
 import { docsSidebar, trainingSidebar } from './sidebar.js'
 
 const __dirname = getDirname(import.meta.url)
 const sourceDir = path.resolve(__dirname, '..')
-
-/**
- * 博客插件只负责**分类 / 标签 / 时间轴 / 文章列表**四类归档页面，
- * 不引入博客正文板块（真正写文章的地方是 hanphone.cn）。
- *
- * JavaGuide 的 `/category/`、`/tag/`、`/timeline/` 就是 hope 的这套东西，
- * 而它们只统计「文章」：默认过滤掉了没有 `filePathRelative` 的生成页
- * （`/code-training/category/*`、`/code-training/tags` 那些）与首页。
- * 这里再收窄到两个内容目录，首页等根目录固定页就不会混进文章列表。
- *
- * 分类 / 标签 / 日期由 `.vuepress/plugins/taxonomy.ts` 在页面创建前写进
- * frontmatter，见那个文件头。
- */
-const CONTENT_PREFIXES = ['docs/', 'code-training/docs/']
-
-const isArchivePage = (page: {
-  filePathRelative?: string | null
-  frontmatter: Record<string, unknown>
-}): boolean =>
-  Boolean(page.filePathRelative) &&
-  CONTENT_PREFIXES.some((prefix) => page.filePathRelative!.startsWith(prefix)) &&
-  !page.frontmatter.home
 
 export default hopeTheme({
   hostname: 'https://docs.hanphone.cn',
@@ -151,55 +128,9 @@ export default hopeTheme({
     },
     // 图片点击放大（PhotoSwipe：滚轮缩放 / 拖拽 / 手势）
     photoSwipe: true,
-    /**
-     * 全文搜索：`@vuepress/plugin-slimsearch`。
-     *
-     * **不能用 `search: true`。** 那是 `@vuepress/plugin-search`，索引项只有
-     * `{title, headers, path, extraFields}`：正文一个字都不进索引，搜一个只
-     * 出现在段落里的词永远是空结果（`extraFields` 本站还是空数组）。
-     *
-     * 为什么以前是它：slimsearch rc.128 的 worker 是 ESM（文件头
-     * `import {...} from "vuepress/shared"`），而客户端在生产环境用
-     * `new Worker(url)`（经典脚本）加载，线上直接
-     * `Cannot use import statement outside a module`，搜索框打不开。
-     * rc.129 打包成自包含脚本，但末尾留了 `export{}`，经典脚本照样
-     * SyntaxError；**rc.130 起 worker 变成 IIFE**（`(function(){...})()`），
-     * 普通脚本可以直接跑。所以现在整套升到 core rc.31 + 插件 rc.137，
-     * 不再需要站点侧给 worker 打补丁。
-     *
-     * 索引口径与归档一致（`isArchivePage`）：只索引 `docs/` 与
-     * `code-training/docs/` 两个内容目录。`/tag/*`、`/article/`、`/timeline/`
-     * 是标题罗列页，正文就是别的页面的标题，索引进来只是噪音。
-     *
-     * **中文索引额外补二元组**（`indexOptions.tokenize`，实现与原因见
-     * `.vuepress/search-tokenize.ts`）。`Intl.Segmenter` 会把「可重复读」
-     * 切成 `可 / 重复 / 读`，索引里没有整词，只按单字 AND 会命中大量
-     * 无关页；补完二元组后查询才能按「可重 / 重复 / 复读」匹配。代价是
-     * worker 从约 7.2MB 涨到约 10.8MB。
-     *
-     * 体积：worker 文件约 10.8MB（索引以 zlib + base64 内嵌，正文 250 万字符，
-     * 代码块与 `pre` 不进索引），GitHub Pages 上 gzip 后约 8MB。它只在
-     * **打开搜索时**才加载，不进预缓存、不进首屏。`worker` 名字带 `BUILD_ID`，与离线包同一套版本口径：
-     * 文件名变了才允许 CacheFirst，同一天 CI 用同一 SHA 重建不会让读者
-     * 重下。放在 `assets/` 下，离线包的「共享脚本」板块会自动带上它，
-     * 所以离线也能搜。
-     */
-    slimsearch: {
-      indexContent: true,
-      filter: isArchivePage,
-      // Segmenter 词 + 连续中文二元组。查询侧的分流在
-      // `.vuepress/search-tokenize.ts` 的 `splitSearchQuery`，两边必须同一套
-      // 规则，否则「可重复读」的查询词在索引里找不到。
-      indexOptions: {
-        tokenize: tokenizeSearchText,
-      },
-      // 关掉输入联想。slimsearch 的 `createSearchWorker()` **每调一次就新建一个
-      // Worker**、每个 Worker 都会把索引解压进内存；开着联想时弹窗里会同时有
-      // 「联想」和「结果」两个 Worker，10MB 的索引就要下两遍、解两遍。
-      // 关掉之后只剩结果那一个，输入照样即时出结果。
-      suggestion: false,
-      worker: `assets/slimsearch.${BUILD_ID}.js`,
-    },
+    // 搜索由站点自己的 MiniSearch 插件/worker 提供（plugins/search-index.ts +
+    // search/worker.ts），不再挂 hope 的 slimsearch 插件；SearchBox 由
+    // client.ts 全局注册，Navbar 的 Search 项可正常解析。
     // 评论：沿用原来的 Giscus 配置
     comment: {
       provider: 'Giscus',
@@ -304,14 +235,15 @@ export default hopeTheme({
             },
           },
           {
-            // 搜索索引 worker（`plugins.slimsearch.worker`）。
+            // 搜索索引 worker（plugins/search-index.ts 生成的 MiniSearch
+            // worker，文件名沿用 `assets/slimsearch.<BUILD_ID>.js` 契约）。
             //
             // **`request.destination` 是 `worker`，不是 `script`**：上面那条
             // script/style 路由接不住它。漏了这条，每次点开搜索都要重下
-            // 12MB（GitHub Pages 对静态资源发的是 no-cache）。
+            // 6~7MB（GitHub Pages 对静态资源发的是 no-cache）。
             //
             // 单独一个 `search` 桶而不是并进 `assets`：索引文件名带
-            // `BUILD_ID`，每次部署换一份 12MB，几百条的 `assets` 上限会让
+            // `BUILD_ID`，每次部署换一份几 MB，几百条的 `assets` 上限会让
             // 旧索引越堆越多；这里只留最近两份。
             urlPattern: /\/assets\/slimsearch\..*\.js$/,
             handler: 'CacheFirst' as const,

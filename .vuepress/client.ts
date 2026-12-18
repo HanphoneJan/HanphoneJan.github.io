@@ -1,5 +1,8 @@
 // 站点自定义样式（Hope rc.110 不会自动加载 .vuepress/styles/index.scss，
 // 必须在客户端入口显式 import）
+// search.scss 放在 index.scss 之前：index.scss 里对导航栏搜索按钮的
+// 桌面端覆盖需要排在通用搜索样式后面才能生效。
+import './styles/search.scss'
 import './styles/index.scss'
 
 // 必须在 `load` 事件之前求值：`register-service-worker` 在模块顶层就
@@ -9,44 +12,17 @@ import './styles/index.scss'
 // 这里静态引一次，保证它先于 load 求值。
 import 'register-service-worker'
 import { defineClientConfig } from 'vuepress/client'
-import { defineSearchConfig } from '@vuepress/plugin-slimsearch/client'
 
-import { splitSearchQuery } from './search-tokenize'
 import HomePage from './components/HomePage.vue'
 import CacheSettings from './components/CacheSettings.vue'
+import SearchBox from './components/SearchBox.vue'
+import SearchModal from './components/SearchModal.vue'
 import DifficultyInfo from './components/DifficultyInfo.vue'
 import LayoutToggle from './components/LayoutToggle.vue'
 import NavbarHomeLink from './components/NavbarHomeLink.vue'
 import NavbarSettingsLink from './components/NavbarSettingsLink.vue'
 import PatternGraphMount from './components/PatternGraphMount.vue'
 import SnippetBarMount from './components/SnippetBarMount.vue'
-
-/**
- * 搜索（slimsearch）的中文口径，收两道。
- *
- * 1. **查询按 `.vuepress/search-tokenize.ts` 切**。索引里有连续中文的二元组，
- *    所以短词被 Segmenter 拆成单字时发二元组（「可重复读」→ 可重/重复/复读），
- *    更长的查询仍按词（「事务隔离级别」→ 事务/隔离/级别）。默认的纯 Segmenter
- *    切词把「可重复读」拆成 可/重复/读，AND 之下所有分别出现这三个字的页面
- *    都会命中 —— 实测 14 页，前面有「开发与兼容」「ARM 处理器」这种无关页。
- * 2. **`combineWith: 'and'` + 结果上限**。AND 要求所有词同时出现；单字查询
- *    仍可能命中上千页，所以只留前 20 页、每页前 5 条，避免弹窗卡住。
- *
- * `defineSearchConfig` 是 slimsearch 的客户端接缝：这里设置的 options 会被
- * `useResults` 原样发给 worker（`combineWith` 生效），`querySplitter` 在客户端
- * 切词，`resultsFilter` 在客户端过滤返回结果。
- * `@vuepress/plugin-slimsearch/client` 直接再导出了它。
- */
-defineSearchConfig({
-  combineWith: 'and',
-  querySplitter: (query: string, lang: string) =>
-    Promise.resolve(splitSearchQuery(query, lang)),
-  resultsFilter: (results: Array<{contents: unknown[]}>) =>
-    results.slice(0, 20).map((item) => ({
-      ...item,
-      contents: item.contents.slice(0, 5),
-    })),
-})
 
 /**
  * 站内跳转时页面 chunk 拉不下来的特征。
@@ -105,6 +81,9 @@ function fixHashScroll(): void {
  */
 export default defineClientConfig({
   enhance({ app, router }) {
+    // 站点自管搜索框（SearchBox.vue）；希望主题 Navbar 通过 resolveComponent
+    // 找到它。MiniSearch 索引与 worker 见 plugins/search-index.ts。
+    app.component('SearchBox', SearchBox)
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
     app.component('HomePage', HomePage)
@@ -225,7 +204,8 @@ export default defineClientConfig({
     }
   },
   // 沉浸阅读模式的悬浮按钮（桌面端），见 LayoutToggle.vue
-  rootComponents: [LayoutToggle],
+  // 搜索弹窗（站点自管，MiniSearch worker），见 SearchModal.vue / SearchModalPanel.vue
+  rootComponents: [LayoutToggle, SearchModal],
 
   /**
    * 状态栏颜色跟随主题。

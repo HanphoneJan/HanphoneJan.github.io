@@ -10,6 +10,10 @@ import { catalogsPlugin } from './plugins/catalogs.js'
 import { taxonomyPlugin } from './plugins/taxonomy.js'
 import { pageUpdatedPlugin } from './plugins/page-updated.js'
 import { offlinePackagePlugin } from './plugins/offline-package.js'
+import {
+  searchDevWorkerMiddleware,
+  searchIndexPlugin,
+} from './plugins/search-index.js'
 
 /**
  * 构建与预览一律按北京时区渲染日期。
@@ -103,6 +107,7 @@ export default defineUserConfig({
 
   bundler: viteBundler({
     viteOptions: {
+      plugins: [searchDevWorkerMiddleware()],
       // Vite 8 的 oxc 默认保留 JSX，交给框架插件处理；站点里没有
       // @vitejs/plugin-react，这里显式打开 React 17+ 的 automatic runtime。
       oxc: {
@@ -187,6 +192,9 @@ export default defineUserConfig({
     catalogsPlugin,
     taxonomyPlugin,
     pageUpdatedPlugin,
+    // 搜索 worker 必须在 onGenerated 里先于 offline-package 写出，
+    // 否则离线清单收集 assets 时看不到它（shared 脚本板块会漏搜索索引）
+    searchIndexPlugin,
     offlinePackagePlugin,
   ],
 

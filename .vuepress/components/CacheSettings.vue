@@ -505,7 +505,8 @@ const ACTION_LABEL: Record<RowAction, string> = {
 
 const HTML_CACHE = 'html-v2'
 const ASSET_CACHE = 'assets'
-// 搜索索引 worker（`assets/slimsearch.<BUILD_ID>.js`）。它是 worker 请求，
+// 搜索索引 worker（`assets/slimsearch.<BUILD_ID>.js`，MiniSearch 打包产物，
+// 沿用旧文件名以兼容缓存/离线契约）。它是 worker 请求，
 // SW 的 script/style 路由接不住，见 `theme.ts` 里那条单独的路由。
 const SEARCH_CACHE = 'search'
 // 正文插图 + 外链图：与 `theme.ts` 的 image 路由同名，离线打开时 SW 从这一桶取
@@ -1275,7 +1276,7 @@ async function pruneStaleAssets(): Promise<void> {
     if (!keep.has(request.url)) await cache.delete(request)
   }
 
-  // 搜索索引在独立的 `search` 桶：每次部署换一个 `slimsearch.<BUILD_ID>.js`，
+  // 搜索索引（MiniSearch worker，沿用 slimsearch.<BUILD_ID>.js 文件名）在独立的 `search` 桶：每次部署换一个文件名，
   // 旧的那份留着白占 12MB。`keep` 里已经收了当前清单里那份（`/assets/` 分支）。
   const searchCache = await caches.open(SEARCH_CACHE)
   for (const request of await searchCache.keys()) {
