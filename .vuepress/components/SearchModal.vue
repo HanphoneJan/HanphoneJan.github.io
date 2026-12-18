@@ -10,7 +10,7 @@
  * 因此不会在构建期碰 localStorage / scroll lock / Worker；关掉再打开也是
  * 全新状态，不会残留上一次的输入、结果和键盘位置。
  *
- * 搜索引擎已迁到站点自己的 MiniSearch worker（plugins/search-index.ts +
+ * 搜索引擎已迁到站点自己的离线字面子串 worker（plugins/search-index.ts +
  * search/worker.ts），不再有插件自带的 SearchModal 需要避开。
  */
 import { searchOpen } from '../search/state'

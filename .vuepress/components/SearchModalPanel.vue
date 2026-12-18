@@ -285,7 +285,7 @@
 
 <script setup lang="ts">
 /**
- * 搜索弹窗（站点自管，miniSearch worker 的结果展示）。替换第三方
+ * 搜索弹窗（站点自管，原文子串 worker 的结果展示）。替换第三方
  * search-helper 的 SearchModal + SearchResult。
  *
  * 为什么不直接用 helper 的组件：
@@ -298,12 +298,11 @@
  * 3. 历史：保存用户原始输入（rawInput），不再存切词后的 `queries.join(' ')`。
  * 4. 显示：沿用 .vp-search-* 类名与 styles/search.scss，观感和原弹窗一致。
  *
- * 查询切词/worker 交互走站点自己的 MiniSearch worker：`search-tokenize.ts`
- * 切中文 token，worker 只按空白匹配；`worker-client.ts` 管理共享 worker 的
- * 创建、空闲销毁与失败重建。
+ * 查询直接交给站点自己的搜索 worker（原文子串匹配，不做中文分词）；
+ * `worker-client.ts` 管理共享 worker 的创建、空闲销毁与失败重建。
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { RouteLink, useData, useLang, useRouter, useSiteLocale } from 'vuepress/client'
+import { RouteLink, useData, useRouter, useSiteLocale } from 'vuepress/client'
 import {
   CLOSE_ICON,
   DOWN_KEY_ICON,
@@ -322,11 +321,9 @@ import {
   scheduleWorkerIdleTermination,
 } from '../search/worker-client'
 
-import { splitSearchQuery } from '../search-tokenize'
 import { closeSearch } from '../search/state'
 
 const { routeLocale } = useData()
-const lang = useLang()
 const router = useRouter()
 const siteLocale = useSiteLocale()
 
@@ -560,12 +557,11 @@ const rerankAndTrim = (
     }))
 
 const executeSearch = async (
-  tokens: string[],
   rawQuery: string,
   mySequence: number,
 ): Promise<void> => {
   try {
-    const items = await getSearchWorker().search(rawQuery, tokens)
+    const items = await getSearchWorker().search(rawQuery)
     if (mySequence !== sequence) return
     results.value = rerankAndTrim(items, rawQuery)
     searching.value = false
@@ -598,19 +594,12 @@ const startSearch = (immediate = false): void => {
     return
   }
 
-  const tokens = splitSearchQuery(rawQuery, lang.value).filter(Boolean)
-  if (!tokens.length) {
-    results.value = []
-    searching.value = false
-    return
-  }
-
   searching.value = true
   results.value = []
 
   const run = (): void => {
     if (mySequence !== sequence || composing.value) return
-    void executeSearch(tokens, rawQuery, mySequence)
+    void executeSearch(rawQuery, mySequence)
   }
 
   if (immediate) {

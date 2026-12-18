@@ -1,30 +1,22 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { splitSearchQuery, tokenizeSearchText } from '../.vuepress/search-tokenize'
 
 /**
  * 全文搜索产物测试（跑在构建产物上）。
  *
- * 这里钉几件**错了不会让构建失败**的事：
+ * 搜索 worker 是离线的原文子串检索：页面原文以 zlib + base64 内嵌在 worker 里，
+ * 查询直接按 term 做连续子串匹配，不再经过中文分词器/二元组索引。这里钉住：
  *
- * 1. **worker 是经典脚本。** 客户端用 `new Worker(url)` 加载，不传
- *    `{type: 'module'}`，所以生产产物必须能被普通脚本解析。
- * 2. **MiniSearch 索引真的能用。** 搜「页缓存」必须命中「数据库理论」的正文，
- *    说明构建期生成的页面级索引、编码/解码、worker 查询链路都通了。
- * 3. **标题与小节标题仍能搜。** 标题、正文里的词都要命中。
- * 4. **中文二元组口径两边一致。** 索引侧 `tokenizeSearchText` 与查询侧
- *    `splitSearchQuery` 同时决定能否命中；短词按二元组、长词按词。
- * 5. **页面级 AND。** 查询词分散在页面不同小节时也要命中（如
- *    `量化交易 RSI`：量化交易在标题/正文，RSI 在另一小节），这是迁移到
- *    整页 MiniSearch 文档的核心收益。
- * 6. **标题排序**：查询「动态规划」「滑动窗口」时标题页至少出现在结果里
- *    （worker 侧排序；客户端还会做精确标题重排）。
+ * 1. worker 是经典脚本，能按普通脚本解析；
+ * 2. 原文子串精确匹配：「窗口函数」命中 SQL 速记/数据库理论，不会被拆成
+ *    「窗口 + 函数」带出滑动窗口/CNN 等无关页；
+ * 3. 精确结果不足时拆词兜底：「事务隔离级别」仍能找到数据库理论；
+ * 4. 不存在的组合不硬兜底：「三阶段提交」返回空，而不是散落词命中的噪声；
+ * 5. 正文、题解、标题排序、摘要高亮和路径都正常。
  *
- * `self` 是 worker 里唯一用到的宿主 API（`addEventListener` /
- * `postMessage`），用 shim 在 Node 里就能真跑一遍：索引在 worker 文件里是
- * fflate zlib + base64 内嵌的 MiniSearch JSON，解析、查询、摘要都走产物里
- * 那份代码。
+ * `self` 是 worker 里唯一用到的宿主 API（`addEventListener`/`postMessage`），
+ * 用 shim 在 Node 里就能按经典脚本真跑一遍产物里的代码。
  *
  * 运行：`pnpm test:search`（先 `pnpm build`）
  */
@@ -42,7 +34,9 @@ const assetsDir = path.join(dist, 'assets')
 
 const workerFile = (): string | null => {
   if (!fs.existsSync(assetsDir)) return null
-  const file = fs.readdirSync(assetsDir).find((name) => /^slimsearch\..*\.js$/.test(name))
+  const file = fs
+    .readdirSync(assetsDir)
+    .find((name) => /^slimsearch\..*\.js$/.test(name))
   return file ? path.join(assetsDir, file) : null
 }
 
@@ -78,14 +72,11 @@ function openWorker(src: string): {search: (query: string) => SearchResult[]} {
   return {
     search(query: string) {
       posted.length = 0
-      const tokens = splitSearchQuery(query).filter(Boolean)
-      // 与 SearchModalPanel 的请求同形：raw query 用于摘要短语，tokens 用于匹配
       onMessage!({
         data: {
           type: 'search',
           id: 1,
           query,
-          tokens,
         },
       })
       const response = posted[0] as {
@@ -122,23 +113,41 @@ if (!file) {
     )
   })
 
-  check('索引与查询同一套切词：短词二元组、长词按词/合并单字', () => {
-    const indexed = tokenizeSearchText('可重复读')
-    for (const token of ['可', '重复', '读', '可重', '复读']) {
-      assert.ok(indexed.includes(token), `索引里缺少「${token}」：${indexed.join(' ')}`)
+  check('原文精确匹配：窗口函数不再散成 窗口 + 函数', () => {
+    const results = worker.search('窗口函数')
+    const titles = results.map((item) => item.title)
+    assert.ok(
+      titles.some((title) => title.includes('SQL 速记')),
+      `「窗口函数」没有命中 SQL 速记；实际：${titles.join('、')}`,
+    )
+    assert.ok(
+      titles.some((title) => title.includes('数据库理论')),
+      `「窗口函数」没有命中 数据库理论；实际：${titles.join('、')}`,
+    )
+    for (const noise of ['滑动窗口模式', 'CNN神经网络', '架构与任务链路', 'Python学习笔记']) {
+      assert.ok(
+        !titles.some((title) => title.includes(noise)),
+        `「窗口函数」仍命中 ${noise}；实际：${titles.join('、')}`,
+      )
     }
-
-    assert.deepEqual(splitSearchQuery('可重复读'), ['可重', '重复', '复读'])
-    assert.deepEqual(splitSearchQuery('页缓存'), ['页缓', '缓存'])
-    assert.deepEqual(splitSearchQuery('前缀和'), ['前缀', '缀和'])
-    assert.deepEqual(splitSearchQuery('事务隔离级别'), ['事务', '隔离', '级别'])
-    assert.deepEqual(splitSearchQuery('事务的隔离级别'), ['事务', '隔离', '级别'])
-    assert.deepEqual(splitSearchQuery('锁的类型'), ['锁', '类型'])
-    assert.deepEqual(splitSearchQuery('两阶段提交'), ['两阶', '阶段', '提交'])
-    assert.deepEqual(splitSearchQuery('布隆过滤器'), ['布隆', '过滤', '滤器'])
+    assert.ok(results.length <= 5, `「窗口函数」返回过多噪声：${results.length} 条`)
   })
 
-  check('短词精度：可重复读不再按单字散命中', () => {
+  check('碰撞词隔离：接口函数不会命中窗口函数文档', () => {
+    const results = worker.search('接口函数')
+    assert.ok(
+      !results.some((item) => item.title.includes('SQL 速记')),
+      `「接口函数」误命中 SQL 速记；实际：${results.map((i) => i.title).join('、')}`,
+    )
+    for (const item of results) {
+      const matched = item.contents.some((content) =>
+        content.display.some((display) => display.highlights.length >= 2),
+      )
+      assert.ok(matched, `「接口函数」的 ${item.title} 没有原文命中高亮`)
+    }
+  })
+
+  check('短词精度：可重复读命中数据库理论且不散命中无关页', () => {
     const results = worker.search('可重复读')
     const titles = results.map((item) => item.title)
     assert.ok(
@@ -155,15 +164,30 @@ if (!file) {
     )
   })
 
-  check('长词召回：事务隔离级别仍命中数据库理论', () => {
+  check('兜底召回：事务隔离级别仍命中数据库理论', () => {
     const results = worker.search('事务隔离级别')
     assert.ok(
       results.some((item) => item.title.includes('数据库理论')),
       `「事务隔离级别」没有命中「数据库理论」；实际：${results
         .map((item) => item.title)
-        .slice(0, 5)
+        .slice(0, 6)
         .join('、')}`,
     )
+  })
+
+  check('精确命中少也不硬兜底：三阶段提交只返回原文页', () => {
+    const results = worker.search('三阶段提交')
+    const titles = results.map((item) => item.title)
+    assert.ok(
+      titles.some((title) => title.includes('数据库系统设计')),
+      `「三阶段提交」没有命中数据库系统设计；实际：${titles.join('、')}`,
+    )
+    for (const noise of ['多云成本分摊', '文档摄取', '检索与问答']) {
+      assert.ok(
+        !titles.some((title) => title.includes(noise)),
+        `「三阶段提交」把散落词当相关页带出 ${noise}；实际：${titles.join('、')}`,
+      )
+    }
   })
 
   check('正文可搜：只出现在段落里的词能命中', () => {
@@ -183,7 +207,7 @@ if (!file) {
     )
   })
 
-  check('页面级 AND：跨小节词也能命中同一页', () => {
+  check('混合查询：量化交易 RSI 命中对应文章', () => {
     const results = worker.search('量化交易 RSI')
     assert.ok(
       results.some((item) => item.title.includes('Python 量化交易')),
@@ -194,16 +218,24 @@ if (!file) {
     )
   })
 
-  check('标题排序：动态规划 / 滑动窗口标题页在结果里', () => {
-    const dp = worker.search('动态规划')
-    assert.ok(
-      dp.some((item) => item.title === '动态规划'),
-      `「动态规划」结果里没有标题页；实际：${dp.map((i) => i.title).slice(0, 5).join('、')}`,
+  check('标题排序：动态规划标题页排第一', () => {
+    const results = worker.search('动态规划')
+    assert.ok(results.length > 0, '「动态规划」一个结果都没有')
+    assert.equal(
+      results[0]?.title,
+      '动态规划',
+      `「动态规划」Top1 不是标题页；实际：${results[0]?.title}`,
     )
-    const sw = worker.search('滑动窗口')
+  })
+
+  check('标题排序：滑动窗口命中滑动窗口模式', () => {
+    const results = worker.search('滑动窗口')
     assert.ok(
-      sw.some((item) => item.title.includes('滑动窗口模式')),
-      `「滑动窗口」结果里没有滑动窗口模式；实际：${sw.map((i) => i.title).slice(0, 5).join('、')}`,
+      results.some((item) => item.title.includes('滑动窗口模式')),
+      `「滑动窗口」没有命中滑动窗口模式；实际：${results
+        .map((item) => item.title)
+        .slice(0, 5)
+        .join('、')}`,
     )
   })
 
@@ -216,23 +248,22 @@ if (!file) {
     )
   })
 
-  check('标题检索没退化', () => {
-    const results = worker.search('动态规划')
-    assert.ok(results.length > 0, '「动态规划」一个结果都没有')
-    assert.ok(
-      results.some((item) => item.title === '动态规划'),
-      '标题命中里没有「动态规划」这一页',
-    )
-  })
-
   check('摘要高亮带路径并可按路径跳转', () => {
-    const results = worker.search('页缓存')
-    const hit = results.find((item) => item.title === '数据库理论')
+    const results = worker.search('窗口函数')
+    const hit = results.find((item) => item.title.includes('SQL 速记'))
     assert.ok(hit?.path.endsWith('.html'), '结果 path 不是页面地址')
     const marked = hit!.contents.some((item) =>
       item.display.some((content) => content.highlights.length >= 2),
     )
     assert.ok(marked, '命中的摘要没有任何高亮区间')
+    assert.ok(
+      hit!.contents.some((item) =>
+        item.display.some((content) =>
+          content.text.includes('窗口函数'),
+        ),
+      ),
+      '摘要里没有出现完整的「窗口函数」',
+    )
   })
 
   check('正文词的判定前提：它不在任何标题里', () => {

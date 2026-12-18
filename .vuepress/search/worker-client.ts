@@ -10,7 +10,7 @@ import { SEARCH_OPTIONS, getSearchWorkerUrl } from './config'
 import type { SearchResponse, SearchResult } from './types'
 
 export interface SearchWorker {
-  search: (query: string, tokens: string[]) => Promise<SearchResult[]>
+  search: (query: string) => Promise<SearchResult[]>
   terminate: () => void
 }
 
@@ -72,7 +72,7 @@ const createSearchWorker = (onFailure: (error: Error) => void): SearchWorker => 
   })
 
   return {
-    search: (query: string, tokens: string[]): Promise<SearchResult[]> => {
+    search: (query: string): Promise<SearchResult[]> => {
       if (workerError) return Promise.reject(workerError)
 
       return new Promise<SearchResult[]>((resolve, reject) => {
@@ -87,7 +87,7 @@ const createSearchWorker = (onFailure: (error: Error) => void): SearchWorker => 
         pending = {id, resolve, reject}
 
         try {
-          worker.postMessage({type: 'search', id, query, tokens})
+          worker.postMessage({type: 'search', id, query})
         } catch (error) {
           pending = null
           reject(error instanceof Error ? error : new Error(String(error)))

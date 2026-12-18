@@ -1,13 +1,13 @@
 /**
- * 站点搜索索引插件（MiniSearch）。
+ * 站点搜索索引插件（离线的原文子串检索）。
  *
- * 替换 `@vuepress/plugin-slimsearch` 的构建期部分：
- * 1. 抽取 `docs/` 与 `code-training/docs/` 的渲染后正文，整理成「页面级」
- *    MiniSearch 文档（title/headings/text/customFields + 原始 sections 供摘要）；
- * 2. 字段先用 `tokenizeSearchText`（Segmenter 词 + 中文二元组）切好再空格
- *    拼接，worker 侧只按空白切分，索引/查询共用一套词条；
- * 3. 用 fflate zlib + base64 编码 MiniSearch JSON，再用 esbuild 打成一个自包含
- *    的经典 IIFE worker，写到 `assets/slimsearch.<BUILD_ID>.js`。
+ * 1. 抽取 `docs/` 与 `code-training/docs/` 的渲染后正文，整理成页面记录
+ *    （title/sections/customFields），保留 sections 原文供 worker 做精确子串
+ *    匹配、排序和摘要；
+ * 2. 用 fflate zlib + base64 编码页面 JSON，再用 esbuild 打成一个自包含的
+ *    经典 IIFE worker，写到 `assets/slimsearch.<BUILD_ID>.js`；
+ * 3. 不再做中文分词/二元组索引：语料只有几 MB，worker 直接线性扫描原文，
+ *    「窗口函数」就是原文子串，不会被切成窗口+函数或产生 bigram 碰撞。
  *
  * 文件名沿用 slimsearch 的契约：Service Worker 的 `search` 缓存桶
  * （theme.ts）、设置页 `CacheSettings.vue` 的分类、离线包自动收集的
@@ -15,7 +15,6 @@
  */
 import { build as esbuild } from 'esbuild'
 import * as cheerio from 'cheerio'
-import MiniSearch from 'minisearch'
 import { existsSync, readFileSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -25,9 +24,11 @@ import { getDirname } from 'vuepress/utils'
 import { BUILD_ID } from '../build-id.js'
 import { encodeSearchIndex } from '../search/codec.js'
 import { isArchivePage } from '../search/filter.js'
-import { miniSearchOptions } from '../search/options.js'
-import type { RawCustomField, SearchSection } from '../search/types.js'
-import { tokenizeSearchText } from '../search-tokenize.js'
+import type {
+  RawCustomField,
+  SearchPageRecord,
+  SearchSection,
+} from '../search/types.js'
 
 const __dirname = getDirname(import.meta.url)
 const WORKER_SOURCE = path.resolve(__dirname, '../search/worker.ts')
@@ -159,34 +160,23 @@ const extractText = (page: Page): ExtractedPage => {
   return {title, headings, sections, text: bodyText, customFields: rawCustomFields}
 }
 
-const preToken = (text: string): string =>
-  tokenizeSearchText(text).join(' ')
-
-const buildMiniSearchIndex = (app: App) => {
-  const index = new MiniSearch(miniSearchOptions)
-  let count = 0
+const buildSearchPages = (app: App): SearchPageRecord[] => {
+  const pages: SearchPageRecord[] = []
 
   for (const page of app.pages) {
     if (!isArchivePage(page)) continue
     if (page.frontmatter.search === false) continue
 
     const extracted = extractText(page)
-    index.add({
-      id: page.path,
-      title: preToken(extracted.title),
-      headings: preToken(extracted.headings.join('\n')),
-      text: preToken(extracted.text),
-      customFields: preToken(
-        extracted.customFields.map((field) => field.value).join('\n'),
-      ),
-      rawTitle: extracted.title,
+    pages.push({
+      path: page.path,
+      title: extracted.title,
       sections: extracted.sections,
-      rawCustomFields: extracted.customFields,
+      customFields: extracted.customFields,
     })
-    count += 1
   }
 
-  return {index, count}
+  return pages
 }
 
 const buildWorkerCode = async (encodedIndex: string): Promise<string> => {
@@ -263,11 +253,11 @@ export const searchIndexPlugin = (app: App) => {
     },
 
     onInitialized: () => {
-      const { index, count } = buildMiniSearchIndex(app)
-      const json = JSON.stringify(index.toJSON())
+      const pages = buildSearchPages(app)
+      const json = JSON.stringify(pages)
       encodedIndex = encodeSearchIndex(json)
       console.log(
-        `[search-index] MiniSearch ${count} 页 · json ${(json.length / 1048576).toFixed(2)}MB · encoded ${(encodedIndex.length / 1048576).toFixed(2)}MB`,
+        `[search-index] 原文子串检索 ${pages.length} 页 · json ${(json.length / 1048576).toFixed(2)}MB · encoded ${(encodedIndex.length / 1048576).toFixed(2)}MB`,
       )
     },
 

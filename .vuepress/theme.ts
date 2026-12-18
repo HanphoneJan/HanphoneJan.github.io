@@ -128,7 +128,7 @@ export default hopeTheme({
     },
     // 图片点击放大（PhotoSwipe：滚轮缩放 / 拖拽 / 手势）
     photoSwipe: true,
-    // 搜索由站点自己的 MiniSearch 插件/worker 提供（plugins/search-index.ts +
+    // 搜索由站点自己的离线字面子串 worker 提供（plugins/search-index.ts +
     // search/worker.ts），不再挂 hope 的 slimsearch 插件；SearchBox 由
     // client.ts 全局注册，Navbar 的 Search 项可正常解析。
     // 评论：沿用原来的 Giscus 配置
@@ -235,7 +235,7 @@ export default hopeTheme({
             },
           },
           {
-            // 搜索索引 worker（plugins/search-index.ts 生成的 MiniSearch
+            // 搜索索引 worker（plugins/search-index.ts 生成的离线字面子串
             // worker，文件名沿用 `assets/slimsearch.<BUILD_ID>.js` 契约）。
             //
             // **`request.destination` 是 `worker`，不是 `script`**：上面那条

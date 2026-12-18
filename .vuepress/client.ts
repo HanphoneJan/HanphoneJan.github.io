@@ -82,7 +82,7 @@ function fixHashScroll(): void {
 export default defineClientConfig({
   enhance({ app, router }) {
     // 站点自管搜索框（SearchBox.vue）；希望主题 Navbar 通过 resolveComponent
-    // 找到它。MiniSearch 索引与 worker 见 plugins/search-index.ts。
+    // 找到它。搜索索引与 worker 见 plugins/search-index.ts。
     app.component('SearchBox', SearchBox)
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
@@ -204,7 +204,7 @@ export default defineClientConfig({
     }
   },
   // 沉浸阅读模式的悬浮按钮（桌面端），见 LayoutToggle.vue
-  // 搜索弹窗（站点自管，MiniSearch worker），见 SearchModal.vue / SearchModalPanel.vue
+  // 搜索弹窗（站点自管，离线字面子串 worker），见 SearchModal.vue / SearchModalPanel.vue
   rootComponents: [LayoutToggle, SearchModal],
 
   /**

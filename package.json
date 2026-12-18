@@ -78,7 +78,6 @@
     "glob": "^13.0.6",
     "gray-matter": "^4.0.3",
     "markdown-it-cjk-friendly": "^3.0.0",
-    "minisearch": "7.2.0",
     "pyodide": "314.0.7",
     "ts-node": "^10.9.2",
     "typescript": "~5.6.2"

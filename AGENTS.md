@@ -37,7 +37,7 @@ pnpm test:markdown    # 尖括号只转义一次（页面不出现 `&lt;` 字面
 pnpm test:bold        # 正文里不出现字面 `**`（中文标点 / 空格的加粗规则）
 pnpm test:abbr        # 缩写首次出现处必须有英文全称与中文（词表在 scripts/abbr-glossary.mjs）
 pnpm test:math        # 公式口径（KaTeX 可解析 + 公式不写在代码块里）
-pnpm test:search      # 全文搜索口径（MiniSearch worker + 中文二元组 + 页面级 AND + 标题排序）
+pnpm test:search      # 全文搜索口径（离线原文子串 worker + 短语精确/兜底召回 + 标题排序）
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
 pnpm judge:gen       # 从 LeetCodeDataset 生成 LeetCode 题目包（见「代码评测服务」）
 pnpm judge:gen-docs  # 用题面可见样例生成牛客/CodeFun 等题目包
@@ -419,72 +419,66 @@ hope 在 `@media (max-width: $mobile)` 里让代码块全宽的规则是
 的 `fixHashScroll()` 会在初始路由就绪后重新定位并补掉残差；不补时实测能偏出
 一屏（-1006px）。
 
-### 全文搜索（站点自管的 MiniSearch）
+### 全文搜索（站点自管的离线原文子串检索）
 
-**搜索引擎是站点的 MiniSearch，不再依赖 `@vuepress/plugin-slimsearch` / `@vuepress/search-helper`。**
-（`@vuepress/plugin-search` 仍不能用：它只索引标题，正文一个字都不进索引。）
+**搜索引擎是站点自己的 worker，不再依赖 `@vuepress/plugin-slimsearch` /
+`@vuepress/search-helper` / `minisearch` 或中文分词规则。**（`@vuepress/plugin-search`
+仍不能用：它只索引标题，正文一个字都不进索引。）
+
+为什么这样做：语料只有几百篇、约 4M 字符，之前折腾 MiniSearch 的 ICU 分词、
+中文二元组、长查询合并、bigram 碰撞（`窗口函数` 被拆成 `窗口+函数`、`接口函数`
+碰撞 `窗口函数`）都是给英文倒排引擎打中文补丁。现在直接压缩存储页面原文，
+worker 线性扫描做**连续子串匹配**，`窗口函数` 就是窗口函数，无分词歧义。
+
 相关文件：
 
-- `.vuepress/plugins/search-index.ts`：构建期索引插件。遍历满足
-  `isArchivePage`（见 `.vuepress/search/filter.ts`，与归档同一口径）且非
-  `frontmatter.search: false` 的页面，从 `page.contentRendered` 递归抽取
-  标题/小节（h2~h6，带 anchor）/正文/frontmatter category·tags；一个页面
-  一个 MiniSearch 文档，**页面级 AND**（解决 slimsearch 章节文档导致
-  「量化交易 RSI」跨章节漏结果的问题）。
-- `.vuepress/search/worker.ts`：由 esbuild 打成自包含经典 IIFE，索引以
-  fflate zlib+base64 内嵌；按 `tokens.join(' ')` 查 MiniSearch，生成摘要和
-  高亮（优先原始查询连续短语，否则 token）。消息协议：
-  `{type:'search', id, query, tokens}` → `{type:'search', id, results, error?}`。
+- `.vuepress/plugins/search-index.ts`：构建期从 `page.contentRendered` 递归抽取
+  标题/小节（h2~h6，带 anchor）/正文/frontmatter category·tags；遍历满足
+  `isArchivePage`（`.vuepress/search/filter.ts`，与归档同口径）且非
+  `frontmatter.search: false` 的页面，生成 `SearchPageRecord[]`（path/title/
+  sections/customFields）；fflate zlib+base64 编码页面原文 JSON，再由 esbuild
+  打成自包含经典 IIFE worker。
+- `.vuepress/search/worker.ts`：解压页面原文并建运行时小写缓存；查询按空白
+  拆 term，每个 term 必须作为连续子串出现在页面里（标题/小节/正文/标签），
+  不再分词。精确命中 ≥2 页时只返回精确结果；少于 2 页时用 Segmenter 做
+  低权重拆词兜底（丢掉单字只允许功能字，所以「三阶段提交」不会硬兜底成
+  阶段/提交噪声），兜底结果排在精确结果之后。排序看标题/小节标题/正文
+  归一化词频/标签，摘要优先高亮完整短语。消息协议：
+  `{type:'search', id, query}` → `{type:'search', id, results, error?}`。
 - `.vuepress/search/worker-client.ts`：共享 worker 生命周期（打开创建、空闲
   销毁、失败重置、自增请求 id、取消/终止错误忽略）。
-- `.vuepress/search/options.ts`：MiniSearch 字段/查询权重（构建期和 worker
-  共用；pin `minisearch@7.2.0`，`loadJSON` 依赖同版本 options）。
-- `.vuepress/search/types.ts` / `config.ts` / `history.ts` / `icons.ts`：
-  结果结构、客户端配置与文案、原始输入历史（key 仍是
-  `VUEPRESS_SEARCH_QUERY_HISTORY` / `VUEPRESS_SEARCH_RESULT_HISTORY`，老历史
-  可读）、图标常量。
+- `.vuepress/search/types.ts` / `config.ts` / `history.ts` / `icons.ts` /
+  `codec.ts`：结果结构、客户端配置与文案、原始输入历史（key 仍是
+  `VUEPRESS_SEARCH_QUERY_HISTORY` / `VUEPRESS_SEARCH_RESULT_HISTORY`）、图标、
+  fflate 编解码。
 - 弹窗组件：`.vuepress/components/SearchBox.vue`、`SearchModal.vue`、
   `SearchModalPanel.vue`。样式在 `styles/search.scss`（在 client.ts 里先于
   `styles/index.scss` 导入，导航栏搜索按钮的桌面端覆盖仍靠 index.scss）。
-
-**中文切词契约（索引与查询共用一套词条）**：
-`tokenizeSearchText`（`.vuepress/search-tokenize.ts`）给字段值补 Segmenter 词 +
-连续中文全部二元组，构建期用空格拼接成字段字符串；`splitSearchQuery` 把用户
-输入切成同样的 token（短中文整块二元组：`可重复读`→`可重 重复 复读`；
-长查询按词、孤零单字并入相邻词，避免 `两阶段提交` 被拆成单字散命中；
-`事务隔离级别`→`事务 隔离 级别`）。MiniSearch 自己的 tokenizer 只按空白
-切（`search/options.ts`），所以 worker 不会二次分词；改切词规则时两边一起改，
-`pnpm test:search` 钉住切词、短词精度、正文可搜、跨小节页面级 AND、标题排序、
-摘要高亮等 11 项。
-
-**标题排序**：MiniSearch 字段权重 `title 5 / headings 2 / text 1 /
-customFields 4`，worker 返回前 50 页，弹窗再按原始输入做一次标题重排（标题
-完全等于 > 开头匹配 > 包含 > 原得分），最后截 20 页、每页 5 条。实测 63 条
-本站真实查询的标题查询 Top1 命中 100%（旧 slimsearch 43.8%）。
+- 回归：`pnpm test:search` 跑真实产物 worker（13 项）：经典脚本解析、
+  `窗口函数` 精确命中 SQL 速记/数据库理论且不带滑动窗口/CNN 噪声、
+  `接口函数` 不误命中窗口函数文档、`可重复读` 精度、`事务隔离级别` 兜底、
+  `三阶段提交` 只返回原文页不兜底出噪声、正文/题解可搜、标题排序、摘要高亮等。
 
 **开发模式**：插件在 `onPrepared` 把同样的内嵌索引 worker 写到
 `.vuepress/.temp/search/worker.js`，`plugins/search-index.ts` 导出的 Vite
 中间件在 `/__search-worker.js` 提供它；客户端只请求 `__search-worker.js`
 （`config.ts` 的 `getSearchWorkerUrl`），**不要在客户端写静态
 `new Worker(new URL(...))`**，否则生产构建会多打出一个几 MB 的 dev worker。
-改 Markdown 后默认重启 dev server 才更新索引（与旧插件 hotReload 关闭一致）。
+改 Markdown 后默认重启 dev server 才更新索引。
 
 **离线 / PWA / 缓存接入沿用旧契约**：worker 输出文件名仍是
-`assets/slimsearch.<BUILD_ID>.js`（内部是 MiniSearch 索引），所以：
+`assets/slimsearch.<BUILD_ID>.js`（内部是压缩页面原文），所以：
 - `theme.ts` SW 路由 `/\/assets\/slimsearch\..*\.js$/` 仍是单独 `search` 桶
   (`CacheFirst`, `maxEntries: 2`)；`request.destination` 是 `worker` 而非 script；
-- `CacheSettings.vue` 的 `/^\/assets\/slimsearch\.[^/]+\.js$/` 分类与
-  设置页下载/清理无需改；
-- `offline-package` 自动把 `assets/` 下非页面 chunk 的 worker 收进「共享脚本」；
-- 没改名的原因：少动 4 处缓存/离线契约；以后要改 `search.*` 再统一替换。
-- 体积：worker 约 **6.8MB raw / 5.1MB gzip**（json 12.8MB 编码后 6.76MB，
-  含 sections 原文用于摘要），比 slimsearch rc.144 的 10.5MB/7.9MB 小；只在
-  点开搜索时加载，不进预缓存。
+- `CacheSettings.vue` 的正则分类与设置页下载/清理无需改；
+- `offline-package` 自动把 `assets/` 下的 worker 收进「共享脚本」；
+- 体积：worker 约 **3.7MB raw / 2.8MB gzip**（页面原文 JSON 2.8MB gzip ->
+  base64 3.66MB），比之前 MiniSearch 的 6.8MB/5.1MB 小；只在点开搜索时加载，
+  不进预缓存。
 - 构建顺序：`searchIndexPlugin` 必须排在 `offlinePackagePlugin` 之前，否则
-  `onGenerated` 扫描 assets 时搜索 worker 还没写出来，离线清单的共享脚本会漏。
+  `onGenerated` 扫 assets 时搜索 worker 还没写出，离线清单的共享脚本会漏。
 
-**历史记录**：查询历史保存用户原始输入（不是切词后的串）；旧的
-localStorage key 保留，读者既有历史不丢。
+**历史记录**：查询历史保存用户原始输入；localStorage key 沿用旧版。
 
 ### 已知的取舍
 

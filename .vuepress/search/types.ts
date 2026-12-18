@@ -1,8 +1,8 @@
 /**
  * 站内搜索的数据结构（worker ↔ 弹窗共用）。
  *
- * 结果结构沿用 search-helper 的形状，方便 SearchModalPanel 的模板和结果历史
- * 基本不改；`path` 直接放在条目上，不再依赖插件从 numeric id 查 store。
+ * 搜索 worker 直接对压缩存储的页面原文做子串匹配（不做中文分词），
+ * 结果条目上带 `path`，便于跳转和结果历史。
  */
 export interface MatchedContent {
   text: string
@@ -50,10 +50,8 @@ export interface SearchResult {
 export interface SearchRequest {
   type: 'search'
   id: number
-  /** 用户原始输入（用于摘要里优先匹配完整短语） */
+  /** 用户原始输入（worker 直接按子串匹配，不再经过分词） */
   query: string
-  /** 客户端 splitSearchQuery 切好的词（空格拼接后交给 MiniSearch） */
-  tokens: string[]
 }
 
 export interface SearchResponse {
@@ -74,11 +72,12 @@ export interface RawCustomField {
   value: string
 }
 
-export interface SearchPage {
-  id: string
-  rawTitle: string
+/** 构建期写入 worker 的页面记录（原文保留用于子串校验、排序和摘要） */
+export interface SearchPageRecord {
+  path: string
+  title: string
   sections: SearchSection[]
-  rawCustomFields: RawCustomField[]
+  customFields: RawCustomField[]
 }
 
 /** 匹配条目对应的跳转地址 */
