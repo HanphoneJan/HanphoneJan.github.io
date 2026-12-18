@@ -23,6 +23,7 @@ export interface SearchLocaleData {
   loading: string
   queryHistory: string
   resultHistory: string
+  clearHistory: string
   emptyHistory: string
   emptyResult: string
 }
@@ -43,6 +44,7 @@ export const SEARCH_LOCALES: Record<string, SearchLocaleData> = {
     loading: '正在加载搜索索引...',
     queryHistory: '搜索历史',
     resultHistory: '历史结果',
+    clearHistory: '清除搜索历史',
     emptyHistory: '无搜索历史',
     emptyResult: '没有找到结果',
   },

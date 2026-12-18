@@ -58,6 +58,15 @@
         <template v-if="!hasInput">
           <template v-if="enableHistory">
             <template v-if="hasHistory">
+              <div class="site-search-history-toolbar">
+                <button
+                  type="button"
+                  class="site-search-clear-history"
+                  @click="clearHistory"
+                >
+                  {{ locale.clearHistory }}
+                </button>
+              </div>
               <div v-if="queryHistoryEnabled" class="vp-search-records">
                 <div class="vp-search-record">
                   <div class="vp-search-record-title">{{ locale.queryHistory }}</div>
@@ -311,7 +320,11 @@ import {
   UP_KEY_ICON,
 } from '../search/icons'
 import { SEARCH_OPTIONS, getSearchLocale } from '../search/config'
-import { useQueryHistory, useResultHistory } from '../search/history'
+import {
+  clearAllSearchHistory,
+  useQueryHistory,
+  useResultHistory,
+} from '../search/history'
 import { getResultPath } from '../search/types'
 import type { MatchedContent, MatchedItem, SearchResult } from '../search/types'
 import {
@@ -641,6 +654,13 @@ const clearInput = (): void => {
   rawInput.value = ''
   composing.value = false
   startSearch()
+  void nextTick(() => inputEl.value?.focus())
+}
+
+const clearHistory = (): void => {
+  clearAllSearchHistory()
+  activeHistoryIsQuery.value = true
+  activeHistoryIndex.value = 0
   void nextTick(() => inputEl.value?.focus())
 }
 

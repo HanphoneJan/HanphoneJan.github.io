@@ -16,6 +16,15 @@ import { SEARCH_OPTIONS } from './config'
 
 const QUERY_HISTORY_KEY = 'VUEPRESS_SEARCH_QUERY_HISTORY'
 const RESULT_HISTORY_KEY = 'VUEPRESS_SEARCH_RESULT_HISTORY'
+const QUERY_MIGRATION_KEY = 'hanphone:search-query-history-migrated-v1'
+
+/**
+ * 旧版搜索把查询切词后的 token 用空格拼起来存历史（「可重复读」会存成
+ * 「可重 重复 复读」），新的原文子串 worker 直接搜这个串会查不到结果。
+ * 只做一次迁移：丢掉纯中文且带空格的旧 tokenized 记录；带英文的
+ * 「Redis 缓存」这类原样保留。
+ */
+const LEGACY_TOKENIZED_CJK = /^[\u3400-\u9fff]+(?:\s+[\u3400-\u9fff]+)+$/u
 
 export interface ResultHistoryItem {
   header?: string
@@ -49,7 +58,24 @@ let resultHistoriesRef: Ref<ResultHistoryItem[]> | null = null
 
 const getQueryHistories = (): Ref<string[]> => {
   if (!queryHistoriesRef) {
-    queryHistoriesRef = ref(readStorage<string>(QUERY_HISTORY_KEY))
+    let values = readStorage<string>(QUERY_HISTORY_KEY)
+    try {
+      if (
+        typeof localStorage !== 'undefined' &&
+        !localStorage.getItem(QUERY_MIGRATION_KEY)
+      ) {
+        values = values.filter(
+          (item) =>
+            typeof item === 'string' &&
+            !LEGACY_TOKENIZED_CJK.test(item.trim()),
+        )
+        writeStorage(QUERY_HISTORY_KEY, values)
+        localStorage.setItem(QUERY_MIGRATION_KEY, '1')
+      }
+    } catch {
+      /* 隐私模式 / 配额：本次不迁移 */
+    }
+    queryHistoriesRef = ref(values)
   }
   return queryHistoriesRef
 }
@@ -86,11 +112,17 @@ export const useQueryHistory = () => {
     writeStorage(QUERY_HISTORY_KEY, next)
   }
 
+  const clearQueryHistory = (): void => {
+    queryHistories.value = []
+    writeStorage(QUERY_HISTORY_KEY, [])
+  }
+
   return {
     enabled,
     queryHistories,
     addQueryHistory,
     removeQueryHistory,
+    clearQueryHistory,
   }
 }
 
@@ -120,10 +152,25 @@ export const useResultHistory = () => {
     writeStorage(RESULT_HISTORY_KEY, next)
   }
 
+  const clearResultHistory = (): void => {
+    resultHistories.value = []
+    writeStorage(RESULT_HISTORY_KEY, [])
+  }
+
   return {
     enabled,
     resultHistories,
     addResultHistory,
     removeResultHistory,
+    clearResultHistory,
   }
+}
+
+export const clearAllSearchHistory = (): void => {
+  const queryHistories = getQueryHistories()
+  const resultHistories = getResultHistories()
+  queryHistories.value = []
+  resultHistories.value = []
+  writeStorage(QUERY_HISTORY_KEY, [])
+  writeStorage(RESULT_HISTORY_KEY, [])
 }

@@ -54,9 +54,9 @@ const nodeText = (node: any, $: cheerio.CheerioAPI): string => {
     if (child.type !== 'tag') continue
     const tag = child.tagName?.toLowerCase()
     if (!tag || tag === 'script' || tag === 'style') continue
-    const className =
-      typeof child.attribs?.class === 'string' ? child.attribs.class : ''
-    if (className.split(/\s+/u).includes('header-anchor')) continue
+    // 不要跳过 header-anchor：VuePress 生成的标题文字本身包在
+    // `<a class="header-anchor"><span>标题</span></a>` 里，跳过会把标题和
+    // anchor 一起丢掉（结果无法跳到小节）。这里的调用方只处理标题/行内文本。
     if (tag === 'br' || tag === 'hr') {
       out += ' '
       continue

@@ -454,10 +454,11 @@ worker 线性扫描做**连续子串匹配**，`窗口函数` 就是窗口函数
 - 弹窗组件：`.vuepress/components/SearchBox.vue`、`SearchModal.vue`、
   `SearchModalPanel.vue`。样式在 `styles/search.scss`（在 client.ts 里先于
   `styles/index.scss` 导入，导航栏搜索按钮的桌面端覆盖仍靠 index.scss）。
-- 回归：`pnpm test:search` 跑真实产物 worker（13 项）：经典脚本解析、
+- 回归：`pnpm test:search` 跑真实产物 worker（14 项）：经典脚本解析、
   `窗口函数` 精确命中 SQL 速记/数据库理论且不带滑动窗口/CNN 噪声、
   `接口函数` 不误命中窗口函数文档、`可重复读` 精度、`事务隔离级别` 兜底、
-  `三阶段提交` 只返回原文页不兜底出噪声、正文/题解可搜、标题排序、摘要高亮等。
+  `三阶段提交` 只返回原文页不兜底出噪声、正文/题解可搜、标题排序、摘要高亮、
+  小节结果带 anchor 且构建 HTML 中存在对应 id 等。
 
 **开发模式**：插件在 `onPrepared` 把同样的内嵌索引 worker 写到
 `.vuepress/.temp/search/worker.js`，`plugins/search-index.ts` 导出的 Vite
@@ -478,7 +479,11 @@ worker 线性扫描做**连续子串匹配**，`窗口函数` 就是窗口函数
 - 构建顺序：`searchIndexPlugin` 必须排在 `offlinePackagePlugin` 之前，否则
   `onGenerated` 扫 assets 时搜索 worker 还没写出，离线清单的共享脚本会漏。
 
-**历史记录**：查询历史保存用户原始输入；localStorage key 沿用旧版。
+**历史记录**：查询历史保存用户原始输入；localStorage key 沿用旧版。`history.ts`
+首次加载会做一次迁移，丢掉旧版按切词 token 存下的纯中文空格记录（如
+`可重 重复 复读`，新 worker 搜它查不到）；带英文的 `Redis 缓存` 保留。
+弹窗空输入的历史视图顶部有「清除搜索历史」按钮，调用 `clearAllSearchHistory()`
+同时清空查询历史与历史结果两个桶。
 
 ### 已知的取舍
 

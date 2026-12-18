@@ -248,6 +248,43 @@ if (!file) {
     )
   })
 
+  check('小节结果带 anchor，且构建 HTML 里存在对应 id', () => {
+    const results = worker.search('窗口函数')
+    const hit = results.find((item) => item.title.includes('SQL 速记'))
+    assert.ok(hit, '「窗口函数」没有命中 SQL 速记')
+    const anchored = hit!.contents.find(
+      (item) =>
+        item.anchor &&
+        (item.anchor.includes('窗口函数') ||
+          item.header?.includes('窗口函数') ||
+          item.display.some((display) => display.text.includes('窗口函数'))),
+    )
+    assert.ok(
+      anchored,
+      `SQL 速记 的结果没有窗口函数小节 anchor：${JSON.stringify(hit!.contents)}`,
+    )
+    assert.ok(
+      anchored!.anchor!.includes('窗口函数'),
+      `anchor 不是窗口函数小节：${anchored!.anchor}`,
+    )
+    const hasHeaderOrHeading = hit!.contents.some(
+      (item) =>
+        item.anchor === anchored!.anchor &&
+        (item.header?.includes('窗口函数') ||
+          item.type === 'heading'),
+    )
+    assert.ok(
+      hasHeaderOrHeading,
+      `窗口函数小节没有 header/heading：${JSON.stringify(hit!.contents)}`,
+    )
+    const htmlPath = path.join(dist, decodeURIComponent(hit!.path))
+    const html = fs.readFileSync(htmlPath, 'utf8')
+    assert.ok(
+      html.includes(`id="${anchored!.anchor}"`),
+      `构建 HTML 里找不到 id="${anchored!.anchor}"`,
+    )
+  })
+
   check('摘要高亮带路径并可按路径跳转', () => {
     const results = worker.search('窗口函数')
     const hit = results.find((item) => item.title.includes('SQL 速记'))
