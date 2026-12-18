@@ -104,43 +104,7 @@ Agent 读取的是数据中台对当前调用方可见的“能力视图”：�
 
 ### 4.1 架构图
 
-```mermaid
-flowchart LR
-    CS[客服系统] --> HumanAPI[Human-facing API]
-    OA[其他 Agent] --> A2AAPI[A2A-facing API]
-
-    HumanAPI --> Adapter[入口适配层]
-    A2AAPI --> Adapter
-
-    Adapter --> Session[会话上下文<br/>dc_query_agent_session / dc_query_agent_turn]
-    Session --> Auth[鉴权与调用方上下文<br/>API Key / A2A Credential / Consumer Profile]
-    Auth --> Capability[能力视图<br/>games / regions / metrics / events / fields / limits]
-    Capability --> Graph[LangGraph Workflow<br/>LLM 编排 + 确定性节点]
-
-    Graph --> Plan[标准查询入参 Bundle]
-    Plan --> Validate[Schema 校验与权限校验]
-    Validate --> Cache[短 TTL 缓存]
-    Cache --> Execute[并发工具执行]
-
-    Execute --> MetricTool[MetricQueryTool]
-    Execute --> PlayerTool[PlayerEventQueryTool]
-    Execute --> DistTool[DistributionTool]
-
-    MetricTool --> MetricEngine[MetricComputeEngine / AggregateEngine]
-    PlayerTool --> PlayerEngine[PlayerEventEngine]
-    DistTool --> DistEngine[Distribution Query]
-
-    MetricEngine --> Result[结构化结果 + 质量元信息]
-    PlayerEngine --> Result
-    DistEngine --> Result
-
-    Result --> ToolGuard[Tool Result Guardrail]
-    ToolGuard --> Composer[LLM Answer Composer]
-    Composer --> OutputGuard[Output Guardrail]
-    OutputGuard --> Session
-    OutputGuard --> HumanAPI
-    OutputGuard --> A2AAPI
-```
+![查询 Agent 网关全链路：入口适配、会话、鉴权、能力视图、编排、工具执行与输出护栏](/img/data-center/gateway-pipeline.png)
 
 ### 4.2 分层职责
 

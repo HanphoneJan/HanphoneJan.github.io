@@ -42,64 +42,7 @@ description: 数据中台的整体架构设计，涵盖定位与边界、数据�
 
 ### 2.1 系统架构图
 
-```mermaid
-flowchart LR
-    subgraph source["上游数据源"]
-        relay["Relay / HTTP Push"]
-        doris["Doris 清洗后事件"]
-        dw["DW ODS / DWD / ADS"]
-    end
-
-    subgraph runtime["运行时服务"]
-        receiver["Receiver FastAPI :17030"]
-        pull["Doris Pull Worker"]
-        airflow["Airflow Scheduler / Worker"]
-        exportWorker["Export Worker"]
-    end
-
-    subgraph storage["存储层"]
-        pg[("PostgreSQL + TimescaleDB")]
-        redis[("Redis")]
-        objstore[("对象存储")]
-        clickhouse[("ClickHouse legacy 可选")]
-    end
-
-    subgraph serving["对外供数接口"]
-        aggregate["Aggregate API"]
-        freeQuery["Free Query API"]
-        sqlQuery["SQL Query API"]
-        exportApi["Export API"]
-        alertCheck["Aggregate Check API"]
-    end
-
-    relay --> receiver
-    doris --> pull
-    dw --> airflow
-
-    receiver --> pg
-    pull --> pg
-    airflow --> pg
-    airflow --> clickhouse
-    exportWorker --> pg
-    exportWorker --> objstore
-
-    receiver --> aggregate
-    receiver --> freeQuery
-    receiver --> sqlQuery
-    receiver --> exportApi
-    receiver --> alertCheck
-
-    aggregate --> pg
-    aggregate --> redis
-    freeQuery --> pg
-    freeQuery --> redis
-    freeQuery --> dw
-    sqlQuery --> pg
-    sqlQuery --> redis
-    sqlQuery --> dw
-    exportApi --> pg
-    exportApi --> objstore
-```
+![数据中台系统架构：上游数据源、运行时服务、对外供数接口与存储层](/img/data-center/dc-architecture.png)
 
 核心结论：
 
@@ -110,50 +53,13 @@ flowchart LR
 
 ### 2.2 端到端数据链路图
 
-```mermaid
-flowchart TB
-    game["业务事件 / 上游清洗事件"]
-    ingest["Receiver Push 或 Doris Pull"]
-    events[("dc_events_game_region 标准事件表")]
-    gaDag["Airflow GA 聚合"]
-    gaTables[("ga_* 聚合表")]
-    status[("物化状态 / 覆盖 / 对账")]
-    query["Receiver Query APIs"]
-    downstream["下游服务 / BI / 运营后台 / 告警系统"]
-
-    game --> ingest
-    ingest --> events
-    events --> gaDag
-    gaDag --> gaTables
-    gaDag --> status
-    events --> query
-    gaTables --> query
-    status --> query
-    query --> downstream
-```
+![端到端数据链路：事件写入、GA 聚合与查询供数](/img/data-center/dc-data-flow.png)
 
 这条链路表达的是生产联调口径：下游只调用 Receiver 的正式 API，数据准备、补数和验证脚本不作为对外接口入口。
 
 ### 2.3 主链路时序图
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as 上游数据源
-    participant P as Doris Pull Worker
-    participant R as Receiver API
-    participant DB as PostgreSQL / TimescaleDB
-    participant A as Airflow
-    participant D as 下游服务
-
-    U->>P: 增量事件
-    P->>DB: 写入 dc_events_* 和 checkpoint
-    A->>DB: 读取 dc_events_* 计算 GA 表
-    A->>DB: 写入 ga_* 和物化状态
-    D->>R: 调用 /api/v1/external/aggregate
-    R->>DB: 读取事件表或 GA 表
-    R-->>D: 返回指标值和可用性状态
-```
+![主链路时序：Doris Pull、Airflow 聚合与查询响应](/img/data-center/dc-main-sequence.png)
 
 ## 3. 运行时服务
 
@@ -189,23 +95,7 @@ Receiver 当前挂载的主要路由：
 
 `POST /api/v1/events` 是标准事件写入入口，使用上传类 API Key 认证，受 `BodySizeLimitMiddleware` 和 per-key 限流保护。
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant G as 源站/业务服务器 / Relay
-    participant R as Receiver
-    participant Auth as API Key / Scope
-    participant DB as TimescaleDB
-    participant M as Metrics / Logs
-
-    G->>R: POST /api/v1/events
-    R->>Auth: 校验上传 Key 和限流
-    Auth-->>R: 通过
-    R->>DB: create_events_table(game_id, region)
-    R->>DB: INSERT INTO dc_events_*
-    R->>M: 记录指标、用量和日志
-    R-->>G: 返回写入结果
-```
+![事件写入流程时序：鉴权、建表、写入与返回](/img/data-center/dc-ingest-sequence.png)
 
 写入流程：
 
@@ -224,28 +114,7 @@ Doris Pull 是当前 game_a 等业务的主写入 worker 能力。生产运行�
 python -m receiver.workers.doris_pull_service
 ```
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as Doris Pull Worker
-    participant CP as dc_doris_checkpoint
-    participant S as 外部 Doris / DW 源
-    participant C as 事件合约校验
-    participant DB as dc_events_*
-    participant DLQ as dc_doris_pull_dead_letter
-
-    W->>CP: 读取 last_event_time 和 last_client_uuid
-    W->>S: 按游标增量查询事件
-    S-->>W: 返回事件行
-    W->>C: 标准化字段并校验事件合约
-    alt 合法事件
-        W->>DB: 写入 dc_events_* 并做 UUID 去重
-        W->>CP: 保存新 checkpoint
-    else 合约拒绝
-        W->>DLQ: 写入 dead-letter
-        W->>CP: 根据拒绝阈值决定是否前移 checkpoint
-    end
-```
+![Doris Pull 主链路时序：游标增量查询与合法/拒绝分支](/img/data-center/dc-doris-pull-sequence.png)
 
 关键配置：
 
@@ -288,32 +157,7 @@ PullTarget 默认包含 `game_a`、`game_c`、`game_b`，也可以通过 `DORIS_
 - Redis L2 或外部查询结果缓存。
 - 结构化日志和 Prometheus 指标。
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant D as 下游服务
-    participant R as Receiver
-    participant Auth as Query API Key
-    participant Q as 查询引擎
-    participant DB as TimescaleDB
-    participant Redis as Redis
-    participant DW as DW SparkSQL
-
-    D->>R: POST /api/v1/external/*
-    R->>Auth: 校验 Key、scope、Consumer Profile
-    Auth-->>R: 返回调用上下文
-    R->>Redis: 限流和缓存检查
-    R->>Q: 构造查询请求
-    alt Aggregate 或指标模式
-        Q->>DB: 查询 dc_events_* 或 ga_*
-    else 公开 GA 表模式
-        Q->>DB: 查询 ga_* 表
-    else 原始表 SQL 模式
-        Q->>DW: 执行安全 SQL
-    end
-    Q-->>R: 返回数据和可用性状态
-    R-->>D: 返回 JSON 响应
-```
+![查询服务链路时序：鉴权、限流、查询引擎与三类数据源](/img/data-center/dc-query-sequence.png)
 
 ### 5.2 Aggregate API
 
@@ -394,29 +238,7 @@ Free Query 支持 `columns`、`filters`、`group_by`、`aggregates`、`limit` �
 
 Airflow 是日级聚合和数据质量治理的主要调度器。
 
-```mermaid
-flowchart LR
-    events[("dc_events_*")]
-    coverage["Doris 覆盖判定"]
-    dorisGa["ga_doris_aggregation_dag"]
-    dwGa["ga_daily_aggregation_dag"]
-    recon["ga_events_reconciliation_dag"]
-    status[("ga_materialization_status")]
-    ga[("ga_* 聚合表")]
-    api["Aggregate / SQL / Free Query"]
-
-    events --> coverage
-    coverage --> dorisGa
-    coverage --> dwGa
-    dorisGa --> ga
-    dwGa --> ga
-    dorisGa --> status
-    dwGa --> status
-    ga --> recon
-    recon --> status
-    ga --> api
-    status --> api
-```
+![GA 调度与聚合：Doris/DW DAG、物化状态与对账](/img/data-center/dc-ga-dags.png)
 
 | DAG/模块 | 说明 |
 |---|---|

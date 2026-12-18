@@ -119,58 +119,9 @@ description: 面向客服系统的数据中台自然语言查询 Agent 的目标
          - 结果摘要
 ```
 
-Mermaid 版本：
+详细架构图：
 
-```mermaid
-flowchart LR
-    CS[客服系统] -->|自然语言问题 + X-API-Key| Router[智能体接口路由]
-
-    subgraph Guard[安全与策略层]
-        Auth[鉴权与范围守卫<br/>查询密钥校验<br/>业务范围校验]
-        Rate[消费者画像<br/>端点白名单<br/>限流与并发控制]
-        Policy[智能体策略引擎<br/>意图/指标/日期/字段/行数策略]
-    end
-
-    subgraph Reasoning[语义规划层]
-        Parser[自然语言意图解析<br/>规则/词典结构化解析<br/>不接触数据库凭证]
-        Resolver[实体归一器<br/>业务/区域/日期/指标/用户归一]
-        Planner[查询计划生成器<br/>查询意图 -> 查询计划]
-    end
-
-    subgraph Tools[确定性工具层]
-        MetricTool[指标工具<br/>统一指标计算引擎]
-        DistributionTool[分布工具<br/>GA 分布查询]
-        PlayerTool[用户事件工具<br/>参数化模板]
-    end
-
-    subgraph Data[数据与执行层]
-        Aggregate[聚合引擎]
-        GA[ga_* 物化表]
-        Events[dc_events_* 事件事实表]
-        DW[DW / Doris 数据源]
-    end
-
-    Composer[答案组装器<br/>话术生成 + 数据质量解释 + 脱敏]
-    Audit[审计记录器<br/>dc_agent_query_audit]
-
-    Router --> Auth --> Rate --> Policy --> Parser --> Resolver --> Planner
-    Planner --> MetricTool
-    Planner --> DistributionTool
-    Planner --> PlayerTool
-    MetricTool --> Aggregate --> GA
-    MetricTool --> Aggregate --> Events
-    DistributionTool --> GA
-    PlayerTool --> Events
-    PlayerTool -.90-365天模板查询.-> DW
-    MetricTool --> Composer
-    DistributionTool --> Composer
-    PlayerTool --> Composer
-    Composer --> CS
-    Router --> Audit
-    Policy --> Audit
-    Planner --> Audit
-    Composer --> Audit
-```
+![客服数据查询 Agent 总体架构：安全策略、语义规划、确定性工具与数据执行层](/img/data-center/cs-agent-architecture.png)
 
 设计重点：
 
@@ -182,78 +133,11 @@ flowchart LR
 
 ### 4.2 查询执行时序图
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CS as 客服系统
-    participant API as 智能体接口路由
-    participant Auth as 鉴权与范围守卫
-    participant Policy as 智能体策略引擎
-    participant Parser as 自然语言意图解析器
-    participant Planner as 查询计划生成器
-    participant Tool as 工具执行器
-    participant Engine as 指标计算/聚合引擎
-    participant Data as ga_* / dc_events_*
-    participant Answer as 答案组装器
-    participant Audit as 审计记录器
-
-    CS->>API: POST /api/v1/agent/customer-service/query<br/>问题 + 操作人 + 工单号 + X-API-Key
-    API->>Auth: 校验查询密钥
-    Auth->>Auth: 校验业务访问范围
-    Auth-->>API: 查询密钥上下文
-    API->>Policy: 端点/限流/范围初筛
-    Policy-->>API: 允许
-    API->>Parser: 解析问题、上下文、指标目录
-    Parser-->>API: 查询意图结构化结果
-    API->>Planner: 编译查询意图
-    Planner-->>API: 查询计划
-    API->>Policy: 校验查询计划
-    Policy-->>API: 允许
-    API->>Tool: 执行查询计划
-    Tool->>Engine: 计算指标请求
-    Engine->>Data: 按业务日期和数据源策略路由
-    Data-->>Engine: 指标行 + 可用性元数据
-    Engine-->>Tool: 聚合结果
-    Tool-->>API: 工具结果
-    API->>Answer: 组装结果、质量、时效和原因
-    Answer-->>API: 答案 + 结构化数据
-    API->>Audit: 写入审计记录
-    API-->>CS: 答案 + 数据 + 审计编号
-```
+![客服查询执行时序：鉴权、策略、解析、计划、工具执行与答案审计](/img/data-center/cs-agent-query-sequence.png)
 
 ### 4.3 澄清与拒绝时序图
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CS as 客服系统
-    participant API as 智能体接口路由
-    participant Auth as 鉴权与范围守卫
-    participant Parser as 自然语言意图解析器
-    participant Policy as 智能体策略引擎
-    participant Audit as 审计记录器
-
-    CS->>API: 自然语言问题
-    API->>Auth: 鉴权 + 作用域解析
-    Auth-->>API: 查询密钥上下文
-    API->>Parser: 解析问题
-    Parser-->>API: 查询意图：需要澄清
-    API->>Audit: 记录决策：澄清
-    API-->>CS: 返回需补充的信息项
-
-    CS->>API: 补充业务/日期/用户
-    API->>Parser: 解析补充后的问题
-    Parser-->>API: 查询意图
-    API->>Policy: 校验查询意图和查询计划
-    alt 越权或敏感查询
-        Policy-->>API: 拒绝并返回原因
-        API->>Audit: 记录决策：拒绝
-        API-->>CS: 403风格业务拒绝 + 可查询范围说明
-    else 合规
-        Policy-->>API: 允许
-        API-->>CS: 进入正常执行流程
-    end
-```
+![澄清与拒绝时序：补充信息与越权拒绝两条分支](/img/data-center/cs-agent-clarify-sequence.png)
 
 ## 5. Agent API 设计
 
@@ -416,36 +300,7 @@ QueryPlan 必须通过 Policy Engine 才能执行。
 
 ### 8.0 工具路由图
 
-```mermaid
-flowchart TD
-    Intent[查询意图] --> Planner[查询计划生成器]
-    Planner --> Type{意图类型}
-
-    Type -->|指标查询 / 趋势查询 / 分渠道查询| MetricPlan[指标查询计划]
-    Type -->|分布查询| DistPlan[分布查询计划]
-    Type -->|用户充值 / 登录 / 退款查询| PlayerPlan[用户事件查询计划]
-    Type -->|未知意图 / 任意 SQL / 批量导出| Reject[拒绝或澄清]
-
-    MetricPlan --> MetricPolicy{指标/日期/维度策略}
-    MetricPolicy -->|允许| MetricTool[指标工具]
-    MetricPolicy -->|拒绝| Reject
-    MetricTool --> MCE[统一指标计算引擎]
-    MCE --> AE[聚合引擎]
-    AE --> GA[历史 ga_*]
-    AE --> Events[当日/补充 dc_events_*]
-
-    DistPlan --> DistPolicy{分布查询策略}
-    DistPolicy -->|允许| DistTool[分布工具]
-    DistPolicy -->|拒绝| Reject
-    DistTool --> DistGA[分布类 ga_* 桶表]
-
-    PlayerPlan --> PlayerPolicy{用户明细策略}
-    PlayerPolicy -->|允许| PlayerTool[用户事件工具]
-    PlayerPolicy -->|拒绝| Reject
-    PlayerTool --> Template[参数化查询模板]
-    Template --> Events2[0-90天 dc_events_*]
-    Template -.可选.-> DW2[90-365天 DW 模板]
-```
+![查询计划与意图路由：指标、分布、用户事件与拒绝分支](/img/data-center/cs-agent-plan-flow.png)
 
 这张路由图的核心含义是：Agent 并不存在“自然语言直接查询数据库”的路径。所有可执行路径都必须先被编译为 `QueryPlan`，再通过对应 policy，最后进入确定性工具。
 
@@ -526,39 +381,7 @@ Agent 权限采用三层叠加，全部通过才允许执行。
 
 ### 9.0 权限裁决流程图
 
-```mermaid
-flowchart TD
-    Req[智能体请求<br/>X-API-Key + 问题 + 业务/上下文] --> Key{校验查询密钥}
-    Key -->|无效或停用| Deny401[401：查询密钥无效]
-    Key -->|有效| Scope[读取查询密钥上下文<br/>密钥编号 / 作用域 / 消费者画像]
-
-    Scope --> Endpoint{消费者画像<br/>端点是否允许?}
-    Endpoint -->|不允许| Deny403A[403：端点被禁用]
-    Endpoint -->|允许| Rate{限流与并发}
-    Rate -->|超过限制| Deny429[429：请求过于频繁]
-    Rate -->|通过| GameScope{业务访问范围是否允许?}
-
-    GameScope -->|业务作用域不匹配| Deny403B[403：无权访问该业务]
-    GameScope -->|项目不包含该业务| Deny403C[403：项目无权访问]
-    GameScope -->|允许| AgentPolicy{智能体策略}
-
-    AgentPolicy -->|意图不允许| DenyBiz1[业务拒绝：意图不允许]
-    AgentPolicy -->|指标不允许| DenyBiz2[业务拒绝：指标不允许]
-    AgentPolicy -->|日期范围过大| DenyBiz3[业务拒绝：日期范围超限]
-    AgentPolicy -->|敏感字段禁止| DenyBiz4[业务拒绝：敏感字段禁止]
-    AgentPolicy -->|允许| Execute[执行查询计划]
-
-    Deny401 --> Audit[写入审计]
-    Deny403A --> Audit
-    Deny403B --> Audit
-    Deny403C --> Audit
-    Deny429 --> Audit
-    DenyBiz1 --> Audit
-    DenyBiz2 --> Audit
-    DenyBiz3 --> Audit
-    DenyBiz4 --> Audit
-    Execute --> Audit
-```
+![鉴权与权限判定：密钥、端点、限流、作用域与智能体策略](/img/data-center/cs-agent-auth-decision.png)
 
 权限设计采用 fail-closed：任一层无法确认允许，就拒绝执行；拒绝也写审计，便于后续追踪越权尝试和误拒情况。
 

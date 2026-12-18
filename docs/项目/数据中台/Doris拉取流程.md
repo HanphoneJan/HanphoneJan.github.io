@@ -78,30 +78,7 @@ Receiver API lifespan 默认不会启动 Doris Pull。生产环境必须通过 s
 
 ## 5. 单次拉取流程
 
-```mermaid
-flowchart TD
-    A[_pull_for_target] --> B{获取拉取锁}
-    B -->|失败| Z[返回 skipped]
-    B -->|成功| C[读取 dc_doris_checkpoint]
-    C --> D{checkpoint 是否存在}
-    D -->|否| E[初始化 now - lookback]
-    D -->|是| F[读取 last_event_time + last_client_uuid]
-    E --> G[构造 DW/Doris 客户端]
-    F --> G
-    G --> H[按 event_time + client_uuid 增量查询]
-    H --> I{rows 是否为空}
-    I -->|是| Y[返回 stats]
-    I -->|否| J[字段标准化和时间解析]
-    J --> K[事件合约校验]
-    K --> L[合法行写 dc_events_*]
-    K --> M[拒绝行写 dead-letter]
-    L --> N{拒绝比例是否超阈值}
-    M --> N
-    N -->|是| O[记录 health 并阻止 checkpoint 前移]
-    N -->|否| P[保存 checkpoint]
-    O --> Y
-    P --> Y
-```
+![Doris Pull 拉取流程：锁、checkpoint、增量查询、合约校验与拒绝阈值](/img/data-center/doris-pull-flow.png)
 
 ## 6. 增量查询 SQL
 
