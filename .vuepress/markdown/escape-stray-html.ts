@@ -48,7 +48,7 @@ const ALLOWED_TAGS = new Set([
   'textarea', 'fieldset', 'legend',
   // 站内注入的 Vue 组件
   'clientonly', 'patterngraphmount', 'recordedvisualizermount',
-  'snippetbarmount', 'reactmount',
+  'snippetbarmount', 'reactmount', 'selftest',
 ])
 
 /** `<tag ...>` / `</tag>` 里取出标签名；注释、CDATA 直接放行 */

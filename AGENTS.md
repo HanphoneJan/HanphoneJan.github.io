@@ -37,6 +37,7 @@ pnpm test:markdown    # 尖括号只转义一次（页面不出现 `&lt;` 字面
 pnpm test:bold        # 正文里不出现字面 `**`（中文标点 / 空格的加粗规则）
 pnpm test:abbr        # 缩写首次出现处必须有英文全称与中文（词表在 scripts/abbr-glossary.mjs）
 pnpm test:math        # 公式口径（KaTeX 可解析 + 公式不写在代码块里）
+pnpm test:quiz        # 自测题容器 `::: quiz` 解析与进度存储口径
 pnpm test:search      # 全文搜索口径（离线原文子串 worker + 短语精确/兜底召回 + 标题排序）
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
 pnpm judge:gen       # 从 LeetCodeDataset 生成 LeetCode 题目包（见「代码评测服务」）
@@ -731,6 +732,22 @@ GFM 表格（markdown-it 14 的 `table` 规则）在表体里**只认空行和�
 - **`machine-learning/**` 是 Quarto 生成的**：那边的公式要改源 `code-training/machine-learning/**.ipynb` 再 `pnpm sync:ml`，`test:math` 不查这个目录的围栏写法。
 
 `scripts/check-math.mjs` 做两件事：先把围栏块与行内代码遮掉（`$DSH_HOME` 这类不能当公式配对），再逐个 `katex.renderToString(..., { throwOnError: true })`；然后用同一份遮罩扫「无语言 / `text` / `plaintext`」围栏里的 `Σ`、`∑`、`√`、`ln(`、`cos(` 与 ASCII 分数线。`log(` 不算信号 —— `console.log(` 和 `O(n log n)` 太常见。
+
+### 自测题卡片（`::: quiz 题面`）
+
+文档里的填空题用容器写法：题面写在容器信息里（支持行内 Markdown），答案正文照常按 Markdown 解析，以 `:::` 结束。
+
+```markdown
+::: quiz 查看 8080 端口被谁监听
+`ss -tulnp | grep :8080`
+:::
+```
+
+- 解析在 `.vuepress/markdown/self-test.ts`（`.vuepress/plugins/markdown-enhance.ts` 注册），渲染成全局组件 `.vuepress/components/SelfTest.vue`（`.vuepress/client.ts` 注册）。
+- 组件根元素是原生 `<details>`：SSR 直出、无 JS 也能展开；客户端挂载后才显示「会了 / 还不会」按钮，状态存 `localStorage`。
+- 稳定 ID 与进度读写共用 `src/components/quiz/progress.ts`：ID = 页面相对路径 + 题面归一化哈希，不含序号，插题不会串位。以后做全站刷题页复用它。
+- 扫描结束标记时会跳过围栏代码块里的 `:::`，并给嵌套 `::: tip` 之类记深度；未闭合或空题面会在构建期直接报错并带文件行号。
+- 改语法或组件后跑 `pnpm test:quiz`（解析器、ID、存储单测）。
 
 ### Typecheck (`pnpm typecheck`)
 

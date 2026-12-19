@@ -17,6 +17,7 @@
     "test:markdown": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\",\"paths\":{\"vuepress/markdown\":[\"node_modules/vuepress/dist/markdown.d.ts\"]}}' ts-node scripts/test-markdown.ts",
     "test:bold": "node scripts/test-bold.mjs",
     "test:math": "node scripts/check-math.mjs",
+    "test:quiz": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\",\"paths\":{\"vuepress/markdown\":[\"node_modules/vuepress/dist/markdown.d.ts\"]}}' ts-node scripts/test-quiz.ts",
     "test:updated": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' ts-node scripts/test-updated.ts",
     "test:sidebar": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' ts-node scripts/test-sidebar.ts",
     "test:difficulty": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' ts-node scripts/test-difficulty.ts",
