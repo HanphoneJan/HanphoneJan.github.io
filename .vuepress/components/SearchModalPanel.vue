@@ -58,18 +58,19 @@
         <template v-if="!hasInput">
           <template v-if="enableHistory">
             <template v-if="hasHistory">
-              <div class="site-search-history-toolbar">
-                <button
-                  type="button"
-                  class="site-search-clear-history"
-                  @click="clearHistory"
-                >
-                  {{ locale.clearHistory }}
-                </button>
-              </div>
               <div v-if="queryHistoryEnabled" class="vp-search-records">
                 <div class="vp-search-record">
-                  <div class="vp-search-record-title">{{ locale.queryHistory }}</div>
+                  <div class="vp-search-record-title">
+                    <span>{{ locale.queryHistory }}</span>
+                    <button
+                      type="button"
+                      class="site-search-clear-history"
+                      :title="locale.clearHistory"
+                      :aria-label="locale.clearHistory"
+                      v-html="TRASH_ICON"
+                      @click.stop="clearHistory"
+                    />
+                  </div>
                   <ul class="vp-search-record-contents" role="listbox">
                     <li
                       v-for="(item, historyIndex) in queryHistories"
@@ -317,6 +318,7 @@ import {
   DOWN_KEY_ICON,
   ENTER_KEY_ICON,
   ESC_KEY_ICON,
+  TRASH_ICON,
   UP_KEY_ICON,
 } from '../search/icons'
 import { SEARCH_OPTIONS, getSearchLocale } from '../search/config'

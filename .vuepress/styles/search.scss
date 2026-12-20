@@ -331,26 +331,32 @@
   background: var(--vp-c-control-hover);
 }
 
-.site-search-history-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0.25rem 0.25rem 0;
-}
-
 .site-search-clear-history {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
   border: 0;
   border-radius: 0.25rem;
   background: none;
   color: var(--vp-c-text-mute);
   cursor: pointer;
-  padding: 0.25rem 0.4rem;
-  font: inherit;
-  font-size: 0.8125rem;
+  padding: 0.25rem;
+  line-height: 0;
 }
 
 .site-search-clear-history:hover {
   background: var(--vp-c-control);
   color: var(--vp-c-accent);
+}
+
+.site-search-clear-history:focus-visible {
+  outline: 2px solid var(--vp-c-accent);
+  outline-offset: 1px;
+}
+
+.site-search-clear-history svg {
+  display: block;
 }
 
 .vp-search-records {
@@ -367,6 +373,10 @@ li.vp-search-record {
 }
 
 .vp-search-record-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   z-index: 10;
   background: var(--vp-c-bg);
   color: var(--vp-c-accent);
