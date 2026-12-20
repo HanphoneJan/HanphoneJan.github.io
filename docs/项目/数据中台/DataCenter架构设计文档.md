@@ -1,6 +1,6 @@
 ---
 title: DataCenter 架构设计文档
-sidebar_position: 3
+sidebar_position: 4
 description: 数据中台的整体架构设计，涵盖定位与边界、数据接入与写入链路、查询服务、存储与元数据、调度聚合、安全控制面与部署联调口径。
 ---
 

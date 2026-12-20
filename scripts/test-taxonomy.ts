@@ -35,8 +35,8 @@ check('docs/intro.md 归到「文档」', () => {
 })
 
 check('项目子目录额外打一个子项目标签', () => {
-  const taxonomy = deriveTaxonomy('docs/项目/数据中台/导读.md', {
-    title: '导读',
+  const taxonomy = deriveTaxonomy('docs/项目/数据中台/Doris拉取流程.md', {
+    title: 'Doris 拉取流程',
   })
   assert.equal(taxonomy.category, '项目')
   assert.deepEqual(taxonomy.tags, ['数据中台'])
