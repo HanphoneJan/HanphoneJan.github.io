@@ -1,10 +1,11 @@
-import type { App } from 'vuepress/core'
+import type { App, Page } from 'vuepress/core'
 import { createPage } from '@vuepress/core'
 import type { Markdown } from 'vuepress/markdown'
-import { buildPracticeSpecs, renderPracticeContent } from '../practice-data'
+import { buildPracticeSpecs, practicePathMap, renderPracticeContent } from '../practice-data'
+import { docIdOf } from '../data/training-data'
 
 /**
- * 练习页（试点 10 题）：构建期从题解 md 生成独立页面。
+ * 练习页：构建期为所有带 Python 完整实现的题解生成独立页面。
  *
  * 为什么不是题解页里的 CSS 隐藏：题解正文已经进了 HTML，刷新时会闪、
  * 查看源码或搜索都能看到答案。这里的生成页只带题面、可选的思路概要和
@@ -19,6 +20,14 @@ export const practicePlugin = (app: App) => {
 
   return {
     name: 'site-practice',
+
+    // 题解页标题旁的「练习」按钮读这个字段；只给名单里的题写。
+    extendsPage(page: Page) {
+      const docId = docIdOf(page.filePathRelative)
+      if (!docId) return
+      const target = practicePathMap(app.dir.source())[docId]
+      if (target) page.frontmatter.practicePath = target
+    },
 
     // 等所有插件的 extendsMarkdown 都注册完，onInitialized 里再用它渲染
     // 题面和概要，代码高亮 / 数学 / 容器规则才与普通页面一致。

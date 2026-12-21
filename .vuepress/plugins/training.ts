@@ -5,7 +5,6 @@ import { analyzeSnippet, usesPageLocals } from '../../src/components/training/py
 import { judgeIdOf } from '../../src/components/training/judge/id'
 import { docIdOf, trainingData } from '../data/training-data'
 import { readFrontMatter } from '../paths'
-import { practicePathMap } from '../practice-data'
 
 /**
  * 把训练相关的交互组件注入题解页。
@@ -88,9 +87,6 @@ export const trainingPlugin = (app: App) => {
           return token
         }
 
-        const practicePaths = practicePathMap(sourceDir)
-        let practiceLinkInserted = false
-
         const py = data.pySamples[docId]
         const hasRunnableSamples =
           py &&
@@ -123,21 +119,6 @@ export const trainingPlugin = (app: App) => {
           }
 
           output.push(token)
-
-          // ── 试点练习模式入口：题解页 H1 之后给一个入口条 ────────────────
-          if (
-            token.type === 'heading_close' &&
-            token.tag === 'h1' &&
-            !practiceLinkInserted &&
-            practicePaths[docId]
-          ) {
-            practiceLinkInserted = true
-            output.push(
-              makeHtml(
-                `<p class="practice-entry"><a href="${escapeAttr(practicePaths[docId])}">进入练习模式</a><span>只看题目，自己写代码</span></p>`,
-              ),
-            )
-          }
 
           // ── 运行条：挂在每个「能跑」的 python 块下面 ─────────────────
           if (token.type === 'fence') {

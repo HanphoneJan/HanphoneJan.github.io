@@ -168,6 +168,11 @@ export default defineUserConfig({
             __dirname,
             'components/ArchiveTypePage.vue',
           ),
+          // 题解页标题旁的「练习」小按钮：包一层主题 PageTitle，普通页面渲染保持不变
+          '@theme-hope/components/base/PageTitle': path.resolve(
+            __dirname,
+            'components/PageTitle.ts',
+          ),
         },
       },
     },

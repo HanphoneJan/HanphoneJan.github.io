@@ -459,7 +459,11 @@ export default function PracticePanel({
         type="button"
         className={runnerStyles.editorBtn}
         onClick={runCurrent}
-        disabled={busy || (!canRunSamples && !hasManual)}>
+        disabled={
+          busy ||
+          (!canRunSamples &&
+            (!hasManual || (manualNeedsText && !customText.trim())))
+        }>
         {busy ? '运行中…' : '运行'}
       </button>
       {modified && (
@@ -489,7 +493,9 @@ export default function PracticePanel({
       ? '先按初始模板的类名和方法名实现入口，才能跑样例。'
       : canRunSamples
         ? `样例 ${sampleCount} 组 · 草稿自动保存在本机`
-        : '草稿自动保存在本机';
+        : kind === 'call' && samples.length === 0
+          ? '本题没有自带样例，可在下方输入参数运行；草稿自动保存在本机'
+          : '草稿自动保存在本机';
 
   return (
     <section

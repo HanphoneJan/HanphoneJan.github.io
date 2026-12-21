@@ -1,36 +1,57 @@
-// 练习模式（试点）：题解页入口条 + 练习页的左右分栏。
+// 练习模式：题解页标题旁的按钮 + 练习页的左右分栏。
 
-// 题解页里 H1 下方的入口条，由 training.ts 在 token 流里注入
-.practice-entry {
+// 题解页标题右侧的「练习」小按钮（由 components/PageTitle.ts 渲染）
+.vp-page-title .practice-title-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem 0.75rem;
+  gap: 0.35rem 0.65rem;
   align-items: center;
-  padding: 0.6rem 0.85rem;
-  margin: 1rem 0 1.35rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  background: color-mix(in srgb, var(--vp-c-accent) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--vp-c-accent) 28%, transparent);
-  border-radius: 8px;
+  margin-bottom: 1rem;
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.65rem;
-    font-weight: 600;
-    color: var(--vp-c-indigo-text, var(--vp-c-accent));
-    text-decoration: none;
-    background: color-mix(in srgb, var(--vp-c-accent) 12%, transparent);
-    border-radius: 6px;
+  h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-bottom: 0 !important;
+  }
+}
 
-    &:hover {
-      background: color-mix(in srgb, var(--vp-c-accent) 20%, transparent);
-    }
+.vp-page-title .practice-title-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--vp-c-indigo-text, var(--vp-c-accent));
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid
+    color-mix(in srgb, var(--vp-c-indigo-text, var(--vp-c-accent)) 35%, transparent);
+  border-radius: 5px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    background: var(--vp-c-accent-soft, color-mix(in srgb, var(--vp-c-accent) 12%, transparent));
+    border-color: color-mix(
+      in srgb,
+      var(--vp-c-indigo-text, var(--vp-c-accent)) 60%,
+      transparent
+    );
   }
 
-  span {
-    color: var(--vp-c-text-mute);
+  &:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--vp-c-accent) 55%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 959px) {
+  .vp-page-title .practice-title-row {
+    margin-bottom: 0.5rem;
   }
 }
 

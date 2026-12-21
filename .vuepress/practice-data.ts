@@ -6,31 +6,16 @@ import { trainingData } from './data/training-data'
 import { judgeIdOf } from '../src/components/training/judge/id'
 
 /**
- * 练习模式（试点）：只从原始题解里取题面、可选的思路概要和入口签名。
+ * 练习模式：从原始题解里取题面、可选的思路概要和入口签名。
  *
- * 这份名单是**唯一开关**。先在 10 道覆盖各种题型（普通函数、设计类、
- * 网格、树/链表类判定、ACM stdin）的题目上验证产物与体验；名单之外的
- * 题解页不会出现入口，也不生成练习页。
- *
- * 练习题解页的地址与题解一一对应：
+ * 所有带 Python 完整实现的题解都会生成练习页；没有 Python 代码的题
+ * （SQL、机器学习等）自然跳过。题解页标题旁的「练习」按钮与练习页
+ * 一一对应：
  *   /code-training/problems/leetcode/1.html -> /code-training/practice/leetcode/1.html
  *
  * 页面内容在构建期直接生成，**不含解题思路和完整代码**。不要在这里
  * 引用 `py.code` 的正文 —— 它只用于推导入口签名骨架。
  */
-export const PRACTICE_DOC_IDS = [
-  'problems/leetcode/0001_two_sum.md',
-  'problems/leetcode/0020_valid_parentheses.md',
-  'problems/leetcode/0042_trapping_rain_water.md',
-  'problems/leetcode/0146_lru_cache.md',
-  'problems/leetcode/0200_number_of_islands.md',
-  'problems/leetcode/0208_implement_trie_prefix_tree.md',
-  'problems/leetcode/0295_find_median_from_data_stream.md',
-  'problems/leetcode/0300_longest_increasing_subsequence.md',
-  'problems/nowcoder/华为机试/HJ1.字符串最后一个单词的长度.md',
-  'problems/nowcoder/华为机试/HJ24.合唱队.md',
-] as const
-
 export type PracticeKind = 'call' | 'design' | 'stdin' | 'none'
 
 interface PracticeSampleSet {
@@ -71,6 +56,34 @@ function b64(value: string): string {
 
 function escapeRe(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * 力扣风格的节点类：题解里默认它们由评测环境提供，但练习页的 Pyodide
+ * 不预置这些类。入口签名会引用它们，所以模板里给出最小定义（只含构造
+ * 函数，不含任何解题逻辑），否则 `ListNode` 会直接 NameError。
+ */
+const HELPER_STUBS: Record<string, string> = {
+  ListNode: [
+    'class ListNode:',
+    '    def __init__(self, val=0, next=None):',
+    '        self.val = val',
+    '        self.next = next',
+  ].join('\n'),
+  TreeNode: [
+    'class TreeNode:',
+    '    def __init__(self, val=0, left=None, right=None):',
+    '        self.val = val',
+    '        self.left = left',
+    '        self.right = right',
+  ].join('\n'),
+  Node: [
+    'class Node:',
+    '    def __init__(self, val=0, next=None, random=None):',
+    '        self.val = val',
+    '        self.next = next',
+    '        self.random = random',
+  ].join('\n'),
 }
 
 /** 去掉文末的 `---` 分隔线（它分隔题面与题解，不该带进练习页） */
@@ -168,11 +181,19 @@ export function makeCallStarter(
     ),
   ]
   const imports = typing.length > 0 ? `from typing import ${typing.join(', ')}\n\n` : ''
+  const helperNames = [
+    ...new Set(signature.match(/\b(ListNode|TreeNode|Node)\b/g) ?? []),
+  ]
+  const helpers = helperNames
+    .map((name) => HELPER_STUBS[name])
+    .filter(Boolean)
+    .join('\n\n')
   const className = found?.className
   const body = className
     ? `class ${className}:\n    ${signature}\n        pass`
     : `${signature}\n    pass`
-  return `${imports}${body}\n`
+  const blocks = [imports.trimEnd(), helpers, body].filter(Boolean)
+  return `${blocks.join('\n\n')}\n`
 }
 
 /** 设计类题的初始骨架：类 + 题目会调用的公开方法。 */
@@ -248,33 +269,42 @@ export function makeStdinStarter(): string {
  * 从原始 md 构建一个练习页的完整配置。
  *
  * 这个函数不碰 VuePress：测试直接用它验证「题面不含解题思路 / 思路概要
- * 只取明确小节 / 每个试点的入口与样例正确」。
+ * 只取明确小节 / 每个入口模板与样例正确」。
  */
 export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
   const docsRoot = path.join(sourceDir, 'code-training/docs')
+  const problemsRoot = path.join(docsRoot, 'problems')
   const data = trainingData(sourceDir)
   const specs: PracticeSpec[] = []
 
-  for (const docId of PRACTICE_DOC_IDS) {
-    const full = path.join(docsRoot, docId)
-    if (!fs.existsSync(full)) {
-      throw new Error(`practice: 试点题解不存在：${docId}`)
+  const walk = (dir: string): string[] => {
+    const out: string[] = []
+    if (!fs.existsSync(dir)) return out
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) out.push(...walk(full))
+      else if (entry.name.endsWith('.md')) out.push(full)
     }
+    return out.sort()
+  }
+
+  for (const full of walk(problemsRoot)) {
+    const docId = `problems/${path
+      .relative(problemsRoot, full)
+      .split(path.sep)
+      .join('/')}`
+    const py = data.pySamples[docId]
+    if (!py) continue
+
     const raw = fs.readFileSync(full, 'utf8')
     const parsed = matter(raw)
     const content = parsed.content
     const fm = (parsed.data ?? {}) as Record<string, unknown>
     const split = splitProblemAndOutline(content)
-    if (!split) {
-      throw new Error(`practice: ${docId} 找不到「解题思路」前的题面`)
-    }
-    const py = data.pySamples[docId]
-    if (!py) {
-      throw new Error(`practice: ${docId} 没有可运行的 Python 完整实现`)
-    }
+    if (!split) continue
     const solutionPath = legacyPathFor(sourceDir, full, fm as PageMeta)
     if (!solutionPath || !solutionPath.startsWith('/code-training/problems/')) {
-      throw new Error(`practice: ${docId} 的题解 URL 不是预期形式`)
+      continue
     }
     const practicePath = solutionPath.replace(
       '/code-training/problems/',
@@ -284,16 +314,17 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
     const title = String(fm.title ?? path.basename(full, '.md'))
 
     // 入口类型：设计题优先；ACM 程序（带 __main__）走 stdin；其余走调用。
+    // 没有样例但有入口签名的题（如环形链表这类样例形态特殊的题）也给
+    // 调用型骨架，练习页里可以手填参数或直接提交评测。
     const reference = py.code
     const isProgram = /^if\s+__name__\s*==/m.test(reference)
-    let kind: PracticeKind = 'none'
+    let kind: PracticeKind
     if (py.designSamples.length > 0) kind = 'design'
     else if (py.stdinSamples.length > 0 && isProgram) kind = 'stdin'
     else if (py.samples.length > 0) kind = 'call'
     else if (py.stdinSamples.length > 0) kind = 'stdin'
-    if (kind === 'none') {
-      throw new Error(`practice: ${docId} 没有可用样例`)
-    }
+    else if (py.method) kind = 'call'
+    else kind = 'stdin'
 
     const starter =
       kind === 'design'
@@ -301,9 +332,7 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
         : kind === 'stdin'
           ? makeStdinStarter()
           : makeCallStarter(reference, py.method, py.paramNames)
-    if (!starter.trim()) {
-      throw new Error(`practice: ${docId} 生成初始模板失败`)
-    }
+    if (!starter.trim()) continue
 
     // 只把这一种入口需要的样例送进页面，别把两份无关数据一起塞进去。
     const sampleSet: PracticeSampleSet = {
@@ -328,7 +357,7 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
       statement: split.statement,
       outline: split.outline,
       starter,
-      entryName: py.method,
+      entryName: kind === 'call' ? py.method : null,
       kind,
       samples: sampleSet,
     })
@@ -337,7 +366,6 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
   return specs
 }
 
-/** docId -> 练习页 URL，供题解页注入入口链接。 */
 export type MarkdownRenderer = (markdown: string) => string
 
 /**
