@@ -5,6 +5,7 @@
 import './styles/search.scss'
 import './styles/index.scss'
 import './styles/self-test.scss'
+import './styles/practice.scss'
 
 // 必须在 `load` 事件之前求值：`register-service-worker` 在模块顶层就
 // `addEventListener('load')`，而 @vuepress/plugin-pwa 是在 setup 里**动态
@@ -24,6 +25,7 @@ import NavbarHomeLink from './components/NavbarHomeLink.vue'
 import NavbarSettingsLink from './components/NavbarSettingsLink.vue'
 import PatternGraphMount from './components/PatternGraphMount.vue'
 import SnippetBarMount from './components/SnippetBarMount.vue'
+import PracticePage from './components/PracticePage.vue'
 import SelfTest from './components/SelfTest.vue'
 
 /**
@@ -88,6 +90,7 @@ export default defineClientConfig({
     app.component('SearchBox', SearchBox)
     app.component('PatternGraphMount', PatternGraphMount)
     app.component('SnippetBarMount', SnippetBarMount)
+    app.component('PracticePage', PracticePage)
     // `::: quiz` 容器渲染出的自测题卡片（见 markdown/self-test.ts）
     app.component('SelfTest', SelfTest)
     app.component('HomePage', HomePage)

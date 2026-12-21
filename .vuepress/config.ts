@@ -6,6 +6,7 @@ import theme from './theme.js'
 import { legacyPathFor } from './paths.js'
 import { markdownEnhancePlugin } from './plugins/markdown-enhance.js'
 import { trainingPlugin } from './plugins/training.js'
+import { practicePlugin } from './plugins/practice.js'
 import { catalogsPlugin } from './plugins/catalogs.js'
 import { taxonomyPlugin } from './plugins/taxonomy.js'
 import { pageUpdatedPlugin } from './plugins/page-updated.js'
@@ -189,6 +190,7 @@ export default defineUserConfig({
     legacyPermalinks,
     markdownEnhancePlugin,
     trainingPlugin,
+    practicePlugin,
     catalogsPlugin,
     taxonomyPlugin,
     pageUpdatedPlugin,

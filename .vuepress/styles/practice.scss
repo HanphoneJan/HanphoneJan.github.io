@@ -1,0 +1,342 @@
+// 练习模式（试点）：题解页入口条 + 练习页的左右分栏。
+
+// 题解页里 H1 下方的入口条，由 training.ts 在 token 流里注入
+.practice-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0.85rem;
+  margin: 1rem 0 1.35rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--vp-c-accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vp-c-accent) 28%, transparent);
+  border-radius: 8px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    font-weight: 600;
+    color: var(--vp-c-indigo-text, var(--vp-c-accent));
+    text-decoration: none;
+    background: color-mix(in srgb, var(--vp-c-accent) 12%, transparent);
+    border-radius: 6px;
+
+    &:hover {
+      background: color-mix(in srgb, var(--vp-c-accent) 20%, transparent);
+    }
+  }
+
+  span {
+    color: var(--vp-c-text-mute);
+  }
+}
+
+// ============================================
+// 练习页：占满导航栏下方视口，左右各自滚动
+// ============================================
+
+.practice-page {
+  // 主题的文档页样式是给长文阅读准备的：限宽、上下留白、标题区和页脚。
+  // 练习页改成一个全宽的固定高度应用，这几块全部收掉。
+  .vp-page,
+  .theme-container .vp-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .vp-page-title,
+  .vp-breadcrumb,
+  .vp-page-meta,
+  .vp-comment,
+  .vp-footer-wrapper,
+  .vp-toc-placeholder,
+  .toc-wrapper {
+    display: none !important;
+  }
+
+  .vp-content,
+  .vp-page-content,
+  [vp-content],
+  #markdown-content {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #markdown-content {
+    line-height: 1.7;
+  }
+
+  .theme-container > main,
+  .vp-page-container {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  &.theme-container,
+  .theme-container {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+}
+
+.practice-app {
+  display: flex;
+  flex-direction: column;
+  /* 主题导航栏是 fixed，页面主体原本靠 padding 顶下去；这里自己让出导航高度 */
+  height: calc(
+    100dvh - var(--navbar-height, var(--navbar-mobile-height, 3.5rem))
+  );
+  min-height: 32rem;
+  margin-top: var(--navbar-height, var(--navbar-mobile-height, 3.5rem));
+  background: var(--vp-c-bg);
+}
+
+.practice-header {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.1rem;
+  padding: 0 1.25rem;
+  background: var(--vp-c-bg);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.practice-header-left {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.practice-back {
+  flex: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vp-c-indigo-text, var(--vp-c-accent));
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.practice-sep {
+  flex: none;
+  width: 1px;
+  height: 1.05rem;
+  background: var(--vp-c-divider);
+}
+
+.practice-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--vp-c-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.practice-badge {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.72rem;
+  color: var(--vp-c-indigo-text, var(--vp-c-accent));
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--vp-c-accent) 12%, transparent);
+  border-radius: 4px;
+}
+
+.practice-tip {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--vp-c-text-mute);
+  white-space: nowrap;
+}
+
+.practice-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  min-height: 0;
+}
+
+.practice-left,
+.practice-right {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.practice-left {
+  padding: 1.15rem 1.5rem 2.5rem 2rem;
+}
+
+.practice-right {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem 1.5rem;
+  background: color-mix(in srgb, var(--vp-c-bg-alt) 55%, var(--vp-c-bg));
+  border-left: 1px solid var(--vp-c-divider);
+}
+
+.practice-problem {
+  h2 {
+    padding-bottom: 0.3rem;
+    margin: 1.4rem 0 0.6rem;
+    font-size: 1.2rem;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+
+  h2:first-child {
+    margin-top: 0;
+  }
+
+  h3 {
+    margin: 1rem 0 0.45rem;
+    font-size: 1.02rem;
+  }
+
+  p,
+  ul,
+  ol {
+    margin: 0.55rem 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4rem;
+  }
+
+  div[class*='language-'] {
+    max-width: 100%;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+// 可选的思路概要：默认折叠，点开才看
+.practice-outline {
+  padding: 0.65rem 0.85rem;
+  margin: 1.25rem 0 0;
+  line-height: 1.7;
+  background: color-mix(in srgb, var(--vp-c-accent) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vp-c-accent) 22%, transparent);
+  border-radius: 8px;
+
+  summary {
+    font-weight: 600;
+    color: var(--vp-c-indigo-text, var(--vp-c-accent));
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &[open] summary {
+    margin-bottom: 0.4rem;
+  }
+
+  .practice-outline-body {
+    font-size: 0.92rem;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.practice-mount {
+  width: 100%;
+  font-size: 0.9rem;
+  color: var(--vp-c-text-mute);
+}
+
+.practice-mount:has(> [data-testid='practice-panel']) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  color: inherit;
+}
+
+.practice-mount > [data-testid='practice-panel'] {
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+// 沉浸阅读模式下导航栏会收掉，练习页自己占满视口
+html.layout-hidden .practice-page .practice-app {
+  height: 100dvh;
+  margin-top: 0;
+}
+
+// 窄屏：左右分栏放不下，改成上下排列、整页滚动
+@media (max-width: 959px) {
+  .practice-app {
+    height: auto;
+    min-height: calc(
+      100dvh - var(--navbar-mobile-height, 3.5rem)
+    );
+    margin-top: var(--navbar-mobile-height, 3.5rem);
+  }
+
+  .practice-header {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.5rem;
+    height: auto;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .practice-tip {
+    display: none;
+  }
+
+  .practice-title {
+    font-size: 0.95rem;
+  }
+
+  .practice-body {
+    display: block;
+  }
+
+  .practice-left,
+  .practice-right {
+    display: block;
+    overflow: visible;
+    max-height: none;
+  }
+
+  .practice-left {
+    padding: 0.9rem 1rem 1.1rem;
+  }
+
+  .practice-right {
+    padding: 0.9rem 0.75rem 1.5rem;
+    border-top: 1px solid var(--vp-c-divider);
+    border-left: 0;
+  }
+}
