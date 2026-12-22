@@ -2,6 +2,7 @@
 title: 实时通信：WebSocket、SSE 与 WebRTC
 sidebar_label: 实时通信
 description: 服务端主动推数据的三条路：WebSocket 全双工、SSE 单向推送、WebRTC 点对点，各自协议怎么走、该选哪个。
+sidebar_position: 25
 ---
 
 > 三种方案解决的是同一个需求——服务器有数据要主动给客户端。选型只看三个问题：要不要双向、要不要传二进制、能不能为每个客户端留一条长连接。

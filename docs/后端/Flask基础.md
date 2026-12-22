@@ -1,6 +1,7 @@
 ---
 title: Flask 基础
 description: 从最小应用、应用工厂与蓝图到 Jinja2 与 SQLAlchemy，Flask 项目骨架怎么搭。
+sidebar_position: 5
 ---
 参考教程：[Flask 基本概念 | 菜鸟教程](https://www.runoob.com/flask/flask-basic-concept.html)
 ## Flask核心基础

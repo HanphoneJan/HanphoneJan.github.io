@@ -1,6 +1,7 @@
 ---
 title: Spring 开发基础
 description: 从 SpringMVC 的执行流程到 Spring Boot 的配置与数据访问，一条 Java Web 的入门路线。
+sidebar_position: 3
 ---
 [Spring Boot 官方文档](https://spring.io/projects/spring-boot)
 

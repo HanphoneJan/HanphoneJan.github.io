@@ -1,6 +1,7 @@
 ---
 title: Dify 部署与几个坑
 description: 用 Docker Compose 起 Dify、改默认端口、以及「模板创建不了」「聊天助手总是先检索知识库」这类问题。
+sidebar_position: 28
 ---
 
 Dify 把「知识库 + 模型 + 工作流」做成了一个可视化 IDE，适合快速验证一个想法。下面是部署过程，以及实际用下来会踩到的几处。

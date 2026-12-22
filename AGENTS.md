@@ -98,10 +98,16 @@ VuePress 的 `inferRoutePath` 会把不以 `.html` 结尾的路由补成 `.html`
 （`/docs`、`/code-training/problems/leetcode/1`）由 GitHub Pages 的
 `X -> X.html` 解析兜住，书签和外链不受影响。
 
-**`导读.md` 映射为所在目录本身**：`docs/机器学习/导读.md` -> `/docs/机器学习.html`，
-所以侧边栏分组标题点进去就是导读。`/docs/机器学习` 这种无后缀写法由
-GitHub Pages 兜住（`X.html` 优先于同名目录）。规则写在 `paths.ts` 里，
-**不要给导读加 `slug`**：`slug: /` 是板块根，会把页面抢到 `/docs.html`。
+**`导读.md` 映射为所在目录本身**：`docs/计算机基础/导读.md` -> `/docs/计算机基础.html`，
+有导读的目录，侧边栏分组标题点进去就是它；没有导读的目录分组只折叠/展开、没有
+link。`/docs/计算机基础` 这种无后缀写法由 GitHub Pages 兜住（`X.html` 优先于同名目录）。
+规则写在 `paths.ts` 里，**不要给导读加 `slug`**：`slug: /` 是板块根，会把页面抢到
+`/docs.html`。
+
+**全站只有两篇「导读」**：`计算机基础/导读.md`（三套视角的分工矩阵）与
+`Prompt收集/导读.md`（其实是资源索引）。其余目录不再写导读：阅读顺序靠
+`sidebar_position`，单篇摘要靠 frontmatter `description`，不要再写「每篇管什么」
+表格（侧边栏已有，新增页面还要手工同步）。
 
 **搬家、改名、删除都不补重定向。** 2026-11 起取消了「旧地址一律保留」的口径：
 页面换地址后旧 URL 直接 404，站内链接改源头。`theme.ts` 里不再配置
@@ -217,7 +223,18 @@ React root 里：
 - `pnpm check:cross` 查 `docs/` 里的失效相对链接与站内绝对路径，顺带打印配对表。
   新页面引用了不存在的 `.md` 时**构建不会失败**，只有这个脚本会报。
 - 那三套「计算机基础」是刻意的：通用篇讲概念，Java/Python 篇讲同一概念在运行时里
-  长什么样。侧边栏标题已经标了视角，正文靠 `docs/计算机基础/导读.md` 互联。
+  长什么样。侧边栏标题已经标了视角，正文靠 `docs/计算机基础/导读.md` 的互链表互联。
+  写新内容默认进通用篇（结论对任何语言都成立）；只有平台特有行为（虚拟线程、GIL、
+  GC 算法、对象头、字节码指令）才进语言篇；不要为了对齐目录复制一份，三套之间靠互链。
+  版本口径：Java 系列以 17/21/25 LTS 为基线、JVM 以 HotSpot 为准（虚拟线程 21 正式
+  JEP 444；`synchronized` pinning 21–23、24 起 JEP 491 改善；分代 ZGC 21 需
+  `-XX:+ZGenerational`、23 起默认；`ScopedValue` 21 预览、25 转正 JEP 506；FFM API
+  22 正式 JEP 454；默认 GC G1，JDK 9+）。Python 系列以 3.11+ 为基线、解释器限定
+  CPython（GC 默认阈值 3.11/3.12 常见 `(700, 10, 10)`、3.13 常见 `(2000, 10, 10)`；
+  pymalloc arena/pool 64 位 3.11+ 实测 1 MiB / 16 KiB；不朽对象 3.12+；
+  `multiprocessing` 默认 start method 3.14 起 POSIX `forkserver`（macOS 仍 `spawn`）；
+  free-threaded 3.13 实验性、3.14 起官方支持；`os.process_cpu_count()` 3.13+）。
+  不要把某一次实测当永久常量；21+/22+ 等新特性在文中标注最低版本。
 
 ### 练习模式（全部带 Python 实现的题解）
 

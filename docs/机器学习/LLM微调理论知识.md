@@ -1,6 +1,7 @@
 ---
 title: 大模型微调与部署
 description: SFT / RLHF / RAG 的分工、LoRA 与 QLoRA、超参与数据，以及训练完之后怎么用一个镜像把模型服务起来。
+sidebar_position: 7
 ---
 - **预训练** → 决定“知道什么”（知识）
 - **微调（SFT）** → 决定“怎么回答”（基本行为）

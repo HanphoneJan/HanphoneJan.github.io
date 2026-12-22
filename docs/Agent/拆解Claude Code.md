@@ -1,6 +1,7 @@
 ---
 title: 拆解 Claude Code
 description: 从源码和实际行为反推 Claude Code 的架构：工具系统、上下文管理、子代理与任务编排。
+sidebar_position: 3
 ---
 
 ## Claude Code

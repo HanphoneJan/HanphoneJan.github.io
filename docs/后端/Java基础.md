@@ -1,6 +1,7 @@
 ---
 title: Java 基础
 description: 语法、继承与接口、线程与等待唤醒、泛型与异常；==、equals 与 hashCode 的速查也在这一篇。
+sidebar_position: 1
 ---
 教程：[简介 - Java 教程 - 廖雪峰的官方网站 (liaoxuefeng.com)](https://liaoxuefeng.com/books/java/introduction/index.html)
 

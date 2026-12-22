@@ -34,3 +34,15 @@ slug: /
 
 点击左侧侧边栏浏览不同分类，或使用顶部搜索框（`Ctrl+K` / `Cmd+K`）快速查找内容。
 
+## 补计算机基础去哪
+
+缺网络、操作系统、数据库这些基础时，按用途挑一个进，别同时开五个：
+
+- [JavaGuide](https://javaguide.cn/) —— 覆盖面最广的中文笔记（网络、操作系统、Java 基础、框架都有），当索引用，遇到具体问题再翻对应章节。
+- [Java 全栈知识体系](https://www.pdai.tech/) —— 偏工程实践，讲框架的来龙去脉而不只是结论，适合系统过一遍 Java 后端技术栈。
+- [小林 coding](https://xiaolincoding.com/) —— 图解网络、操作系统、MySQL、Redis，图多，理解机制比背结论快。
+- [Waking-Up](https://github.com/wolverinn/Waking-Up) —— 轻量，一条问题一段答案，面试前一周快速过一遍。
+- [代码随想录](https://www.programmercarl.com/) —— 按题型分类的刷题路线，配合本站[算法训练](/code-training/category/题库)一起用。
+
+用法：带问题进去，读那一节，出来；看完写一遍三行摘要；涉及版本行为的结论以官方文档为准。
+

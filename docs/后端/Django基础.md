@@ -1,6 +1,7 @@
 ---
 title: Django 基础
 description: 从项目结构、ORM、视图与 DRF，到中间件、模板、Channels 与部署的一份 Django 速查。
+sidebar_position: 4
 ---
 Django 是基于 WSGI/ASGI 的 Web 框架，核心是「模型 → 视图 → 模板」这条链路；配上 DRF 之后，也可以按「模型 → 序列化器 → 视图 → 路由」走成纯 API 服务。
 

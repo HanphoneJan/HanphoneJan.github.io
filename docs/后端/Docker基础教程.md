@@ -1,6 +1,7 @@
 ---
 title: Docker 基础教程
 description: 镜像、容器、Dockerfile、网络与 Compose 的最小够用命令，附三平台安装。
+sidebar_position: 16
 ---
 主体内容来自下面这条视频评论区的一条热评，另有自己用下来补的几条。
 

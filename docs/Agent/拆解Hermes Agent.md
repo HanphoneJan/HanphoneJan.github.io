@@ -1,6 +1,7 @@
 ---
 title: 拆解 Hermes Agent
 description: 自进化学习机制：分层记忆、经验提炼与自我改进的闭环。
+sidebar_position: 4
 ---
 
 Hermes Agent 主打「随着使用而变好」。

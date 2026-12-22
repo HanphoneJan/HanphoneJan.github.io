@@ -1,6 +1,7 @@
 ---
 title: Python 与 Java 的值比较
 description: Python 的 is / == 与 Java 的 == / equals / hashCode 各自比较什么，以及跨语言迁移时的高频坑。
+sidebar_position: 26
 ---
 
 # Python 与 Java 的值比较

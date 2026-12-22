@@ -1,4 +1,5 @@
 ---
+sidebar_position: 3
 ---
 ## RNN循环神经网络
 
