@@ -945,7 +945,9 @@ pnpm check:docs      # 顺带校验每个 patterns 路径真的存在
   `/diagrams/<slug>.png`。清单就看目录：`ls static/diagrams/src/`，题解图按
   `<题号>-<语义>` 命名（`42-trapping-rain-water`、`hj91-grid-paths`），
   模式/数据结构图按机制命名（`sliding-window-keyframes`、`heap-sift`）。
-  新增题解图用 `.agents/skills/doc-writing/scripts/keyframe_kit.py`（两列帧 + `d.grid` / `d.cells`），
+  新增题解图用 `.agents/skills/doc-writing/scripts/keyframe_kit.py`（两列帧 + `d.grid` / `d.cells`）；
+  树 / Trie / 图这类分叉结构用 `d.tree`，不要用一行格子把节点压成链；结构全貌先于操作帧，
+  多帧之间节点坐标固定，只改高亮和标记。
   不要手写 XML。单张超 150KB 时先减帧（5 帧压到 4 帧通常降 15%），还超再试
   `--colors 24`（32 色改 24 色约再降 8%），不要靠缩字号或调低 scale 硬压。
 - **这批图是 12–13px 字 + 3x 导出**，跟 `references/diagrams.md` 的 14px/2x 不是一套：

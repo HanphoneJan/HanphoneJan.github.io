@@ -12,6 +12,9 @@
     d.note('f0', 16, 240, 326, '……')
     d.save()
 
+    树 / Trie / 堆这类分叉结构用 `d.tree(prefix, root, x, y, ...)`：按子树宽度自动
+    排节点、连字符边、标 `is_word`，不会退化成一行横向长链。
+
 注意：`d.note(prefix, …)` 的 cell id 是 `<prefix>c`、`d.frame` 是 `<prefix>l`，
 自己再起 `f0c` / `f0l` 这类 id 会撞名 —— 撞了 drawio 导出会直接报 Export failed
 且不留产物，脚本只看到「导出失败」，很难猜到是 id 重复。自建 id 加语义前缀。
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import html
 import os
+import re
 
 OUT = 'static/diagrams/src'  # 相对仓库根运行
 
@@ -152,6 +156,148 @@ class D:
                 self.box(f'{prefix}{r}_{c}', v, cx, cy, cw, ch, fill=fill,
                          stroke=stroke, size=size, color=color, bold=bold)
         return y + len(rows) * (ch + gap)
+
+    def tree(self, prefix, root, x, y, width=668, orientation='vertical',
+             node_w=40, node_h=26, level_gap=38, row_gap=34,
+             size=12, edge_size=12, highlight=None, edge_color='#999999',
+             mark_color='#b35c00'):
+        """画一棵真实的树（节点框 + 字符边 + 节点标记），返回 node_id -> 坐标。
+
+        root 是嵌套 dict：
+            {'id': 'root', 'label': 'root', 'mark': 'is_word',
+             'children': [{'char': 'a', 'to': {…}}]}
+        子项也接受 ('a', node) 二元组。`hidden: True` 的节点仍占布局位置但不画
+        —— 多帧图靠它让同一节点在帧间坐标不动。highlight 与 cells 同格式：
+        {node_id: (fill, stroke, color[, bold])}。
+
+        vertical: 根在上、孩子向下，叶子按顺序在 width 内均分横坐标；
+        horizontal: 根在左、按层向右，叶子按顺序在纵向上排开。
+        """
+        highlight = highlight or {}
+
+        def kids_of(node):
+            out = []
+            for item in node.get('children', []):
+                if isinstance(item, tuple):
+                    ch, to = item
+                else:
+                    ch, to = item.get('char', ''), item['to']
+                out.append((ch, to))
+            return out
+
+        def count_leaves(node):
+            ks = kids_of(node)
+            return 1 if not ks else sum(count_leaves(k) for _, k in ks)
+
+        leaf_count = max(1, count_leaves(root))
+        positions = {}
+        leaf_i = [0]
+
+        def place(node, depth):
+            ks = kids_of(node)
+            if orientation == 'vertical':
+                if not ks:
+                    i = leaf_i[0]; leaf_i[0] += 1
+                    cx = x + width * (i + 0.5) / leaf_count
+                else:
+                    cxs = []
+                    for _, k in ks:
+                        place(k, depth + 1)
+                        cxs.append(positions[k['id']]['cx'])
+                    cx = sum(cxs) / len(cxs)
+                cy = y + node_h / 2 + depth * (node_h + level_gap)
+            else:
+                cx = x + node_w / 2 + depth * (node_w + level_gap)
+                if not ks:
+                    i = leaf_i[0]; leaf_i[0] += 1
+                    cy = y + node_h / 2 + i * (node_h + row_gap)
+                else:
+                    cys = []
+                    for _, k in ks:
+                        place(k, depth + 1)
+                        cys.append(positions[k['id']]['cy'])
+                    cy = sum(cys) / len(cys)
+            positions[node['id']] = {'cx': cx, 'cy': cy, 'node': node}
+
+        place(root, 0)
+
+        def sid(v):
+            return re.sub(r'[^0-9A-Za-z_]', '_', str(v))
+
+        def border(cx, cy, tx, ty):
+            """从节点中心朝 (tx, ty) 方向走到框边，箭头才不会被节点框盖住。"""
+            dx, dy = tx - cx, ty - cy
+            if dx == 0 and dy == 0:
+                return cx, cy
+            sx = abs(dx) and (node_w / 2) / abs(dx)
+            sy = abs(dy) and (node_h / 2) / abs(dy)
+            t = min(v for v in (sx, sy) if v)
+            return cx + dx * t, cy + dy * t
+
+        # 先连边，再盖节点框，线就不会穿出框外
+        walk = []
+
+        def collect(node):
+            walk.append(node)
+            for _, k in kids_of(node):
+                collect(k)
+
+        collect(root)
+        for node in walk:
+            if node.get('hidden'):
+                continue
+            p = positions[node['id']]
+            for ch, kid in kids_of(node):
+                if kid.get('hidden'):
+                    continue
+                c = positions[kid['id']]
+                x1, y1 = border(p['cx'], p['cy'], c['cx'], c['cy'])
+                x2, y2 = border(c['cx'], c['cy'], p['cx'], p['cy'])
+                self.line(f'{prefix}e{sid(node["id"])}_{sid(kid["id"])}',
+                          x1, y1, x2, y2, color=edge_color, arrow=True)
+                if not ch:
+                    continue
+                mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+                if orientation == 'vertical':
+                    if abs(c['cx'] - p['cx']) < 1:
+                        lx, ly = mx + 6, my - 8
+                    else:
+                        lx = mx + (6 if c['cx'] > p['cx'] else -18)
+                        ly = my - 8
+                else:
+                    ly = my + (4 if c['cy'] > p['cy'] else -16)
+                    lx = mx - 10
+                self.text(f'{prefix}g{sid(node["id"])}_{sid(kid["id"])}', ch,
+                          lx, ly, 20, 12, size=edge_size, color='#666666',
+                          align='center')
+
+        for node in walk:
+            if node.get('hidden'):
+                continue
+            p = positions[node['id']]
+            fill, stroke, color = WHITE
+            bold = False
+            if node['id'] in highlight:
+                h = highlight[node['id']]
+                fill, stroke, color = h[0], h[1], h[2]
+                bold = len(h) > 3 and bool(h[3])
+            self.box(f'{prefix}n{sid(node["id"])}', node.get('label', ''),
+                     p['cx'] - node_w / 2, p['cy'] - node_h / 2,
+                     node_w, node_h, fill=fill, stroke=stroke, size=size,
+                     color=color, bold=bold)
+            mark = node.get('mark')
+            if mark:
+                if orientation == 'vertical':
+                    self.text(f'{prefix}m{sid(node["id"])}', mark,
+                              p['cx'] + node_w / 2 + 4, p['cy'] - 7, 54, 14,
+                              size=size, color=mark_color,
+                              bold=True, align='left')
+                else:
+                    self.text(f'{prefix}m{sid(node["id"])}', mark,
+                              p['cx'] - 32, p['cy'] + node_h / 2 + 2, 64, 14,
+                              size=max(12, size), color=mark_color,
+                              bold=True, align='center')
+        return positions
 
     # ---------- 输出 ----------
     def save(self, out_dir=OUT, height=None):

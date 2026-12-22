@@ -259,15 +259,15 @@ class Trie:
 
 插入 / 查询都是 O(m)（m 为词长），**与词典里有多少词无关**。`search` 与 `startsWith` 的区别只有一点：前者要求走到终点**且** `is_word` 为真，后者只要求走得到。
 
-![共享前缀就是共享路径](/diagrams/trie-shared-prefix.png)
+![Trie 共享前缀：a → p 为三个词共用，到 ap 才分叉出 app / apple 与 apt](/diagrams/trie-shared-prefix.png)
 
 插入 `["app", "apple", "apt"]` 之后，三个查询各自停在哪：
 
 | 查询 | 走到的位置 | 判定 |
 |---|---|---|
-| `search("app")` | 第三段之后 | `is_word` 为真 → True |
-| `search("appl")` | 第四段之后（节点存在） | `is_word` 为假 → False |
-| `startsWith("appl")` | 同上 | 走得到就为真 → True |
+| `search("app")` | 走完 3 个字符，停在第二个 `p` | 节点存在且 `is_word` 为真 → True |
+| `search("appl")` | 走完 4 个字符，停在 `l` | 节点存在但 `is_word` 为假 → False |
+| `startsWith("appl")` | 同上，停在 `l` | 只要求路径通 → True |
 
 适用场景：单词接龙、自动补全、词频统计、拼写检查。节点 `children` 用 dict（字符任意）或长 26 的数组（纯小写字母）等价。
 

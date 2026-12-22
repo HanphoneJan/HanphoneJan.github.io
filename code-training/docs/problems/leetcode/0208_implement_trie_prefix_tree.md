@@ -199,45 +199,34 @@ class Trie:
 
 ## 示例推演
 
-插入 `"apple"` 和 `"app"` 后的 Trie 结构：
+题面样例只有 `"apple"` 和 `"app"`，前缀完全重合，画出来只有一条链，看不出 Trie 的分叉。下面按题面操作顺序推演；额外插入一个 `"apt"` 用来看分叉（不改变题面样例的结论）。
+
+插入 `"app"`、`"apple"`、`"apt"` 后的结构（节点名写前缀方便看，代码里节点本身不存字符串）：
 
 ```
-        root
-         |
-         a
-         |
-         p
-         |
-         p (end=True)  <-- "app" 结束
-         |
-         l
-         |
-         e (end=True)  <-- "apple" 结束
+root
+└─ a
+   └─ ap
+      ├─ app  (is_word)         ← "app" 的终点
+      │  └─ appl
+      │     └─ apple (is_word)  ← "apple" 的终点
+      └─ apt  (is_word)         ← "apt"（额外插入，用来看分叉）
 ```
 
-下面按示例里的操作顺序看五个关键帧，绿色是本帧新建的节点或刚置上的 `end`，蓝色是 `search` 走过的路径：
+下面四帧里的节点位置保持不变（`apt` 到最后一帧才补上）：边上的字母是走的字符，`is_word` 标在单词终点；绿色是本帧新建或新置的 `is_word`，蓝色是查询走过的路径，橙框是路径通了但 `is_word=False`：
 
-![Trie 五帧：insert 建出 a-p-p-l-e，search("app") 停在 end=False 的第二个 p](/diagrams/208-trie.png)
+![Trie 四帧：insert 建出链，search("app") 停在 is_word=False 的节点，最后从 ap 分叉出 apt](/diagrams/208-trie.png)
 
-`end` 只在「单词正好在这里结束」时为真，所以同一个节点可以既是 `app` 的词尾，又是 `apple` 的中途。
+`is_word` 只在「单词正好在这里结束」时为真，所以同一个节点可以既是 `app` 的词尾，又在 `apple` 的中途——两者从不冲突。树页用 `is_word` 记这个标记；本篇完整代码里字段名是 `end`（字典式写法里叫 `is_end`），三者是同一个东西。
 
-**insert("apple") 过程**：
-
-| 步骤 | 字符 | 操作 | 当前节点 |
-|------|------|------|----------|
-| 1 | 'a' | 创建节点 | root -> a |
-| 2 | 'p' | 创建节点 | a -> p |
-| 3 | 'p' | 创建节点 | p -> p |
-| 4 | 'l' | 创建节点 | p -> l |
-| 5 | 'e' | 创建节点，标记 end | l -> e (end) |
-
-**search("app") 过程**：
-
-| 步骤 | 字符 | 操作 | 结果 |
-|------|------|------|------|
-| 1 | 'a' | 找到子节点 | 继续 |
-| 2 | 'p' | 找到子节点 | 继续 |
-| 3 | 'p' | 找到子节点，检查 end | end=False，返回 False |
+| 操作 | 走到哪 | 判定 |
+|------|--------|------|
+| `insert("apple")` | 新建 `a → p → p → l → e`，在 `e` 标 `is_word` | — |
+| `search("apple")` | 一路走到 `e` | `is_word=True` → True |
+| `search("app")` | 停在第二个 `p` | 路径通，但 `is_word=False` → False |
+| `startsWith("app")` | 同上 | 只查路径通不通 → True |
+| `insert("app")` | 在原有路径的第二个 `p` 补标 `is_word`，不新建节点 | 之后 `search("app")` → True |
+| `insert("apt")`（额外） | 共享 `a → p`，从 `ap` 分叉出 `t` 并标 `is_word` | `app` 与 `apt` 在第三个字符分道 |
 
 ---
 
