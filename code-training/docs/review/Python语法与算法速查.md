@@ -897,7 +897,7 @@ class User:
 
 **排序用的是 `<` 不是 `==`。** `sorted`、`min`、`max` 都靠 `__lt__`，只实现 `__eq__` 的类直接排序会抛 `TypeError`；补齐比较运算可以用 `functools.total_ordering`。
 
-和 Java 的逐项对照见 [Python 与 Java 的值比较](/docs/后端/Python与Java值比较.html)。
+和 Java 的逐项对照见 [Python 与 Java 的值比较](/docs/后端/语言与框架/Python与Java值比较.html)。
 
 #### 真值判断与短路
 

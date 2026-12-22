@@ -1,7 +1,7 @@
 ---
 title: Sentinel
 description: 阿里巴巴开源的流量治理组件，覆盖流控、熔断降级、热点参数限流与系统自适应保护，并支持通过 Nacos 持久化规则。
-sidebar_position: 21
+sidebar_position: 7
 ---
 
 Sentinel 是阿里巴巴开源的流量治理组件，以 Java 库的形式嵌入业务进程，在资源入口处完成实时统计与放行决策，核心能力包括流量控制、熔断降级、热点参数限流、系统自适应保护和网关限流。它不依赖 Sidecar 或反向代理，`sentinel-core` 只依赖 JDK；Spring Cloud Alibaba 在其上提供 starter 与 Spring MVC、Feign、RestTemplate、Spring Cloud Gateway 等适配层。

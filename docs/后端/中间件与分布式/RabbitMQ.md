@@ -1,7 +1,7 @@
 ---
 title: RabbitMQ
 description: Erlang 实现的 AMQP 0-9-1 消息代理：交换机与队列模型、确认与重试机制、消息可靠性的三道闸门，以及与 Kafka 在吞吐与路由上的差异。
-sidebar_position: 14
+sidebar_position: 1
 ---
 
 RabbitMQ 是用 Erlang 编写的独立消息代理进程（broker）。它实现了 AMQP 0-9-1 协议（另有 STOMP、MQTT、AMQP 1.0、Stream 等协议插件），生产者和消费者都以客户端身份通过 TCP 连上来收发消息。Erlang 的轻量进程和 supervisor 树让 broker 擅长维持大量并发连接，也让单机吞吐的上限通常低于以顺序写日志为核心的 Kafka。

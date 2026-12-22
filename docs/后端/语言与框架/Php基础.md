@@ -1,7 +1,7 @@
 ---
 title: PHP 基础
 description: 环境配置、变量作用域、模板混编与现代语言特性，一份快速过一遍的 PHP 笔记。
-sidebar_position: 27
+sidebar_position: 9
 ---
 
 ## 开发环境配置

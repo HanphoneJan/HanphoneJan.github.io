@@ -377,4 +377,4 @@ ORDER BY player_id, start_date;
 
 ## 延伸阅读
 
-- [SQL 速记](/docs/后端/SQL速记.html)：窗口函数、CTE、`GROUP BY / HAVING`、半开区间筛日期和方言差异的完整整理。
+- [SQL 速记](/docs/后端/数据库与缓存/SQL速记.html)：窗口函数、CTE、`GROUP BY / HAVING`、半开区间筛日期和方言差异的完整整理。

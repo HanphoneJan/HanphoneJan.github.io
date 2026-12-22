@@ -1,7 +1,7 @@
 ---
 title: MongoDB 速查
 description: Docker 起一个 MongoDB、常用 mongosh 命令、文档模型与关系库的差异，以及什么时候不该用它。
-sidebar_position: 13
+sidebar_position: 7
 ---
 
 ## 起一个（Docker）

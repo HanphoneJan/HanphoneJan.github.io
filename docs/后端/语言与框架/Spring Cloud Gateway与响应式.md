@@ -1,7 +1,7 @@
 ---
 title: Spring Cloud Gateway 与响应式
 description: 从 WebFlux/Reactor 线程模型讲到路由谓词、过滤器链与响应式 Redis，梳理 Spring Cloud Gateway 的实现机制与阻塞陷阱。
-sidebar_position: 19
+sidebar_position: 7
 ---
 Spring Cloud Gateway 是构建在 Spring WebFlux 与 Reactor Netty 之上的 API 网关：接收外部请求，按路由定义匹配并转发到后端服务，在转发前后挂载鉴权、限流、请求头改写、灰度分流等逻辑。它没有沿用 Servlet 一请求一线程的阻塞模型，而是让少量事件循环（Event Loop）线程驱动大量连接；这套线程模型决定了网关里哪些代码可以写、哪些会把整个进程拖慢。
 

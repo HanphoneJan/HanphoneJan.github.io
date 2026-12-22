@@ -1,7 +1,7 @@
 ---
 title: Nacos
 description: Nacos 的注册发现与配置中心机制、动态刷新、部署启动方式，以及和 Eureka、ZooKeeper、Consul 的对比。
-sidebar_position: 20
+sidebar_position: 6
 ---
 
 # Nacos

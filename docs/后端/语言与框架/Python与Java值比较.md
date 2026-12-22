@@ -1,7 +1,7 @@
 ---
 title: Python 与 Java 的值比较
 description: Python 的 is / == 与 Java 的 == / equals / hashCode 各自比较什么，以及跨语言迁移时的高频坑。
-sidebar_position: 26
+sidebar_position: 8
 ---
 
 # Python 与 Java 的值比较
@@ -258,6 +258,6 @@ print([v.n for v in sorted([Version(2), Version(1)])])   # [1, 2]
 ## 7. 相关阅读
 
 - [Java 基础](./Java基础.md)：`==`、`equals`、`hashCode` 的速查写法。
-- [Java 与数据结构](../Java与计算机基础/数据结构.md)：`HashMap` 的桶、扩容以及 `equals`/`hashCode` 契约。
+- [Java 与数据结构](../../Java与计算机基础/数据结构.md)：`HashMap` 的桶、扩容以及 `equals`/`hashCode` 契约。
 - [Python 语法与算法速查](/code-training/review/Python语法与算法速查.html)：`is` 与 `==`、容器比较和排序。
-- [Python 与内存管理](../Python与计算机基础/内存管理.md)：小整数缓存、字符串驻留和对象身份。
+- [Python 与内存管理](../../Python与计算机基础/内存管理.md)：小整数缓存、字符串驻留和对象身份。

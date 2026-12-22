@@ -43,7 +43,7 @@ check('项目子目录额外打一个子项目标签', () => {
 })
 
 check('关键词规则能命中技术名词', () => {
-  const taxonomy = deriveTaxonomy('docs/后端/Docker基础教程.md', {
+  const taxonomy = deriveTaxonomy('docs/后端/中间件与分布式/Docker基础教程.md', {
     title: 'Docker 基础教程',
   })
   assert.equal(taxonomy.category, '后端')

@@ -1,7 +1,7 @@
 ---
 title: MySQL 主从复制
 description: MySQL 主从复制的原理与落地：binlog 格式、复制线程、GTID、异步与半同步、主从延迟与读写分离、故障切换及常见报错排查。
-sidebar_position: 9
+sidebar_position: 3
 ---
 
 MySQL 主从复制是把一个实例（主库，source）上产生的事务日志持续发送到另一个或多个实例（从库，replica），从库按同样的顺序重放，使两边数据保持一致。复制是异步流式协议：主库提交事务后把变更写入二进制日志（binlog），从库拉取并回放，从库落后主库是一个常态而非异常。
