@@ -38,7 +38,7 @@ pnpm test:bold        # 正文里不出现字面 `**`（中文标点 / 空格的
 pnpm test:abbr        # 缩写首次出现处必须有英文全称与中文（词表在 scripts/abbr-glossary.mjs）
 pnpm test:math        # 公式口径（KaTeX 可解析 + 公式不写在代码块里）
 pnpm test:quiz        # 自测题容器 `::: quiz` 解析与进度存储口径
-pnpm test:practice    # 练习模式：全量题面/概要切分、入口模板、无解法泄漏
+pnpm test:practice    # 练习模式：全量题面切分、入口模板、无解法泄漏、无思路概要残留
 pnpm test:search      # 全文搜索口径（离线原文子串 worker + 短语精确/兜底召回 + 标题排序）
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
 pnpm judge:gen       # 从 LeetCodeDataset 生成 LeetCode 题目包（见「代码评测服务」）
@@ -222,17 +222,15 @@ React root 里：
 ### 练习模式（全部带 Python 实现的题解）
 
 题解页 H1 下方有「进入练习模式」入口，对应独立页面
-`/code-training/practice/<平台>/<题号>.html`。页面只带题面、可选的
-`## 思路概要`（默认折叠）和代码编辑器；**解题思路与完整代码不会进练习页
-HTML**。`practice-data.ts` 扫描 `code-training/docs/problems/**`：凡是有
+`/code-training/practice/<平台>/<题号>.html`。页面只带题面和代码编辑器；
+**解题思路与完整代码不会进练习页 HTML**。`practice-data.ts` 扫描 `code-training/docs/problems/**`：凡是有
 Python `## 完整代码实现`、题面能切到 `## 解题思路` 之前、且能生成入口骨架的
 题都生成练习页（当前 344 篇）；SQL / 机器学习等没有 Python 完整实现的页面
 自然跳过。没有自带样例的题（例如环形链表）仍生成调用型页面，可手填参数或
 提交评测。
 
-- `practice-data.ts` 负责切题面：从 H1 之后截到 `## 思路概要` / `## 解题思路`
-  之前；`## 思路概要` 是可选的显式小节，没有它时不出现折叠按钮。不自动从
-  解题思路里摘句子。初始模板只按入口签名生成 `pass` 骨架（设计题按操作序列
+- `practice-data.ts` 负责切题面：从 H1 之后截到 `## 解题思路` 之前，题解
+  正文不进练习页，也不再有思路概要。初始模板只按入口签名生成 `pass` 骨架（设计题按操作序列
   取公开方法），不能把解法正文带进去。调用型签名引用了 `ListNode` /
   `TreeNode` / `Node` 时模板补最小节点类定义（只含构造函数），否则入口定义
   阶段就会 NameError。
@@ -250,7 +248,7 @@ Python `## 完整代码实现`、题面能切到 `## 解题思路` 之前、且�
   `hanphone:practice-draft:<problemKey>` 存在 localStorage。ACM 题的「跑样例」
   会逐条样例串行跑再合并结果；设计题走 `design` 模式。不要在练习页另写判定。
 - 验收：`pnpm test:practice`（所有带 Python 完整实现的题解都生成、URL 一一
-  对应、题面不含完整代码/解题思路、节点类模板齐全；另验证无概要分支）+
+  对应、题面不含完整代码/解题思路、节点类模板齐全，并确认全库无 `## 思路概要`）+
   `pnpm typecheck` + 至少一次构建后人工打开练习页跑样例。改题面/样例抽取
   后也要跑 `pnpm test:practice`。
 

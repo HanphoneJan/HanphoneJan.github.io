@@ -223,14 +223,6 @@ BFS 逐轮展开：
 
 ---
 
-## 易错点总结
-
-1. **内层循环写成 `while q`**：`for _ in range(len(q))` 那一行改成 `while q` 之后，一轮会取完整棵树，输出从 `[[3],[9,20],[15,7]]` 退化成 `[[3,9,20,15,7]]`，`res` 只有一项。
-2. **出队写成 `q.pop()`**：`deque` 的 `pop()` 从队尾取，`popleft()` 才是队首。取到的节点不再是同一层，示例 1 得到 `[[3],[20,7],[15,9]]` —— 第 2 项混进了第三层的 7，第 3 项混进了第二层的 9。
-3. **没处理空树**：少了 `if root is None: return []`，`deque([None])` 会进循环，执行 `node.val` 时抛 `AttributeError: 'NoneType' object has no attribute 'val'`。示例 3 的 `root = []` 走的正是这条路径。
-
----
-
 ## 相关题目
 
 - [107. 二叉树的层序遍历 II](https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/)

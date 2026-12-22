@@ -210,34 +210,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 忘记返回 root
-
-**错误**：
-```python
-# 子树确实已经原地翻好，但本函数返回 None，父节点接不到它
-self.invertTree(root.left)
-self.invertTree(root.right)
-# 没有 return root
-```
-
-**正确**：
-```python
-# 翻转虽然是原地改指针，但调用方要靠返回值接住这棵子树
-return root  # 必须返回根节点
-```
-
-### 2. 空节点处理
-
-```python
-# 空节点上取 .left / .right 会报错，先挡住；返回 None 而不是 root
-if not root:
-    return None  # 不是 return root
-```
-
----
-
 ## 扩展思考
 
 ### 1. 翻转 N 叉树

@@ -222,14 +222,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **把相遇点当入口返回**：第一阶段结束时 `slow == fast`，但那是环里的某个节点，不一定是入口。必须再做第二阶段，从 `head` 和相遇点同步走。
-2. **快指针的循环条件只写 `while fast:`**：`fast.next` 为 `None` 时再取 `fast.next.next` 会抛 `AttributeError`。条件必须是 `while fast and fast.next:`。
-3. **第二阶段没有让 `head` 一起前进**：只移动 `slow` 而 `head` 不动，两个指针永远不会在入口相遇。循环体里 `slow = slow.next` 和 `head = head.next` 必须成对出现。
-
----
-
 ## 相关题目
 
 - [141. 环形链表](https://leetcode.cn/problems/linked-list-cycle/)

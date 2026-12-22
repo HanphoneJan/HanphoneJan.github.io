@@ -55,10 +55,6 @@ lRUCache.get(4);    // 返回 4
 
 ---
 
-## 思路概要
-
-读写都要在常数时间内完成，需要两种结构配合：哈希表按键快速找到缓存项，双向链表维护最近使用顺序。访问过的项移到链表头部，容量满时删掉尾部的项。
-
 ## 解题思路
 
 ### 先拆需求：这里缺的是两种不同的能力
@@ -99,7 +95,6 @@ class Node:
     def __init__(self, key: int = 0, value: int = 0):
         self.key = key
         self.value = value
-
 
 class LRUCache:
     def __init__(self, capacity: int):
@@ -323,16 +318,7 @@ class LRUCache:
 
 ## 易错点总结
 
-1. **淘汰条件的 `>` 写成 `>=`**：`if len(self.key_to_node) > self.capacity` 里的 `>` 换成 `>=`（插入之后判断），容量正好满时就会多淘汰一个。示例第 5 步 `get(2)` 会返回 `2`、第 7 步 `get(1)` 返回 `1`，而它们都应该是 `-1`。
-2. **淘汰时只摘链表，忘了删字典**：`self.remove(back_node)` 写了、`del self.key_to_node[back_node.key]` 漏了，被淘汰的 key 还在字典里。示例第 5 步 `get(2)` 返回 `2`，而且这个节点会被 `get_node` 重新插回链表 —— 之后 `get(1)` 也会错误地返回 `1`。
-3. **`push_front` 里先改 `self.dummy.next`**：
-
-   ```python
-   self.dummy.next = x      # 旧的第一个节点从这里断开
-   x.next = self.dummy.next # 拿到的就是 x 自己 -> 自环
-   ```
-
-   链表断在 `dummy` 上，`dummy.prev` 仍指向 `dummy`。容量满后第一次淘汰去读 `back_node.key`，拿到的是哨兵的默认 key `0`，直接 `KeyError: 0`。
+- **淘汰条件的 `>` 写成 `>=`**：`if len(self.key_to_node) > self.capacity` 改成 `>=` 后，容量刚满时（示例 `put(2, 2)` 之后）就会立刻淘汰最旧的 `1`，下一步 `get(1)` 会返回 `-1` 而不是 `1`。
 
 ---
 

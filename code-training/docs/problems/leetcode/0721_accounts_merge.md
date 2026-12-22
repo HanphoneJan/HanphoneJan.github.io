@@ -316,14 +316,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **分组时用 `idx` 当 key，忘了 `find`**：`groups[idx].append(email)` 会把同一个人的邮箱按「各自的下标」拆开。示例 1 会输出 5 条结果（三个 `John` 各占一行），而不是 3 条。
-2. **忘了 `sorted(emails)`**：`dict` 保留的是「第一次出现」的顺序，示例 1 第一组会输出 `johnsmith, john_newyork, john00`，与要求的字母序 `john00, john_newyork, johnsmith` 不符，判题 WA（Wrong Answer，答案错误）。
-3. **DFS 版漏 `seen`**：图是双向的，`a → b` 之后 `b → a` 又回去。迭代版会不断把同一个邮箱压栈直到内存耗尽，递归版直接 `RecursionError: maximum recursion depth exceeded`。
-
----
-
 ## 扩展思考
 
 - **同一套「共享标识就合并」的题**：990 题（等式方程的可满足性）把邮箱换成变量，先合并所有 `==`，再检查 `!=` 是否被合并到了同一集合；547 题（省份数量）合并的是城市；1202 题（交换字符串中的元素）合并的是字符下标，最后按连通块排序。它们的骨架都和这题一样：**选对节点 → 合并 → 按根归档**。

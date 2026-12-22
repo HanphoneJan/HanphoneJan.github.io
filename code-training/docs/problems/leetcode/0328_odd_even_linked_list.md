@@ -216,14 +216,6 @@ class Solution:
 | 哑节点重挂 | O(n) | O(1) | 逐节点摘挂，两个哑节点是常数个对象 |
 | 原地跳跃（最优） | O(n) | O(1) | 不新建节点，只改 `next` 指针 |
 
-## 易错点总结
-
-1. **循环条件只写 `while even`**：丢掉 `and even.next` 后，偶数长度的链表会在 `even = None` 时继续进循环 —— `odd.next = even.next` 让 `odd` 变成 `None`，紧接着的 `even.next = odd.next` 直接抛 `AttributeError: 'NoneType' object has no attribute 'next'`。`head = [1,2]` 就能复现：两个节点时 `even` 是真值，而 `even.next` 是 `None`。
-2. **没有保存 `even_head`，收尾时用 `head.next` 拼**：此时 `head.next` 早被改成了第 3 个节点（`1 -> 3`），`odd.next = head.next` 会把奇链的尾巴接回奇链中间，形成 `1 -> 3 -> 5 -> 3 -> …` 的环。力扣上会报「链表中存在环」或直接超时，本地打印则永远打不完。
-3. **方法一漏掉 `even_tail.next = None`**：`[1,2,3,4,5]` 里节点 `4` 的 `next` 仍然指着 `5`，把奇链头 `2` 接到 `5` 之后，就得到 `5 -> 2 -> 4 -> 5` 的环。
-
----
-
 ## 相关题目
 - [725. 分隔链表](https://leetcode.cn/problems/split-linked-list-in-parts/)
 - [86. 分隔链表](https://leetcode.cn/problems/partition-list/)

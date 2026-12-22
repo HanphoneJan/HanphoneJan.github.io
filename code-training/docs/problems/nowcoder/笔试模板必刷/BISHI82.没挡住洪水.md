@@ -345,18 +345,6 @@ if __name__ == "__main__":
 
 ---
 
-## 易错点总结
-
-1. **把「有格子临水」当成「每格都临水」**：`if not touches_water:` 那一行若写成
-   `every_cell_touches_water = every_cell_touches_water or touches_water`（初值 `False`），
-   结论就变成「存在一格临水即可」。3×3 实心块的八格边缘全部临水，于是被判成完全淹没，
-   输出 `1` 而不是 `0`。判据必须是 every，不是 any。
-2. **`seen` 只在起点标一次**：BFS 里只写 `queue.append((nx, ny))`、漏掉 `seen[nx, ny] = True`，
-   两个相邻的 `#` 会在出队时把对方反复入队（对方从没被标记过），程序不结束、内存一直涨。
-   `seen` 必须在**入队时**置位。
-
----
-
 ## 扩展思考
 
 - **问「还剩多少个区域没被淹」**：总数减去本题的答案。

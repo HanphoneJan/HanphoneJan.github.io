@@ -224,37 +224,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. k 从 1 开始计数
-
-**错误**：`if self.count == k - 1`
-
-**正确**：`if self.count == k`
-
-### 2. 忘记提前终止
-
-```python
-# 错误：遍历完整棵树
-# 不管找没找到都继续走，目标早就命中了还在白白遍历
-inorder(node.left)
-result.append(node.val)  # 继续遍历
-inorder(node.right)
-
-# 正确：找到就返回
-# 用返回值把「已找到」的信号一路往上送，每层都能提前结束
-if dfs(node.left):
-    return True
-# ...
-return dfs(node.right)
-```
-
-### 3. 第 k 大怎么求？
-
-**方法**：右-中-左遍历（降序），或者找第 n-k+1 小。
-
----
-
 ## 扩展思考
 
 ### 1. 频繁查询的优化

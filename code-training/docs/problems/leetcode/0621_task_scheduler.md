@@ -222,14 +222,6 @@ class SolutionMath:
 
 ---
 
-## 易错点总结
-
-1. **`nextValid[best] = time + n` 少了一个 1**：冷却只隔了 `n-1` 个单位。示例 1 会返回 6（`A B A B A B`，中间一次待命都没有），正确是 8。
-2. **漏掉 `time = max(time, minNextValid)`**：没有任务能跑时 `best` 保持 -1，而 `nextValid[-1]`、`rest[-1]` 在 Python 里**不会报错**，会改到最后一个任务头上。示例 1 返回 6，`rest` 还会出现负数，全程没有任何异常提示。
-3. **挑任务时把 `rest[j] > rest[best]` 写成 `<`**（先挑剩余最少的）：会凭空多出待命。`tasks = ["A","A","B","B","C"]`、`n = 2` 正确是 5（如 `A B C A B`），先挑最少的那版第 1 格跑 C，A 被挤到第 2 格，第 4 格没有任何任务能跑，答案变成 6。
-
----
-
 ## 相关题目
 
 - [767. 重构字符串](https://leetcode.cn/problems/reorganize-string/)

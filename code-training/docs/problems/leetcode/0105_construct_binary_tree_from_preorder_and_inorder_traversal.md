@@ -230,14 +230,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **切片版的右子树前序写成 `preorder[1:]`**（忘了 `+ left_size`）：左子树的节点被重复当成右子树的根，`buildTree(preorder[1:], inorder[left_size + 1:])` 里会出现「值不在中序数组中」。示例 1 直接抛 `ValueError: 9 is not in list`。
-2. **游标版把 `root.left` 与 `root.right` 的递归顺序写反**：`pre` 是按「根 → 左 → 右」消费的，先递归右子树，紧跟根的那个左子树节点（示例 1 里的 `9`）就会被安到根的右边，`pre` 与中序区间从此错位。示例 1 的表现是 `IndexError: list index out of range` —— `pre` 最终跑过了 `len(preorder)`。
-3. **游标版的空区间判断写成 `in_left >= in_right`**：单节点区间 `[k, k]` 被误判成空，叶子全部丢掉、`pre` 也不前进。示例 1 返回 `[3,null,9,null,20,15]`，示例 2 返回 `[]`。正确写法是 `in_left > in_right`。
-
----
-
 ## 扩展思考
 
 - **106 中序 + 后序**：根在 `postorder` 的末尾，游标要从后往前，并且**先建右子树再建左子树** —— 后序倒着读就是「根 → 右 → 左」，与方法二正好镜像。

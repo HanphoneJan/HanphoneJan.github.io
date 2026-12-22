@@ -239,14 +239,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **两处递归的参数没有交叉**：写成 `isSameTree(p.left, q.left)` 与 `isSameTree(p.right, q.right)`，就退化成「判断两棵子树是否同构」，示例 2 会返回 `true`。要改的是这两处调用的第二个参数：`q.right`、`q.left`。
-2. **空节点判断写成两个独立的 `if p is None: return True` / `if q is None: return True`**：这样「一边空一边非空」会被当成镜像放行，示例 2 同样返回 `true`。必须合成一处 `return p is q`，让「都空」和「只空一个」分开。
-3. **迭代版忘了跳过「两边都空」**：只写 `if p is None or q is None: return False`，遇到两个叶子（都是空）时会把对称的树判成 `false`，示例 1 直接挂。
-
----
-
 ## 相关题目
 
 - [100. 相同的树](https://leetcode.cn/problems/same-tree/)

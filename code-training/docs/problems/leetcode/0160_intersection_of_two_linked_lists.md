@@ -146,16 +146,6 @@ class Solution:
 | 哈希表存 A 的全部节点 | O(m + n) | O(m) | 先遍历 A 存引用，再遍历 B 找第一个命中 |
 | 双指针换头（最优） | O(m + n) | O(1) | 每个指针最多走 m + n 步，只用了两个变量 |
 
-## 易错点总结
-
-### 1. 用值比较代替对象比较
-
-`while p is not q` 换成 `while p.val != q.val`，示例 1 会抛 `AttributeError: 'NoneType' object has no attribute 'val'`：A 的 `1` 和 B 的 `1` 不在同一轮出现，指针错开后有一侧先走到空。示例 2 反而能蒙对（两个 `2` 恰好是同一个节点），所以这个错误在两三个样例上未必暴露。即使真的停在两个值相同的节点上，也可能只是两个值相等的不同对象。
-
-### 2. 循环体里忘了换链
-
-把 `p = p.next if p else headB` 简化成 `p = p.next`，指针在走完 A 之后会执行 `None.next`，示例 1 第 5 轮就抛 `AttributeError: 'NoneType' object has no attribute 'next'`。换链和前进是同一行里的两件事：`p` 非空才前进，空了才换到另一条链的头。
-
 ## 扩展思考
 
 - 先求两条链的长度差 `d = |m - n|`，让长的那条先走 `d` 步，再同步前进，也能在交点相遇，同样 O(m + n) / O(1)。区别是它要多遍历一遍求长度，而且「无交点」需要单独判断。

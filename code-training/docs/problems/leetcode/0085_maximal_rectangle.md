@@ -244,14 +244,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`heights` 末尾那个 0 是功能性的，不能删**：改成 `[0] * n` 后没有任何元素比栈里的柱子矮，收不了尾；`matrix = [["1"],["1"],["1"]]` 这种「一整列都是 1」的输入返回 0 而不是 3 —— 那一格高度涨到 3 却从没被弹出结算。
-2. **遇到 `'0'` 必须把高度清零**：写成 `heights[j] = heights[j] + 1 if c == '1' else heights[j]`，0 的位置会继承上一行的高度，矩形能跨过空洞；`matrix = [["1"],["0"],["1"]]` 返回 2 而不是 1。
-3. **内层循环的边界是 `row` 的长度，不是 `heights` 的长度**：把 `for j, c in enumerate(row)` 改成 `for j in range(len(heights))`，多出来那一格取 `row[n]` 直接抛 `IndexError: list index out of range`。
-
----
-
 ## 相关题目
 
 - [84. 柱状图中最大的矩形](https://leetcode.cn/problems/largest-rectangle-in-histogram/)

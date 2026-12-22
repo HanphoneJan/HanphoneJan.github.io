@@ -216,14 +216,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`if left > right` 写成 `if left >= right`**：长度为 1 的区间被判成空区间，每个叶子都被丢掉。`nums = [1]` 直接返回空树；`[-10,-3,0,5,9]` 只剩 `[0,-10,5]` 三个节点 —— 树仍然平衡、中序仍然升序，只是少了两个元素。
-2. **递归区间没把 `mid` 让出去**：`dfs(left, mid - 1)` 写成 `dfs(left, mid)`，单元素区间 `left == right == mid` 会反复调用自己，抛 `RecursionError: maximum recursion depth exceeded`。现象是崩溃而不是答案错，所以很容易被当成「平台限制」。
-3. **左右子树挂反**：`root.left = dfs(mid + 1, right)`、`root.right = dfs(left, mid - 1)`。节点数、平衡性都还对，但中序变成降序，BST 性质整个反过来；示例 1 得到 `[0,5,-10,9,null,null,-3]`，最大值跑到了左子树。
-
----
-
 ## 相关题目
 
 - [109. 有序链表转换二叉搜索树](https://leetcode.cn/problems/convert-sorted-list-to-binary-search-tree/)

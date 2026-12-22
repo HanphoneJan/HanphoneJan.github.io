@@ -189,14 +189,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`mid // n` 与 `mid % n` 写反**：`matrix[mid % n][mid // n]` 在 `m ≠ n` 时直接 `IndexError: list index out of range`（示例 1 是 3 行 4 列，`mid % 4` 会取到 3，而只有 3 行）；`m == n` 时不报错，只是读到错误的格子，答案悄悄变错。
-2. **`right` 初始化成 `m * n - 1` 却仍写 `while left < right`**：最后一个元素永远取不到。示例 1 里 `target = 60`（矩阵最大值）会返回 `False`。要么 `right = m * n`，要么改成 `while left <= right` 配 `right = mid - 1`，两者只能选一套。
-3. **两段版把 `bisect_right` 写成 `bisect_left`**：`target` 恰好等于某行首元素时，`row` 会退到上一行，然后在上一行里找不到它。示例 1 里 `target = 10` 与 `target = 23` 都会返回 `False`。
-
----
-
 ## 扩展思考
 
 - **240 题（搜索二维矩阵 II）不能这样压平**：它的两条性质是「行内递增、列内递增」，但下一行首元素**不一定**大于上一行末元素，整体不再有序，二分的前提直接消失。那题的正解是从右上角出发的阶梯法：当前格比 `target` 大就往左，小就往下，`O(m + n)`。两题长得像，判据只有一条 —— 摊平后是不是有序。

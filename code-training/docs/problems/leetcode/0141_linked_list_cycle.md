@@ -168,13 +168,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-- **循环条件写成 `while fast.next`**：漏掉 `fast` 自身的非空判断。`head = [1,2]`、`pos = -1`（无环）时，第二轮 `fast` 已经是 `None`，再取 `fast.next` 直接抛 `AttributeError: 'NoneType' object has no attribute 'next'`。
-- **比较的是引用**：要比较节点对象本身（`slow is fast`），而不是 `slow.val == fast.val`。值相等的两个不同节点会让无环链表误判成有环，例如 `[1,1]`、`pos = -1`。
-
----
-
 ## 扩展思考
 
 ### 如果要求找到环的入口？

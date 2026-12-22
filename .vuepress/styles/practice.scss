@@ -256,39 +256,6 @@
   }
 }
 
-// 可选的思路概要：默认折叠，点开才看
-.practice-outline {
-  padding: 0.65rem 0.85rem;
-  margin: 1.25rem 0 0;
-  line-height: 1.7;
-  background: color-mix(in srgb, var(--vp-c-accent) 5%, transparent);
-  border: 1px solid color-mix(in srgb, var(--vp-c-accent) 22%, transparent);
-  border-radius: 8px;
-
-  summary {
-    font-weight: 600;
-    color: var(--vp-c-indigo-text, var(--vp-c-accent));
-    cursor: pointer;
-    user-select: none;
-  }
-
-  &[open] summary {
-    margin-bottom: 0.4rem;
-  }
-
-  .practice-outline-body {
-    font-size: 0.92rem;
-
-    > :first-child {
-      margin-top: 0;
-    }
-
-    > :last-child {
-      margin-bottom: 0;
-    }
-  }
-}
-
 .practice-mount {
   width: 100%;
   font-size: 0.9rem;

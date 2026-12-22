@@ -1,17 +1,33 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
 import {
   buildPracticeSpecs,
   practicePathMap,
+  extractProblemStatement,
   renderPracticeContent,
-  splitProblemAndOutline,
 } from '../.vuepress/practice-data'
 import { trainingData } from '../.vuepress/data/training-data'
+
+
+function specsHaveOutline(): boolean {
+  const root = path.join(process.cwd(), 'code-training/docs/problems')
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) return walk(full)
+      return entry.name.endsWith('.md') ? [full] : []
+    })
+  return walk(root).some((file) =>
+    /^##\s+思路概要\s*$/m.test(fs.readFileSync(file, 'utf8')),
+  )
+}
 
 const sourceDir = process.cwd()
 const data = trainingData(sourceDir)
 
-// 1. 题面与思路概要的分界：思路概要在前时，题面必须从它之前截断
-const withOutline = splitProblemAndOutline(
+// 1. 题面切分：只取 H1 之后、`## 解题思路` 之前的内容
+const statement = extractProblemStatement(
   [
     '# 标题',
     '',
@@ -19,25 +35,21 @@ const withOutline = splitProblemAndOutline(
     '',
     '题面内容',
     '',
-    '## 思路概要',
-    '',
-    '只看方向，不写解法。',
-    '',
     '## 解题思路',
     '',
     '这里是完整解法。',
   ].join('\n'),
 )
-assert(withOutline, '应能切出题面')
-assert(!withOutline.statement.includes('只看方向'), '题面不能包含思路概要')
-assert(withOutline.outline === '只看方向，不写解法。', '应单独抽出思路概要')
-assert(!withOutline.statement.includes('完整解法'), '题面不能包含解题思路')
+assert(statement, '应能切出题面')
+assert(statement.includes('题面内容'))
+assert(!statement.includes('完整解法'), '题面不能包含解题思路')
+assert(extractProblemStatement('# 标题\n\n## 题目描述\n\n没有分界') === null)
 
-// 2. 没有思路概要时 outline 为 null，题面照常到解题思路为止
-const noOutline = splitProblemAndOutline(
-  '# 标题\n\n## 题目描述\n\n题面\n\n## 解题思路\n\n解法\n',
+// 2. 题解里不应再有 `## 思路概要`
+assert(
+  !specsHaveOutline(),
+  '题解文档中不应残留 `## 思路概要`',
 )
-assert(noOutline && noOutline.outline === null, '没有思路概要时应返回 null')
 
 // 3. 覆盖全部带 Python 完整实现的题解，不再有试点名单
 const specs = buildPracticeSpecs(sourceDir)
@@ -51,11 +63,6 @@ assert(specs.length > 300, '应覆盖全部题解而不是试点名单')
 assert.equal(new Set(specs.map((s) => s.practicePath)).size, specs.length, '练习地址不能重复')
 
 const byId = new Map(specs.map((s) => [s.docId, s]))
-const outlineIds = new Set(specs.filter((s) => s.outline).map((s) => s.docId))
-assert(outlineIds.size >= 8, '带思路概要的题应被抽出')
-assert(!outlineIds.has('problems/leetcode/0020_valid_parentheses.md'))
-assert(!outlineIds.has('problems/nowcoder/华为机试/HJ1.字符串最后一个单词的长度.md'))
-
 const kindOf = (id: string) => byId.get(id)?.kind
 assert.equal(kindOf('problems/leetcode/0001_two_sum.md'), 'call')
 assert.equal(kindOf('problems/leetcode/0146_lru_cache.md'), 'design')
@@ -82,10 +89,6 @@ for (const spec of specs) {
   assert(!spec.statement.includes(py.code.trim()), `${spec.docId} 题面不应包含完整代码正文`)
   assert(!spec.starter.includes(py.code.trim()), `${spec.docId} 初始模板不能复制解法`)
   assert(spec.starter.includes('pass'), `${spec.docId} 初始模板只保留骨架`)
-  if (spec.outline) {
-    assert(!spec.statement.includes(spec.outline), `${spec.docId} 题面不应吞进思路概要`)
-  }
-
   // 用与插件相同的渲染入口验证生成的页面内容（这里用恒等渲染器即可：
   // 重点在 base64 里的 HTML 来源只有题面与概要，没有完整代码）
   const rendered = renderPracticeContent(spec, (source) => source)
@@ -96,11 +99,10 @@ for (const spec of specs) {
     return Buffer.from(m[1], 'base64').toString('utf8')
   }
   const problemHtml = htmlOf('problem-html-b64')
-  const outlineHtml = htmlOf('outline-html-b64')
   assert.equal(problemHtml, spec.statement)
-  assert.equal(outlineHtml, spec.outline ?? '')
   assert(!problemHtml.includes(py.code.trim()), `${spec.docId} 页面题面不能带解法`)
-  assert(!outlineHtml.includes(py.code.trim()), `${spec.docId} 页面概要不能带解法`)
+  assert(!rendered.includes('outline-html-b64'), `${spec.docId} 不应再传思路概要`)
+  assert(!rendered.includes('practice-outline'), `${spec.docId} 不应再渲染概要块`)
 
   // 入口与样例只带一种，避免误用
   const counts = spec.samples as unknown as {
@@ -164,6 +166,4 @@ for (const [id, helper] of [
   )
 }
 
-console.log(
-  `✔ test:practice 通过（${specs.length} 道全部生成，${outlineIds.size} 道带思路概要）`,
-)
+console.log(`✔ test:practice 通过（${specs.length} 道全部生成，无思路概要）`)

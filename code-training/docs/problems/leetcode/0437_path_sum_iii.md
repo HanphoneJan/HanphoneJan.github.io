@@ -243,41 +243,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 哈希表初始值
-
-```python
-# 必须初始化 cnt[0] = 1
-cnt = defaultdict(int)
-cnt[0] = 1  # 空路径：让「路径正好从根节点开始」这种情况也能被统计到
-```
-
-### 2. 回溯的时机
-
-```python
-# 在递归子树之前增加计数
-cnt[curr_sum] += 1
-dfs(node.left, curr_sum)
-dfs(node.right, curr_sum)
-cnt[curr_sum] -= 1  # 回溯时必须减 1
-# 少了这一句，左子树的前缀和会漏到右子树，路径会跨过当前节点被误算
-```
-
-### 3. 前缀和的计算顺序
-
-```python
-# 先计算当前前缀和
-curr_sum += node.val
-# 再查询以当前节点为终点的有效路径数
-ans += cnt[curr_sum - targetSum]
-# 最后将当前前缀和加入哈希表
-cnt[curr_sum] += 1
-# 顺序写反会把自己也当成祖先，targetSum 为 0 时会凭空多算一条
-```
-
----
-
 ## 扩展思考
 
 ### 1. 与「和为 K 的子数组」的关系

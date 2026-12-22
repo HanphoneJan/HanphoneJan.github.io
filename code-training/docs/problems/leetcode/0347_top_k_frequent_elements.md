@@ -239,31 +239,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 最大堆 vs 最小堆的选择
-
-**错误思路：** 用最大堆直接取前 k 个。
-
-**问题：** 最大堆需要将所有元素入堆，空间复杂度 O(n)。
-
-**正确做法：** 用最小堆维护 k 个元素，空间复杂度 O(k)。
-
-### 2. 堆还没满 k 个就调用 heapreplace
-
-```python
-# 错误：heap 为空时 heapreplace 直接 IndexError
-heapq.heapreplace(heap, (freq, num))
-
-# 正确：先判断容量，未满时用 heappush
-if len(heap) < k:
-    heapq.heappush(heap, (freq, num))
-elif freq > heap[0][0]:
-    heapq.heapreplace(heap, (freq, num))
-```
-
----
-
 ## 扩展思考
 
 ### 1. 为什么桶排序可以达到 O(n)？

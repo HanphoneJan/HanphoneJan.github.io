@@ -165,12 +165,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`right = mid` 必须配 `while left < right`**：写成 `left <= right` 且 `right = mid`，`left == right` 时会原地死循环。
-2. **`left = mid + 1` 不能写成 `left = mid`**：`nums[mid] > nums[right]` 已排除 mid 是答案，少加 1 同样会死循环。
-3. **比较对象要统一成 `nums[right]`**：把判断写成 `nums[mid] > nums[left]` 再 `left = mid + 1`，未旋转的 `[1,2,3,4,5]` 会收在错误的位置，返回 `4` 而不是最小值 `1`。`nums[left]` 会随着 `left` 一起移动，不能当作「最小值在哪边」的基准。
-
 ## 扩展思考
 
 ### 本题和 33 题的关系

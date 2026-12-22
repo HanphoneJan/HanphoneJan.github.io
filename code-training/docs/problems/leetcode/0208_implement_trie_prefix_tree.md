@@ -50,10 +50,6 @@ trie.search("app");     // 返回 True
 
 ---
 
-## 思路概要
-
-把每个字符当作树的一层，用节点存子节点，并记录「是否有单词在这个节点结束」。插入沿字符逐层建节点；查询和前缀查询走同样的路径，区别只是最后检查的是完整单词结束标记还是路径存在。
-
 ## 解题思路
 
 ### 第一步：理解问题本质
@@ -105,7 +101,6 @@ class TrieNode:
         # 只有恰好在这里结束的单词才算存在，路径中间的节点不算
         self.is_end = False
 
-
 class Trie:
     def __init__(self):
         self.root = TrieNode()
@@ -154,7 +149,6 @@ class TrieNode:
     def __init__(self):
         self.son = [None] * 26  # 子节点数组
         self.end = False        # 标记单词结束
-
 
 class Trie:
     """
@@ -257,48 +251,6 @@ class Trie:
 **空间复杂度分析**：
 - 节点数不超过「所有插入单词的字符总数 + 1」，所以最坏也是 O(总字符数)
 - 共享前缀只会减少节点数，不会超过这个上界；数组式多花的只是每个节点那 26 个指针的常数
-
----
-
-## 易错点总结
-
-### 1. 忘记标记 end
-
-**错误**：插入后没有设置 `cur.end = True`
-
-**正确**：
-```python
-def insert(self, word: str) -> None:
-    cur = self.root
-    for c in word:
-        # ... 遍历
-        cur = cur.son[idx]
-    # 停在最后一个字符的节点上标记结束，search 才能分清「前缀」和「完整单词」
-    cur.end = True  # 必须标记！
-```
-
-### 2. search 和 startsWith 的区别
-
-```python
-def search(self, word: str) -> bool:
-    node = self._find(word)
-    # 路径通还不够，要确认单词正好在这里结束，否则 "app" 会匹配上 "apple"
-    return node is not None and node.end  # 必须检查 end
-
-def startsWith(self, prefix: str) -> bool:
-    # 前缀只要求这段路径存在，不关心它是不是词尾
-    return self._find(prefix) is not None  # 不需要检查 end
-```
-
-### 3. 字符索引计算
-
-```python
-# 正确：小写字母转索引
-# 26 个字母按 'a'..'z' 依次映射到 0..25，正好是 son 数组的下标
-idx = ord(c) - ord('a')  # 'a' -> 0, 'b' -> 1, ...
-
-# 遇到大写字母或数字，这个差值会变成负数，映射就错了，那种情况要改用字典存子节点
-```
 
 ---
 

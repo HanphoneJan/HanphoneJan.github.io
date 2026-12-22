@@ -6,7 +6,7 @@ import { trainingData } from './data/training-data'
 import { judgeIdOf } from '../src/components/training/judge/id'
 
 /**
- * 练习模式：从原始题解里取题面、可选的思路概要和入口签名。
+ * 练习模式：从原始题解里取题面和入口签名。
  *
  * 所有带 Python 完整实现的题解都会生成练习页；没有 Python 代码的题
  * （SQL、机器学习等）自然跳过。题解页标题旁的「练习」按钮与练习页
@@ -35,7 +35,6 @@ export interface PracticeSpec {
   judgeId: string
   problemKey: string
   statement: string
-  outline: string | null
   starter: string
   entryName: string | null
   kind: PracticeKind
@@ -92,50 +91,25 @@ function trimRule(text: string): string {
 }
 
 /**
- * 从题解 md 中切出题面与可选的思路概要。
- *
- * - 题面 = H1 之后、`## 思路概要` / `## 解题思路` 之前；
- * - 思路概要 = `## 思路概要` 小节正文，没有就返回 null；
- * - 题解正文（解题思路及之后）一个字都不进结果。
+ * 从题解 md 中切出题面：H1 之后、`## 解题思路` 之前。
+ * 题解正文（解题思路及之后）一个字都不进结果；找不到分界返回 null。
  */
-export function splitProblemAndOutline(content: string): {
-  statement: string
-  outline: string | null
-} | null {
+export function extractProblemStatement(content: string): string | null {
   const lines = content.split(/\r?\n/)
   const h1 = lines.findIndex((line) => /^#\s+\S/.test(line))
   const start = h1 === -1 ? 0 : h1 + 1
 
   let cut = -1
-  let outlineStart = -1
   for (let i = start; i < lines.length; i += 1) {
-    if (/^##\s+思路概要\s*$/.test(lines[i])) {
-      if (outlineStart === -1) outlineStart = i
-      if (cut === -1) cut = i
-    } else if (/^##\s+解题思路\s*$/.test(lines[i])) {
-      if (cut === -1) cut = i
+    if (/^##\s+解题思路\s*$/.test(lines[i])) {
+      cut = i
+      break
     }
   }
   if (cut === -1) return null
 
-  const rawStatement = lines.slice(start, cut).join('\n')
-  const statement = trimRule(rawStatement)
-  if (!statement) return null
-
-  let outline: string | null = null
-  if (outlineStart !== -1) {
-    let end = lines.length
-    for (let i = outlineStart + 1; i < lines.length; i += 1) {
-      if (/^##\s+/.test(lines[i])) {
-        end = i
-        break
-      }
-    }
-    const body = trimRule(lines.slice(outlineStart + 1, end).join('\n'))
-    if (body) outline = body
-  }
-
-  return {statement, outline}
+  const statement = trimRule(lines.slice(start, cut).join('\n'))
+  return statement || null
 }
 
 function findClassBefore(code: string, offset: number): string | null {
@@ -269,7 +243,7 @@ export function makeStdinStarter(): string {
  * 从原始 md 构建一个练习页的完整配置。
  *
  * 这个函数不碰 VuePress：测试直接用它验证「题面不含解题思路 / 思路概要
- * 只取明确小节 / 每个入口模板与样例正确」。
+ * 题面不含完整代码 / 每个入口模板与样例正确」。
  */
 export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
   const docsRoot = path.join(sourceDir, 'code-training/docs')
@@ -300,8 +274,8 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
     const parsed = matter(raw)
     const content = parsed.content
     const fm = (parsed.data ?? {}) as Record<string, unknown>
-    const split = splitProblemAndOutline(content)
-    if (!split) continue
+    const statement = extractProblemStatement(content)
+    if (!statement) continue
     const solutionPath = legacyPathFor(sourceDir, full, fm as PageMeta)
     if (!solutionPath || !solutionPath.startsWith('/code-training/problems/')) {
       continue
@@ -354,8 +328,7 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
       practicePath,
       judgeId,
       problemKey: judgeId || docId,
-      statement: split.statement,
-      outline: split.outline,
+      statement,
       starter,
       entryName: kind === 'call' ? py.method : null,
       kind,
@@ -369,8 +342,8 @@ export function buildPracticeSpecs(sourceDir: string): PracticeSpec[] {
 export type MarkdownRenderer = (markdown: string) => string
 
 /**
- * 生成练习页的正文：只挂一个 `<PracticePage>`，题面和思路概要在构建期
- * 渲染成 HTML 后随 props 传入（base64，避免 Vue 模板属性里塞多行 HTML）。
+ * 生成练习页的正文：只挂一个 `<PracticePage>`，题面在构建期渲染成 HTML
+ * 后随 props 传入（base64，避免 Vue 模板属性里塞多行 HTML）。
  *
  * 用调用方传入的 markdown 渲染器（VuePress 的 md 实例），代码高亮、公式、
  * 表格、容器规则才和普通页面完全一致。
@@ -380,13 +353,11 @@ export function renderPracticeContent(
   renderMarkdown: MarkdownRenderer,
 ): string {
   const problemHtml = renderMarkdown(spec.statement)
-  const outlineHtml = spec.outline ? renderMarkdown(spec.outline) : ''
   const samples = spec.samples as unknown as PracticeSampleSet
   return (
     `<PracticePage title="${escapeAttr(spec.title)}" ` +
     `solution-href="${escapeAttr(spec.solutionPath)}" ` +
     `problem-html-b64="${b64(problemHtml)}" ` +
-    `outline-html-b64="${b64(outlineHtml)}" ` +
     `kind="${spec.kind}" ` +
     `starter-b64="${b64(spec.starter)}" ` +
     `samples-b64="${b64(JSON.stringify(samples.samples))}" ` +

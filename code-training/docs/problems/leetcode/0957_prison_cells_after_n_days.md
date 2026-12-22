@@ -237,40 +237,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 首尾牢房的处理
-
-```python
-# 首尾永远为 0
-next_cells = [0] * 8  # 直接初始化为 0
-for i in range(1, 7):  # 只处理中间 6 间
-    ...
-# 范围必须卡在 1..6：cells[-1] 会绕到末尾，cells[8] 直接越界
-```
-
-### 2. 状态变化规则
-
-```python
-# 两个相邻房间状态相同，则变为占用(1)
-# 否则变为空(0)
-next_cells[i] = 1 if curr_cells[i-1] == curr_cells[i+1] else 0
-# 比的是左右两个邻居，不是自己，写错成 curr_cells[i] 结果就完全不同
-```
-
-### 3. 循环检测的时机
-
-```python
-# 先检查是否见过当前状态，再更新
-if state in seen:
-    cycle_length = seen[state] - n
-    ...
-seen[state] = n  # 记录当前状态
-# 顺序反了周期会算成 0，取余直接除零报错
-```
-
----
-
 ## 扩展思考
 
 ### 1. 如何确定最大循环周期？

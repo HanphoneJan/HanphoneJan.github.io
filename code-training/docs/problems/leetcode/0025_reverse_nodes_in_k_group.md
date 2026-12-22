@@ -197,26 +197,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 先保存原头再改指针
-
-```python
-temp = group_prev.next    # 先保存原来的头
-group_prev.next = ktail   # 再更新连接
-group_prev = temp         # 最后移动 group_prev
-```
-
-顺序颠倒后 `group_prev.next` 已被覆盖，下一组的起点就找不到了。
-
-### 2. 不足 k 个要原样返回
-
-`for _ in range(k)` 里 `ktail` 变成 `None` 时立即 `return dummy.next`；继续翻转会把最后一组不足 k 个的节点也倒过来。
-
-### 3. 组尾要接 `group_next` 而不是 `None`
-
-翻转后当前组的尾部（原来的头）要连到 `group_next`，接 `None` 会把后面的链表整段丢掉。
-
 ## 扩展思考
 
 ### 1. 如果要求保留不足 k 个的组也要翻转？

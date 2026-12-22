@@ -155,20 +155,6 @@ class Solution:
 
 指数来自答案规模，不是实现选择：任何写法都要把 `4^n` 个长度为 `n` 的串交出来。
 
-## 易错点总结
-
-### 1. `path` 用空列表起手，却按下标赋值
-
-写成 `path = []` 再执行 `path[i] = c`，第一个字符就抛 `IndexError: list assignment index out of range`。`path` 的长度必须一开始就是 `n`（`[''] * n`），因为这里的下标表示「第几位」，不是「追加到末尾」。
-
-### 2. 空输入返回了 `[""]`
-
-`digits = ""` 时如果不提前返回，`dfs(0)` 会命中 `i == n` 并把 `''.join([])` 收进答案，结果是 `[""]` 而不是 `[]`。长度差 1，判题直接判错。
-
-### 3. 映射表用字符当下标
-
-`MAPPING[digits[i]]` 里的 `digits[i]` 是字符 `'2'`，列表下标必须是整数，会抛 `TypeError: list indices must be integers or slices, not str`。要写成 `MAPPING[int(digits[i])]`。
-
 ## 扩展思考
 
 - **顺序**：回溯按 `MAPPING` 的字符顺序展开，结果天然是字典序；换成 `product` 也一样。题目允许任意顺序，但如果判题改成要求字典序，这两份代码都不用改。

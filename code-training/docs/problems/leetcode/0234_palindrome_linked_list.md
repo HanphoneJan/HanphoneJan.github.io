@@ -221,38 +221,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 中间节点找错
-
-**偶数长度链表**：快慢指针返回后半部分的第一个节点。
-
-```python
-# fast 每次走两格、slow 每次走一格，fast 到头时 slow 正好停在中间
-while fast and fast.next:
-    slow = slow.next
-    fast = fast.next.next
-# 对于 [1,2,2,1]，slow 指向第二个 2
-```
-
-### 2. 忘记恢复链表
-
-```python
-# 比较完后恢复链表（面试时询问是否需要）
-# h2 是反转后那半段的头，再反转一次就把指针方向还原回去
-self.reverseList(h2)
-```
-
-### 3. 空链表处理
-
-```python
-# 空链表和单节点都不存在需要对称比较的位置，直接算回文
-if not head or not head.next:
-    return True  # 空链表或单节点都是回文
-```
-
----
-
 ## 扩展思考
 
 ### 1. 如果要求不能修改链表？

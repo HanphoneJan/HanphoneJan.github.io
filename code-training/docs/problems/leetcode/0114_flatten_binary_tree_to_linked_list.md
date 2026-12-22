@@ -243,14 +243,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`curr.right = curr.left` 与 `curr.left = None` 顺序颠倒**：先置空再赋值，`curr.right` 拿到的是 `None`，整棵左子树当场丢掉；示例 1 输出只剩一个 `1`。
-2. **找前驱时走错方向**：把 `while predecessor.right` 写成 `while predecessor.left`，拿到的是左子树最左下的节点，拼接点错位；示例 1 输出 `1 → 2 → 3 → 4`，`5` 和 `6` 消失。
-3. **`curr = curr.right` 被写进了 `if curr.left:` 里面**：没有左孩子的节点不会前进，`curr` 原地打转，直接超时。
-
----
-
 ## 相关题目
 
 - [430. 扁平化多级双向链表](https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/)

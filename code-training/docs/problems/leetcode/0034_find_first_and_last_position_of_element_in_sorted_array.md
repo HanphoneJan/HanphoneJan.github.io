@@ -140,16 +140,6 @@ class Solution:
 | 找到一个目标值后向两边扩展 | O(n) | O(1) | 全是 `target` 时退化成扫全数组 |
 | 两次二分（最优） | O(log n) | O(1) | 两次 `lower_bound`，各自独立 |
 
-## 易错点总结
-
-### 1. 右端点也用了 `bisect_left(nums, target)`
-
-左端点算对了，右端点直接复用同一个值，示例 1 会输出 `[3,3]`——把「第一个 8」当成了「最后一个 8」。右端点要找的是第一个 **`> target`** 的位置减一，参数是 `target + 1`（或改用 `bisect_right(nums, target) - 1`）。
-
-### 2. 跳过存在性检查
-
-少了 `if left == n or nums[left] != target` 这一句，示例 2 会输出 `[1,0]`：`bisect_left(nums, 6) = 1`、`bisect_left(nums, 7) - 1 = 0`，起止颠倒，区间里根本没有 6。`target` 比所有数都大时更离谱，输出 `[6,5]`——左端点已经越过数组末尾。
-
 ## 扩展思考
 
 - 需要「严格小于 `target` 的个数」时，`lower_bound(target)` 直接就是答案；`lower_bound(target + 1)` 则是「小于等于 `target` 的个数」。同一个函数换个参数就是不同口径的计数。

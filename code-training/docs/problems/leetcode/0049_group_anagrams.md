@@ -135,16 +135,6 @@ class Solution:
 
 `n` 是字符串个数，`k` 是最长串长度。
 
-## 易错点总结
-
-### 1. 直接拿 `sorted(s)` 当键
-
-`groups[sorted(s)].append(s)` 会抛 `TypeError: unhashable type: 'list'`——排序结果是列表，字典的键必须可哈希。要么 `''.join(sorted(s))`，要么 `tuple(sorted(s))`。
-
-### 2. 往组里放的是排序后的串
-
-`groups[key].append(''.join(sorted(s)))` 把 `"eat"` 存成了 `"aet"`，示例 1 会输出 `[["aet","aet","aet"],["ant","ant"],["abt"]]`，元素全变了。键用排序结果，**值必须存原串**。
-
 ## 扩展思考
 
 - 计数键还有一种紧凑写法：把 26 个计数拼成字符串 `"1#0#0#..."`，避免元组比较的开销；本质相同。

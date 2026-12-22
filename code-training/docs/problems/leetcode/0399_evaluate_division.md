@@ -362,14 +362,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`find` 里用压缩后的父节点取权重**：把 `self.weight[x] *= self.weight[origin]` 写成 `self.weight[x] *= self.weight[self.parent[x]]`。这一行执行时 `self.parent[x]` 已经被改成根，根的 `weight` 恒为 `1.0`，等于乘 1。示例 1 里 `a / c` 返回 `2.0`（只算了 `a → b` 一段）而不是 `6.0`，`b / a` 也从 `0.5` 变成 `1.5`；只有 `a / a` 这种自己除自己的查询碰巧还是 `1.0`。
-2. **`union` 的除法写反**：写成 `self.weight[rootX] = value * self.weight[x] / self.weight[y]`。取 `equations = [["a","b"],["a","c"]]`、`values = [2.0, 5.0]`，查询 `a / c` 正确结果是 `5.0`，写反后得到 `20.0`；而 `a / b` 这种等式直接给出的查询仍然是 `2.0`，所以只看「已知的等式对不对得上」是查不出这个错的。
-3. **并查集开得太小**：写 `UnionFind(len(equations))` 而不是 `2 * len(equations)`。一条等式最多引入两个新变量，`equations = [["a","b"]]` 时只开 1 个槽，`uf.union` 里 `find(1)` 直接抛 `IndexError: list index out of range`。
-
----
-
 ## 扩展思考
 
 - **Floyd 走的是同一条路**：把变量排成一张 `n × n` 的比值矩阵，`m[i][i] = 1`，每条 `a/b = v` 填 `m[a][b] = v`、`m[b][a] = 1/v`，再跑乘积版本的松弛 `m[i][j] = m[i][k] * m[k][j]`。`O(V³)`，本题 `V ≤ 40` 也就六万多次乘法，能过；但它把「两个点之间的路径乘积」算成了全源问题，对 20 个查询来说属于超配。

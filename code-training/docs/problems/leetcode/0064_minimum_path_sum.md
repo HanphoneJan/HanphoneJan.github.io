@@ -212,39 +212,6 @@ dp[2][2] = min(dp[1][2], dp[2][1]) + 1 = min(6, 8) + 1 = 7
 
 ---
 
-## 易错点总结
-
-### 1. 边界条件处理
-
-第一行和第一列需要单独初始化，因为它们只有一个方向可以到达。
-
-### 2. 空间优化
-
-可以只使用一维数组，因为计算 `dp[i][j]` 只需要上一行和当前行的值。
-
-```python
-def minPathSum(self, grid):
-    m, n = len(grid), len(grid[0])
-    # 一维 dp：滚动保存「当前行」每个位置的最小路径和
-    dp = [0] * n
-    dp[0] = grid[0][0]
-
-    # 第一行只能一路从左边过来，先单独铺好第一行
-    for j in range(1, n):
-        dp[j] = dp[j-1] + grid[0][j]
-
-    for i in range(1, m):
-        # 第一列上方没有格子，只能从上面下来，直接累加
-        dp[0] += grid[i][0]
-        for j in range(1, n):
-            # 此刻 dp[j] 还是上一行的值（从上方来），dp[j-1] 已是本行新值（从左方来）
-            dp[j] = min(dp[j], dp[j-1]) + grid[i][j]
-
-    return dp[-1]
-```
-
----
-
 ## 相关题目
 
 - [62. 不同路径](https://leetcode.cn/problems/unique-paths/)

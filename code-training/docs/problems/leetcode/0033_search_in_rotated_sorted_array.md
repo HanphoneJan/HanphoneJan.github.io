@@ -141,16 +141,6 @@ class Solution:
 | 线性扫描 | O(n) | O(1) | 没有利用「两段各自有序」 |
 | 一次二分（最优） | O(log n) | O(1) | 每轮丢弃一半，只做常数次比较 |
 
-## 易错点总结
-
-### 1. 直接拿 `nums[mid]` 和 target 比大小丢掉一半
-
-普通二分可以「比 target 大就去左边」，旋转数组不行。示例 1 第一轮 `mid = 3` 是 7，target 是 0，按大小关系会丢掉右半去左边找——可左边是 `[4,5,6]`，`0` 恰恰在被丢掉的那一段里，最后返回 -1。必须先认出有序半段，再看 target 是否落在它的值域里。
-
-### 2. `nums[left] <= nums[mid]` 少写等号
-
-`left == mid` 时（区间只剩一两个元素）左半只有一个数，它当然是「有序」的，但 `nums[left] < nums[mid]` 会判成「右半有序」，接着按右半的值域去筛，把 target 筛掉。`nums = [3,1]`、`target = 1` 时返回 -1，正确结果是 1。
-
 ## 扩展思考
 
 - 数组里允许重复元素时（[81. 搜索旋转排序数组 II](https://leetcode.cn/problems/search-in-rotated-sorted-array-ii/)），`nums[left] == nums[mid]` 无法判断哪半有序，只能 `left += 1` 缩一格，最坏退化成 O(n)。

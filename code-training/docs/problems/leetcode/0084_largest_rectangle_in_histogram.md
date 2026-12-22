@@ -259,14 +259,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-1. **`width` 必须在 `pop()` 之后算**：先取 `width = i - stack[-1] - 1` 再 `stack.pop()`，`stack[-1]` 还是被弹的那根柱子自己，宽度恒偏小；`[2,1,5,6,2,3]` 会返回 5 而不是 10。
-2. **首哨兵不能省**：只写 `heights + [0]` 时，扫到下标 1（高度 1）就要弹出高度 2 的柱子，弹出后栈空，`stack[-1]` 直接抛 `IndexError: list index out of range`。
-3. **宽度公式的 `- 1` 少写一位**：写成 `h * (i - stack[-1])`，每根柱子的跨度都被多算一格，示例 1 返回 15 而不是 10。
-
----
-
 ## 相关题目
 
 - [42. 接雨水](https://leetcode.cn/problems/trapping-rain-water/)

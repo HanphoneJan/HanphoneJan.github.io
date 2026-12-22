@@ -180,28 +180,6 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 先扩展 `farthest`，再判断 `current_end`
-
-```python
-farthest = max(farthest, i + nums[i])   # 先更新
-if i == current_end:                     # 再判断
-    ans += 1
-    current_end = farthest
-```
-
-顺序反过来时，`i = 0` 拿到的是初始的 `current_end = 0`，结算后边界又被这个 0 覆盖，之后 `i` 再也不会等于它；`[2,3,1,1,4]` 只会返回 1，少算一步。
-
-### 2. 循环只到 `n - 2`
-
-```python
-for i in range(n - 1):   # 不是 range(n)
-    farthest = max(farthest, i + nums[i])
-```
-
-到达最后一格时任务已经完成。多跑一轮会让 `i == current_end` 再触发一次 `ans += 1`，答案偏大 1。
-
 ## 扩展思考
 
 ### 1. 如果要求输出具体的路径？

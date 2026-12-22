@@ -172,56 +172,11 @@ class Solution:
 
 ---
 
-## 易错点总结
-
-### 1. 终止条件
-
-```python
-# 三种情况都归结为「返回当前节点」：空节点、遇到 p、遇到 q
-if not root or root == p or root == q:
-    return root
-```
-
-包含三种情况：空节点、找到 p、找到 q。
-
-### 2. 返回值处理
-
-```python
-# 简洁写法
-# 只有一边非空就返回那一边：两个目标都落在同一侧子树里
-return left if left else right
-
-# 等价于
-if left and right:
-    # 左右各找到一个，说明两个目标在此分叉，当前节点就是最近公共祖先
-    return root
-if left:
-    return left
-return right
-```
-
-### 3. BST（Binary Search Tree，二叉搜索树）的 LCA
-
-如果是二叉搜索树，可以利用大小关系：
-
-```python
-# 两个目标值都小于当前节点，LCA 只可能在左子树
-if p.val < root.val > q.val:
-    return self.lowestCommonAncestor(root.left, p, q)
-# 两个目标值都大于当前节点，LCA 只可能在右子树
-if p.val > root.val < q.val:
-    return self.lowestCommonAncestor(root.right, p, q)
-# 一大一小分居两侧（或当前节点就是 p/q），当前节点即 LCA
-return root
-```
-
----
-
 ## 扩展思考
 
 ### 1. 二叉搜索树的 LCA
 
-[235. 二叉搜索树的最近公共祖先](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/)，利用 BST 性质可以更快解决。
+[235. 二叉搜索树的最近公共祖先](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/)，利用 BST（Binary Search Tree，二叉搜索树）性质可以更快解决。
 
 ### 2. 相关题目
 

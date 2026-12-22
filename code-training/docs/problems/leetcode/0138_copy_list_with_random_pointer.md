@@ -288,14 +288,6 @@ A → A' → B → B' → C → C' → D → D' → E → E' → None
 
 ---
 
-## 易错点总结
-
-1. **第 2 遍漏掉 `if cur.random`**：直接写 `cur.next.random = cur.random.next`。示例 1 的第 1 个节点 `7` 的 `random` 就是 `null`，第一轮循环立刻抛 `AttributeError: 'NoneType' object has no attribute 'next'`。
-2. **拆分时漏掉 `cur.next = copy.next`**：只把副本接进新链，没恢复原链表。下一轮 `cur = cur.next` 就走到**副本**上了，于是展开的是 `A'→B→B'→C→…`，示例 1 返回 **9 个节点**而不是 5 个，且原链表仍是被改写的状态。
-3. **哈希表版用下标访问 `old_to_new[cur.next]`**：链表尾节点的 `next` 和若干 `random` 都是 `None`，`old_to_new[None]` 抛 `KeyError: None`；示例 1 走完最后一个节点时必然触发，改成 `old_to_new.get(...)` 即可。
-
----
-
 ## 相关题目
 
 - [133. 克隆图](https://leetcode.cn/problems/clone-graph/)
