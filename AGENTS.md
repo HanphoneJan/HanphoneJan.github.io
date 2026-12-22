@@ -43,7 +43,7 @@ pnpm test:search      # 全文搜索口径（离线原文子串 worker + 短语�
 pnpm solutions:fetch  # 抓力扣某题的前几篇高赞题解（写题解前读，不照抄）
 pnpm judge:gen       # 从 LeetCodeDataset 生成 LeetCode 题目包（见「代码评测服务」）
 pnpm judge:gen-docs  # 用题面可见样例生成牛客/CodeFun 等题目包
-pnpm judge:inventory # 打印 351 篇题解的评测包覆盖报告
+pnpm judge:inventory # 打印 383 篇题解的评测包覆盖报告
 pnpm judge:gen-custom  # 链表/类 API/Shopee 等专用 harness
 pnpm judge:gen-hidden  # 给 docs-samples 包补 fuzz 隐藏测试
 pnpm test:judge      # judgeId 归一化契约
@@ -225,7 +225,7 @@ React root 里：
 `/code-training/practice/<平台>/<题号>.html`。页面只带题面和代码编辑器；
 **解题思路与完整代码不会进练习页 HTML**。`practice-data.ts` 扫描 `code-training/docs/problems/**`：凡是有
 Python `## 完整代码实现`、题面能切到 `## 解题思路` 之前、且能生成入口骨架的
-题都生成练习页（当前 344 篇）；SQL / 机器学习等没有 Python 完整实现的页面
+题都生成练习页（当前 369 篇）；SQL / 机器学习等没有 Python 完整实现的页面
 自然跳过。没有自带样例的题（例如环形链表）仍生成调用型页面，可手填参数或
 提交评测。
 
@@ -861,7 +861,7 @@ pnpm check:py39 -- --python /tmp/opencode/py39/bin/python3 \
 ```
 
 默认只跑静态解析 + 定义阶段 + 可见样例（CI 用）；带 `--judge-data` 时会把
-338 个评测包的 active 测试点全部跑一遍（本地全量验证用，数据不进仓库）。
+363 个评测包的 active 测试点全部跑一遍（本地全量验证用，数据不进仓库）。
 
 几个 3.9 与 3.10+ 的真实差异（不是语法，静态扫描抓不到，只有跑样例/评测包才发现）：
 

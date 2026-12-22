@@ -549,7 +549,7 @@ def combination_sum4(nums, target):
 
 ### 最长公共子序列（LeetCode 1143）
 
-[1143. 最长公共子序列](https://leetcode.cn/problems/longest-common-subsequence/)
+[1143. 最长公共子序列](../problems/leetcode/1143_longest_common_subsequence.md)
 
 `dp[i][j]` = `text1` 的前 `i` 个字符与 `text2` 的前 `j` 个字符的 LCS 长度。
 
@@ -870,8 +870,8 @@ order.reverse()                     # 上面是从终点倒着记，反转才是
   规模再往上只能退到近似解（最近邻、2-opt 这类启发式）。
 
 LeetCode 上没有 TSP 原题，最接近的两道是
-[943. 最短超级串](https://leetcode.cn/problems/find-the-shortest-superstring/)（把字符串当城市、重叠长度当边权）
-和 [847. 访问所有节点的最短路径](https://leetcode.cn/problems/shortest-path-visiting-all-nodes/)（允许重复访问、不用回起点）；
+[943. 最短超级串](../problems/leetcode/0943_find_the_shortest_superstring.md)（把字符串当城市、重叠长度当边权）
+和 [847. 访问所有节点的最短路径](../problems/leetcode/0847_shortest_path_visiting_all_nodes.md)（允许重复访问、不用回起点）；
 仓库里 [华为机试 P5456](../problems/codefun2000/huawei-non-ai/P5456.md) 是它的换皮题。
 
 ### 二进制计数的递推（LeetCode 338）
@@ -987,7 +987,7 @@ while sub:
 - [5. 最长回文子串](../problems/leetcode/0005_longest_palindromic_substring.md)
 - [647. 回文子串](../problems/leetcode/0647_palindromic_substrings.md)
 - [139. 单词拆分](../problems/leetcode/0139_word_break.md)
-- [1143. 最长公共子序列](https://leetcode.cn/problems/longest-common-subsequence/)
+- [1143. 最长公共子序列](../problems/leetcode/1143_longest_common_subsequence.md)
 
 **背包：**
 
@@ -995,8 +995,8 @@ while sub:
 - [494. 目标和](../problems/leetcode/0494_target_sum.md)
 - [322. 零钱兑换](../problems/leetcode/0322_coin_change.md)
 - [279. 完全平方数](../problems/leetcode/0279_perfect_squares.md)
-- [518. 零钱兑换 II](https://leetcode.cn/problems/coin-change-ii/)
-- [377. 组合总和 Ⅳ](https://leetcode.cn/problems/combination-sum-iv/)
+- [518. 零钱兑换 II](../problems/leetcode/0518_coin_change_ii.md)
+- [377. 组合总和 Ⅳ](../problems/leetcode/0377_combination_sum_iv.md)
 
 **进阶：**
 

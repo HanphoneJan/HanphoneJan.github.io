@@ -214,7 +214,9 @@ function runDriver(
     kinds,
     false,
     dummy,
-    false,
+    // 题面样例里的树/链表数组沿用 JavaScript 的 null，生成 harness 时
+    // 也会翻成 None；验证文档解时同样要翻，否则带 null 的用例会被误杀。
+    true,
   )
   const script = [
     prelude,
