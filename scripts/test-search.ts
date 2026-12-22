@@ -1,24 +1,24 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { createSearch } from '../.vuepress/search/engine'
+import type { SearchPageRecord } from '../.vuepress/search/types'
 
 /**
- * 全文搜索产物测试（跑在构建产物上）。
+ * 全文搜索测试，分两层：
  *
- * 搜索 worker 是离线的原文子串检索：页面原文以 zlib + base64 内嵌在 worker 里，
- * 查询直接按 term 做连续子串匹配，不再经过中文分词器/二元组索引。这里钉住：
- *
- * 1. worker 是经典脚本，能按普通脚本解析；
- * 2. 原文子串精确匹配：「窗口函数」命中 SQL 速记/数据库理论，不会被拆成
- *    「窗口 + 函数」带出滑动窗口/CNN 等无关页；
- * 3. 精确结果不足时拆词兜底：「事务隔离级别」仍能找到数据库理论；
- * 4. 不存在的组合不硬兜底：「三阶段提交」返回空，而不是散落词命中的噪声；
- * 5. 正文、题解、标题排序、摘要高亮和路径都正常。
+ * 1. 合成语料（不依赖构建产物）：直接调用 `engine.ts` 的 `createSearch`，
+ *    钉住精确命中 ≥2 页不混入拆词兜底、命中 1 页时精确结果在前兜底在后、
+ *    0 页时兜底能召回、不能安全拆词（「三阶段提交」）时不硬兜底；
+ * 2. 构建产物（需要先 `pnpm build`）：按经典脚本在 Node 里真跑 worker，
+ *    验证「窗口函数」等原文子串精确匹配、正文/题解可搜、标题排序、
+ *    摘要高亮、anchor 和路径。产物层断言不再依赖真实语料的精确命中页数，
+ *    否则新增文档改变命中数就会误报。
  *
  * `self` 是 worker 里唯一用到的宿主 API（`addEventListener`/`postMessage`），
  * 用 shim 在 Node 里就能按经典脚本真跑一遍产物里的代码。
  *
- * 运行：`pnpm test:search`（先 `pnpm build`）
+ * 运行：`pnpm test:search`（构建层校验需先 `pnpm build`）
  */
 
 let passed = 0
@@ -93,6 +93,56 @@ function openWorker(src: string): {search: (query: string) => SearchResult[]} {
   }
 }
 
+const page = (
+  pagePath: string,
+  title: string,
+  text: string,
+): SearchPageRecord => ({
+  path: pagePath,
+  title,
+  sections: [{heading: '正文', anchor: 'body', text}],
+  customFields: [],
+})
+
+const fixtureSearch = createSearch([
+  page('/exact-1', '精确页一', '并发控制里的事务隔离级别与锁有关'),
+  page('/exact-2', '精确页二', '另一篇文档也提到事务隔离级别'),
+  page('/fallback', '兜底页', '并发事务的隔离级别决定可见性'),
+  page('/noise', '噪声页', '阶段划分与提交流程'),
+])
+
+check('合成语料：精确命中 ≥2 页时不混入拆词兜底', () => {
+  const titles = fixtureSearch('事务隔离级别').map((item) => item.title)
+  assert.deepEqual([...titles].sort(), ['精确页二', '精确页一'].sort())
+  assert.ok(
+    !titles.includes('兜底页'),
+    `精确命中已足够，仍带出了拆词兜底页：${titles.join('、')}`,
+  )
+})
+
+check('合成语料：精确命中 1 页时精确结果在前、兜底结果在后', () => {
+  const single = createSearch([
+    page('/exact-1', '精确页一', '并发控制里的事务隔离级别与锁有关'),
+    page('/fallback', '兜底页', '并发事务的隔离级别决定可见性'),
+  ])
+  const titles = single('事务隔离级别').map((item) => item.title)
+  assert.deepEqual(titles, ['精确页一', '兜底页'])
+})
+
+check('合成语料：精确命中 0 页时拆词兜底仍能召回', () => {
+  const fallbackOnly = createSearch([
+    page('/fallback', '兜底页', '并发事务的隔离级别决定可见性'),
+    page('/noise', '噪声页', '阶段划分与提交流程'),
+  ])
+  const titles = fallbackOnly('事务隔离级别').map((item) => item.title)
+  assert.deepEqual(titles, ['兜底页'])
+})
+
+check('合成语料：丢单字后无法安全拆词的查询不硬兜底', () => {
+  const titles = fixtureSearch('三阶段提交').map((item) => item.title)
+  assert.deepEqual(titles, [])
+})
+
 const file = workerFile()
 
 if (!file) {
@@ -161,17 +211,6 @@ if (!file) {
     assert.ok(
       !titles.some((title) => title.includes('ARM处理器')),
       `「可重复读」仍命中「ARM处理器」；实际：${titles.slice(0, 8).join('、')}`,
-    )
-  })
-
-  check('兜底召回：事务隔离级别仍命中数据库理论', () => {
-    const results = worker.search('事务隔离级别')
-    assert.ok(
-      results.some((item) => item.title.includes('数据库理论')),
-      `「事务隔离级别」没有命中「数据库理论」；实际：${results
-        .map((item) => item.title)
-        .slice(0, 6)
-        .join('、')}`,
     )
   })
 
