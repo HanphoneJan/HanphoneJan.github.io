@@ -7,6 +7,7 @@ import {
   normalizeQuizQuestion,
   quizStorageKey,
   readQuizStatus,
+  summarizeQuizProgress,
   writeQuizStatus,
   type QuizStorage,
 } from '../src/components/quiz/progress'
@@ -176,6 +177,69 @@ check('进度读写：known/unknown、取消、无效值与异常存储', () => 
   }
   assert.equal(readQuizStatus(broken, id), null)
   assert.doesNotThrow(() => writeQuizStatus(broken, id, 'known'))
+})
+
+check('汇总进度：known/unknown、按页面统计还不会、异常存储不报错', () => {
+  const map = new Map<string, string>([
+    [quizStorageKey('docs/a.md#x'), 'known'],
+    [quizStorageKey('docs/a.md#y'), 'unknown'],
+    [quizStorageKey('docs/a.md#z'), 'unknown'],
+    [quizStorageKey('code-training/docs/b.md#q'), 'unknown'],
+    [quizStorageKey('docs/c.md#w'), 'garbage'],
+    ['hanphone:practice-draft:leetcode-1', 'code'],
+    ['other', 'unknown'],
+  ])
+  const storage: QuizStorage = {
+    get length() {
+      return map.size
+    },
+    key: (index) => [...map.keys()][index] ?? null,
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => void map.set(key, value),
+    removeItem: (key) => void map.delete(key),
+  }
+
+  assert.deepEqual(summarizeQuizProgress(storage), {
+    known: 1,
+    unknown: 3,
+    unknownByPage: {
+      'docs/a.md': 2,
+      'code-training/docs/b.md': 1,
+    },
+  })
+  assert.deepEqual(summarizeQuizProgress(null), {
+    known: 0,
+    unknown: 0,
+    unknownByPage: {},
+  })
+  assert.deepEqual(summarizeQuizProgress(undefined), {
+    known: 0,
+    unknown: 0,
+    unknownByPage: {},
+  })
+
+  const broken: QuizStorage = {
+    get length(): number {
+      throw new Error('denied')
+    },
+    key: () => {
+      throw new Error('denied')
+    },
+    getItem: () => {
+      throw new Error('denied')
+    },
+    setItem: () => {
+      throw new Error('denied')
+    },
+    removeItem: () => {
+      throw new Error('denied')
+    },
+  }
+  assert.deepEqual(summarizeQuizProgress(broken), {
+    known: 0,
+    unknown: 0,
+    unknownByPage: {},
+  })
 })
 
 console.log(`✔ test:quiz 通过（${passed} 项）`)

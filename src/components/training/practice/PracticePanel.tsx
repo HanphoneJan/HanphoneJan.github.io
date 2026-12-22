@@ -32,10 +32,10 @@ import type {
   StdinSample,
 } from '../pyrunner/runner';
 import runnerStyles from '../pyrunner/styles.module.css';
+import {PRACTICE_DRAFT_PREFIX} from './storage';
 import styles from './styles.module.css';
 
 const INDEX_URL_PATH = '/pyodide/';
-const DRAFT_PREFIX = 'hanphone:practice-draft:';
 
 type Phase = 'idle' | 'loading' | 'running';
 
@@ -139,7 +139,7 @@ export default function PracticePanel({
   problemKey,
 }: PracticePanelProps): ReactNode {
   const indexUrl = useBaseUrl(INDEX_URL_PATH);
-  const storageKey = DRAFT_PREFIX + problemKey;
+  const storageKey = PRACTICE_DRAFT_PREFIX + problemKey;
   const [code, setCode] = useState(starter);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');

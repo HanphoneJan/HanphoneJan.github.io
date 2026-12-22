@@ -3,6 +3,7 @@ import type { App } from 'vuepress/core'
 import type { Markdown } from 'vuepress/markdown'
 import { analyzeSnippet, usesPageLocals } from '../../src/components/training/pyrunner/snippet'
 import { judgeIdOf } from '../../src/components/training/judge/id'
+import { homeData } from '../home-data'
 import { docIdOf, trainingData } from '../data/training-data'
 import { readFrontMatter } from '../paths'
 
@@ -49,8 +50,9 @@ export const trainingPlugin = (app: App) => {
       return {
         __SITE_DATA__: JSON.stringify({
           'pattern-graph': { byPattern: data.byPattern },
-          // 首页要的几个数字。只发清单，不发正文。
+          // 首页要的几个数字与最近更新。只发清单，不发正文。
           'doc-permalinks': {map: data.permalinks},
+          'home-data': homeData(app),
         }),
       }
     },

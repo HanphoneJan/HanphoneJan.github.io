@@ -377,10 +377,22 @@ function entryNameOf(spec: PracticeSpec): string {
 
 let cachedPathMap: {sourceDir: string; map: Record<string, string>} | null = null
 
+/** 带缓存的练习配置：plugin / 首页数据都会用到，别重复扫全库题解。 */
+let cachedPracticeSpecs: {sourceDir: string; specs: PracticeSpec[]} | null = null
+
+export function practiceSpecs(sourceDir: string): PracticeSpec[] {
+  if (cachedPracticeSpecs?.sourceDir === sourceDir) {
+    return cachedPracticeSpecs.specs
+  }
+  const specs = buildPracticeSpecs(sourceDir)
+  cachedPracticeSpecs = {sourceDir, specs}
+  return specs
+}
+
 export function practicePathMap(sourceDir: string): Record<string, string> {
   if (cachedPathMap?.sourceDir === sourceDir) return cachedPathMap.map
   const map: Record<string, string> = {}
-  for (const spec of buildPracticeSpecs(sourceDir)) {
+  for (const spec of practiceSpecs(sourceDir)) {
     map[spec.docId] = spec.practicePath
   }
   cachedPathMap = {sourceDir, map}

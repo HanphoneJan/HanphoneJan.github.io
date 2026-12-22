@@ -15,9 +15,19 @@ export interface QuizStorage {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
   removeItem(key: string): void
+  key?(index: number): string | null
+  readonly length?: number
 }
 
-const STORAGE_PREFIX = 'hanphone:quiz:v1:'
+/** localStorage 键前缀。首页「接着学」汇总和组件读写共用这一个值。 */
+export const QUIZ_STORAGE_PREFIX = 'hanphone:quiz:v1:'
+
+export interface QuizSummary {
+  known: number
+  unknown: number
+  /** 页面相对路径（如 docs/xxx.md）-> 该页标记为「还不会」的题数 */
+  unknownByPage: Record<string, number>
+}
 
 /** 合并连续空白并去掉首尾空白，避免只是多打了一个空格就换一道题。 */
 export function normalizeQuizQuestion(question: string): string {
@@ -50,7 +60,47 @@ export function makeQuizId(pagePath: string, question: string): string {
 }
 
 export function quizStorageKey(quizId: string): string {
-  return `${STORAGE_PREFIX}${quizId}`
+  return `${QUIZ_STORAGE_PREFIX}${quizId}`
+}
+
+/**
+ * 汇总 localStorage 里的自测进度（首页「接着学」用）。
+ *
+ * 只读不写、不依赖具体页面的标题表：键拆成「页面#题哈希」后按页面计数。
+ * 任何存储异常（隐私模式禁用 storage、无遍历能力）都退化成空进度，不能
+ * 让首页报错；传入 null 时也不抛（SSR 或 `window.localStorage` 访问失败）。
+ */
+export function summarizeQuizProgress(
+  storage: QuizStorage | null | undefined,
+): QuizSummary {
+  const summary: QuizSummary = { known: 0, unknown: 0, unknownByPage: {} }
+  if (!storage) return summary
+  try {
+    if (typeof storage.key !== 'function' || typeof storage.length !== 'number') {
+      return summary
+    }
+    const keys: string[] = []
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i)
+      if (key && key.startsWith(QUIZ_STORAGE_PREFIX)) keys.push(key)
+    }
+    for (const key of keys) {
+      const quizId = key.slice(QUIZ_STORAGE_PREFIX.length)
+      const separator = quizId.lastIndexOf('#')
+      if (separator <= 0) continue
+      const page = quizId.slice(0, separator)
+      const status = readQuizStatus(storage, quizId)
+      if (status === 'known') {
+        summary.known += 1
+      } else if (status === 'unknown') {
+        summary.unknown += 1
+        summary.unknownByPage[page] = (summary.unknownByPage[page] ?? 0) + 1
+      }
+    }
+  } catch {
+    // 遍历/读取过程中 storage 抛异常时，当作没有任何进度
+  }
+  return summary
 }
 
 function isQuizStatus(value: unknown): value is QuizStatus {

@@ -1,7 +1,7 @@
 import type { App, Page } from 'vuepress/core'
 import { createPage } from '@vuepress/core'
 import type { Markdown } from 'vuepress/markdown'
-import { buildPracticeSpecs, practicePathMap, renderPracticeContent } from '../practice-data'
+import { practiceSpecs, practicePathMap, renderPracticeContent } from '../practice-data'
 import { docIdOf } from '../data/training-data'
 
 /**
@@ -41,7 +41,7 @@ export const practicePlugin = (app: App) => {
       }
       const sourceDir = app.dir.source()
       const render = (source: string): string => markdown!.render(source)
-      for (const spec of buildPracticeSpecs(sourceDir)) {
+      for (const spec of practiceSpecs(sourceDir)) {
         app.pages.push(
           await createPage(app, {
             path: spec.practicePath,
