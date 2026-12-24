@@ -1,0 +1,21 @@
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="multipart-state" name="multipart-state">
+    <mxGraphModel dx="1000" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="none" value="无会话" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="20" y="190" width="150" height="54" as="geometry" /></mxCell>
+        <mxCell id="active" value="上传中&lt;br&gt;Redis parts:{uploadId}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="250" y="70" width="196" height="66" as="geometry" /></mxCell>
+        <mxCell id="done" value="已合并" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="510" y="70" width="152" height="54" as="geometry" /></mxCell>
+        <mxCell id="aborted" value="已中止" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="510" y="200" width="152" height="54" as="geometry" /></mxCell>
+        <mxCell id="expired" value="过期" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="270" y="330" width="156" height="54" as="geometry" /></mxCell>
+        <mxCell id="e-init" value="Init / 建 Hash + 24h TTL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="none" target="active"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-complete" value="Complete[升序+ETag] / 合并" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="active" target="done"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-abort" value="Abort / 清临时分片" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="active" target="aborted"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-expire" value="24h 到期" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="active" target="expired"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-partloop" value="UploadPart / ListParts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="active" target="active"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="40" /><mxPoint x="446" y="40" /></Array></mxGeometry></mxCell>
+        <mxCell id="t-more" value="UploadPart 可重复覆盖同一 partNumber；ListParts 只读；&lt;br&gt;Complete 后 Hash 删除，后端临时分片由 Complete/Abort 清理；&lt;br&gt;TTL 到期只丢 Redis 状态，后端临时分片无清理任务。" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="20" y="400" width="650" height="46" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

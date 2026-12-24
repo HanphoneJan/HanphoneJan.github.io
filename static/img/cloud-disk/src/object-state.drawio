@@ -1,78 +1,28 @@
 <mxfile host="drawio" agent="doc-writing" version="24.7.17">
   <diagram id="object-state" name="object-state">
-    <mxGraphModel dx="1400" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="460" math="0" shadow="0">
+    <mxGraphModel dx="1000" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="460" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <mxCell id="init" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="14" y="130" width="14" height="14" as="geometry" />
-        </mxCell>
-        <mxCell id="s0" value="无行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="48" y="104" width="200" height="66" as="geometry" />
-        </mxCell>
-        <mxCell id="sN" value="NORMAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="430" y="104" width="260" height="66" as="geometry" />
-        </mxCell>
-        <mxCell id="sR" value="RECYCLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="430" y="300" width="260" height="66" as="geometry" />
-        </mxCell>
-        <mxCell id="sD" value="DELETED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="48" y="300" width="200" height="66" as="geometry" />
-        </mxCell>
-
-        <mxCell id="s1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="init" target="s0">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="s0" target="sN">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0.808;exitY=1;exitDx=0;exitDy=0;entryX=0.808;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sN" target="sR">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0.077;exitY=0;exitDx=0;exitDy=0;entryX=0.077;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="sR" target="sN">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0.442;exitY=0;exitDx=0;exitDy=0;entryX=0.442;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="sR" target="sN">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sR" target="sD">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0.36;exitY=0;exitDx=0;exitDy=0;entryX=0.36;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="sD" target="s0">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.909;entryDx=0;entryDy=0;" edge="1" parent="1" source="sR" target="s0">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="560" y="410" />
-              <mxPoint x="28" y="410" />
-              <mxPoint x="28" y="164" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="lbA" value="Created 事件" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="289" y="97" width="100" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbB" value="Deleted 事件" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="594" y="224" width="92" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbC" value="恢复" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="426" y="224" width="48" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbD" value="重投 Created" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="497" y="262" width="96" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbE" value="30 天到期" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="299" y="306" width="80" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbF" value="删行" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="92" y="224" width="56" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="lbG" value="清空" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="200" y="386" width="48" height="22" as="geometry" />
-        </mxCell>
+        <mxCell id="none" value="无行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="150" height="48" as="geometry" /></mxCell>
+        <mxCell id="normal" value="NORMAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="210" y="130" width="160" height="56" as="geometry" /></mxCell>
+        <mxCell id="recycled" value="RECYCLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="480" y="130" width="180" height="56" as="geometry" /></mxCell>
+        <mxCell id="deleted" value="DELETED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="480" y="250" width="180" height="48" as="geometry" /></mxCell>
+        <mxCell id="gone" value="已删索引行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#666666;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="480" y="380" width="180" height="50" as="geometry" /></mxCell>
+        <mxCell id="n-c" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="none" target="normal"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="105" y="96" /><mxPoint x="230" y="96" /></Array></mxGeometry></mxCell>
+        <mxCell id="l-created" value="Created / 插入" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="120" y="74" width="120" height="20" as="geometry" /></mxCell>
+        <mxCell id="nor-rec" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="normal" target="recycled"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="l-deleted" value="Deleted" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="388" y="118" width="90" height="20" as="geometry" /></mxCell>
+        <mxCell id="rec-res" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="recycled" target="normal"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="540" y="96" /><mxPoint x="330" y="96" /></Array></mxGeometry></mxCell>
+        <mxCell id="l-restore" value="恢复接口 / 只改状态" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="356" y="70" width="170" height="20" as="geometry" /></mxCell>
+        <mxCell id="rec-late" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="recycled" target="normal"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="186" /><mxPoint x="520" y="224" /><mxPoint x="330" y="224" /><mxPoint x="330" y="186" /></Array></mxGeometry></mxCell>
+        <mxCell id="l-late" value="迟到 Created / 复活" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="350" y="194" width="160" height="20" as="geometry" /></mxCell>
+        <mxCell id="rec-del" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="recycled" target="deleted"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="570" y="186" /></Array></mxGeometry></mxCell>
+        <mxCell id="l-expire" value="30 天到期 / 删存储" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="404" y="232" width="160" height="20" as="geometry" /></mxCell>
+        <mxCell id="del-gone" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="deleted" target="gone"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="l-rows" value="立即删行" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="580" y="328" width="90" height="20" as="geometry" /></mxCell>
+        <mxCell id="rec-gone" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;verticalAlign=bottom;labelBackgroundColor=none;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1" source="recycled" target="gone"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="454" y="170" /><mxPoint x="454" y="405" /></Array></mxGeometry></mxCell>
+        <mxCell id="l-perm" value="永久删除 / 清空回收站" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="290" y="382" width="160" height="20" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

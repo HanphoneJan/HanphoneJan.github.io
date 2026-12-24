@@ -71,7 +71,7 @@ check('算法模式页把正文里的关键帧图算进依赖', () => {
 
 check('正文引用的本地图片算这一页的依赖', () => {
   const deps = depsOf('docs/项目/cloud-disk/事件与一致性.md')
-  assert.ok(deps.includes('static/img/cloud-disk/outbox.png'))
+  assert.ok(deps.includes('static/img/cloud-disk/outbox-state.png'))
 })
 
 check('代码块里的示例标签不会被当成真实组件', () => {
