@@ -71,7 +71,7 @@ System.out.println(new User("a").equals(new User("a")));  // false：没重写 e
 - **重写 `equals` 必须同时重写 `hashCode`**：`HashMap`/`HashSet` 先用 `hashCode` 找桶，再用 `equals` 在桶里确认，只重写一个会让「相等」的对象落进不同的桶。参与 `equals` 的字段必须参与 `hashCode`，对象进容器后不要修改这些字段。
 - `TreeMap`/`TreeSet` 走的是 `compareTo`，它和 `equals` 不一致时会出现「明明不相等却被当成同一个 key」。
 
-完整写法（`Objects.equals`、`record` 的坑、`getClass()` 与 `instanceof` 怎么选）在 [Java 基础](./Java基础.md) 的「值与相等性」一节。
+完整写法（`Objects.equals`、`record` 的坑、`getClass()` 与 `instanceof` 怎么选）在 [Java 基础](./Java基础.md) 的「相等性、哈希与比较」一节。
 
 ### 3.3 两种「看起来对」的假象
 
@@ -94,7 +94,7 @@ System.out.println(c.equals(d));   // true
 | `BigDecimal` | 数值和 `scale` 一起比，`2.0` 与 `2.00` 不相等；比值用 `compareTo(...) == 0` |
 | 浮点数 | `Double.NaN != Double.NaN`；`0.0 == -0.0` 为 `true`，但 `Double.equals` 为 `false`，比较要留容差 |
 
-数组、`StringBuilder`、`Enum` 的 `equals` 行为见 [Java 基础](./Java基础.md) 的「其它容易忽略的类型」。
+数组、`StringBuilder`、`Enum` 的 `equals` 行为见 [Java 基础](./Java基础.md) 的「相等性、哈希与比较」一节。
 
 ## 4. Python：`==`、`is`、`__eq__`、`__hash__`
 
