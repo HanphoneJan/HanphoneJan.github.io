@@ -1000,6 +1000,77 @@ Python 的 `functools`模块提供了很多有用的功能，其中一个就是�
 
 ## 面向对象编程
 
+### 面向对象三大特征
+
+- **封装**：把数据（属性）和操作数据的方法包在类里，对外只暴露必要接口。Python 没有严格意义上的 `private`，靠单下划线约定和双下划线名字改写实现（见下文「内部变量」）。
+- **继承**：子类复用父类的属性和方法，可以重写或扩展父类方法。Python 支持多继承，方法查找顺序由 MRO（Method Resolution Order，方法解析顺序）决定。
+- **多态**：同一个方法调用在不同对象上表现出不同行为。Python 靠重写父类方法和鸭子类型实现，不要求多个类有共同的父类。
+
+> 面试常问三要素的定义和实现方式；Python 侧还会追问实例/类/静态方法、`__init__` 与 `__new__`、深浅拷贝、`__eq__` 与 `__hash__`、抽象基类等。
+
+### 实例方法、类方法与静态方法
+
+| 类型 | 定义方式 | 第一个参数 | 能访问什么 | 调用方式 |
+|---|---|---|---|---|
+| 实例方法 | `def f(self)` | `self`（实例） | 实例属性、类属性 | `obj.f()` |
+| 类方法 | `@classmethod def f(cls)` | `cls`（类） | 类属性，不能直接访问实例属性 | `Cls.f()` 或 `obj.f()` |
+| 静态方法 | `@staticmethod def f()` | 没有 | 只能访问参数和全局名字 | `Cls.f()` 或 `obj.f()` |
+
+```python
+class Circle:
+    pi = 3.14159
+
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):                    # 实例方法
+        return Circle.pi * self.radius * self.radius
+
+    @classmethod
+    def from_diameter(cls, diameter):  # 类方法：常作备用构造器
+        return cls(diameter / 2)
+
+    @staticmethod
+    def is_valid(radius):              # 静态方法：纯工具函数
+        return radius > 0
+```
+
+### `__init__` 与 `__new__`
+
+- `__new__` 负责**创建**实例，第一个参数是类 `cls`，必须返回一个实例；如果返回的不是 `cls` 的实例，`__init__` 不会被调用。
+- `__init__` 负责**初始化**已经创建的实例，第一个参数是 `self`，只能返回 `None`。
+- 一般只写 `__init__`；需要控制实例创建（不可变类型子类化、单例）时才重写 `__new__`。
+
+```python
+class Singleton:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+```
+
+### 抽象基类
+
+`abc` 模块用于定义接口约束：带 `@abstractmethod` 的类不能直接实例化，子类必须实现所有抽象方法，否则子类同样无法实例化。Python 的抽象基类不是强制的，更多是配合 `isinstance` 检查和团队约定。
+
+```python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        ...
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side * self.side
+```
+
 ### self 与_init_
 
 `__init__`方法的第一个参数永远是 `self`(其实也可以不命名为self，但强烈建议)，表示创建的**实例**本身，self是一个指向类实例的引用，因此，在 `__init__`方法内部，就可以把各种属性绑定到 `self`，因为 `self`就指向创建的实例本身。
@@ -1171,6 +1242,8 @@ Python 中，每个类的实例默认会创建一个 `__dict__` 属性（字�
 Student object (name: Michael)
 ```
 
+`__str__` 面向终端用户，`print()` 和 `str()` 调用它；`__repr__` 面向开发调试，交互式环境直接敲对象、`repr()` 以及容器里打印元素时调用它。只定义了 `__str__` 时，直接查看对象仍会显示 `<__main__.Student object at ...>`；通常两个都写，或者用 `__repr__ = __str__` 简化。
+
 #### 方法**iter**
 
 如果一个类想被用于 `for ... in`循环，类似 list 或 tuple 那样，就必须实现一个 `__iter__()`方法，该方法返回一个迭代对象，然后，Python 的 for 循环就会不断调用该迭代对象的 `__next__()`方法拿到循环的下一个值，直到遇到 `StopIteration`错误时退出循环。
@@ -1252,6 +1325,21 @@ class Student(object):
 
 上面的 `birth`是可读写属性，而 `age`就是一个*只读*属性。
 
+### 继承初始化顺序与 super()
+
+子类实例化时，先调用父类的 `__init__`，再执行子类自己的初始化；多继承时按 MRO 顺序调用。常见写法是在子类 `__init__` 中显式调用 `super().__init__(...)`，避免父类属性没有初始化：
+
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name)
+        self.breed = breed
+```
+
 ### 多重继承与 MRO
 
 Python 支持多继承
@@ -1269,6 +1357,43 @@ class Dog(Mammal, Runnable):
 ```
 
 通过方法解析顺序（MRO）解决冲突。super()函数调用父类方法。
+
+### 深拷贝与浅拷贝
+
+- **赋值**：`b = a` 只是新增引用，两个名字指向同一个对象，改一个另一个也会变。
+- **浅拷贝**：`copy.copy(a)`、`a.copy()` 或 `a[:]`，创建新对象，但内部嵌套的可变对象仍然共享。
+- **深拷贝**：`copy.deepcopy(a)`，递归复制所有层级的对象，两个对象完全独立。
+
+```python
+import copy
+
+a = [[1, 2], [3]]
+b = copy.copy(a)
+c = copy.deepcopy(a)
+
+a[0].append(9)
+print(b)   # [[1, 2, 9], [3]]：内层列表仍共享
+print(c)   # [[1, 2], [3]]：内层列表也复制了
+```
+
+### `__eq__` 与 `__hash__`
+
+- 默认 `==` 比较两个对象是否是同一个对象（等价于 `is`）；重写 `__eq__` 后按业务字段比较。
+- 重写 `__eq__` 会同时把 `__hash__` 置为 `None`，对象变为不可哈希，不能放进 `set` 或作为 `dict` 的键；需要可哈希时要同时重写 `__hash__`。
+- 相等的对象必须有相同的哈希值：参与 `__eq__` 的字段也要参与 `__hash__`；对象作为字典键或集合元素后，不要修改这些字段。
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __eq__(self, other):
+        return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self):
+        return hash((self.x, self.y))
+```
 
 ### 枚举类
 
