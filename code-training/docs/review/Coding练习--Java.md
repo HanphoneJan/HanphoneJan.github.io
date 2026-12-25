@@ -23,7 +23,7 @@ Java 源码先由 `javac` 编译成**字节码**（`.class` 文件），再由 J
 
 | 事情 | C | Java |
 |---|---|---|
-| 内存 | `malloc/free` 手动管理 | 对象在堆上分配，GC（Garbage Collection，垃圾回收）回收，没有 `free` |
+| 内存 | `malloc/free` 手动管理 | 对象在堆上分配，由垃圾回收（Garbage Collection，GC）回收，没有 `free` |
 | 数组越界 | 未定义行为，可能读到别的变量 | 抛 `ArrayIndexOutOfBoundsException`，程序当场停 |
 | 指针 | 有地址、能做指针运算 | 只有**引用**，不能加减，也不能转成整数 |
 | 字符串 | `char*` + `'\0'` | `String` 对象，不可变，带长度 |

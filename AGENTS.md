@@ -755,7 +755,9 @@ GFM 表格（markdown-it 14 的 `table` 规则）在表体里**只认空行和�
 `LIS（Longest Increasing Subsequence，最长递增子序列）`；中文名已经在前面时
 写成 `动态规划（Dynamic Programming，DP）`，缩写已在括号里时写成
 `（BFS，全称 Breadth-First Search，广度优先搜索）`。只解释首次出现，
-后文直接用缩写。
+后文直接用缩写。`docs/` 主文档按**目录**计算首次出现：同一缩写在一个目录里
+只在第一处展开，后文直接用缩写；`GC` 的标准写法是
+`垃圾回收（Garbage Collection，GC）`。
 
 - **词表与检查在** `scripts/abbr-glossary.mjs` + `scripts/check-abbr.mjs`
   （`pnpm test:abbr`，400 篇全过才绿）。新增常见缩写时只改词表，检查脚本会

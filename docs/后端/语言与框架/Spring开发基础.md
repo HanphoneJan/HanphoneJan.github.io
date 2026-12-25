@@ -14,6 +14,37 @@ sidebar_position: 3
 传统 Spring 开发需要大量 XML 配置或 Java 注解，需手动管理 Maven 或 Gradle 依赖。通常打包为 WAR 文件，部署到外部应用服务器。**Spring Boot**通过自动配置（如 `@SpringBootApplication`注解）和 `application.properties`/`application.yml`文件简化配置。支持内嵌服务器（如 Tomcat、Jetty），可直接打包为可执行 JAR 文件，通过 `java -jar`命令独立运行，无需额外服务器配置。
 ![SpringBoot的组成部分](https://hanphone.top/gh/HanphoneJan/public-pictures/spring/SpringBoot的组成部分.webp)
 
+## IoC 与依赖注入
+
+收款服务 `OrderService` 需要使用 `PayClient`。如果它在内部直接 `new PayClient()`，那么依赖用哪个实现、测试时怎么替换，都由 `OrderService` 自己决定。依赖注入把这件事移到类外面：`OrderService` 只在构造器里声明需要一个 `PayClient`，真正创建实例并把它传进来的是 Spring。Spring 启动时统一创建和管理这些对象，负责这件事的运行体就是容器，被它管理的对象通常叫 Bean。
+
+```java
+// 自己创建依赖：换实现或写测试都得改这个类
+class OrderService {
+    private final PayClient payClient = new PayClient();
+}
+
+// 由外部传入依赖：OrderService 只声明自己需要什么
+@Service
+class OrderService {
+    private final PayClient payClient;
+
+    OrderService(PayClient payClient) {
+        this.payClient = payClient;
+    }
+}
+```
+
+对象的创建权原来在业务代码手里，现在交给容器，这就是 IoC（Inversion of Control，控制反转）。容器通过「从外部把依赖传进来」完成这件事，具体手段叫 DI（Dependency Injection，依赖注入）。两者一个是目的，一个是手段。DIP（Dependency Inversion Principle，依赖倒置原则）讨论的是另一层：依赖应该面向抽象，不直接依赖具体实现。比如把依赖声明成接口而不是某个实现类才方便替换，但由谁创建这个依赖，DIP 本身并不规定。
+
+依赖由外部传入，可以落在三个位置。这三种写法的区别，在于依赖什么时候进入对象，以及对象创建完成时是否已经完整。
+
+**构造器注入**把依赖当成创建对象的前提。Spring 调用 `OrderService(PayClient)` 之前必须先准备好一个 `PayClient`，所以构造器一返回，对象就是完整的。依赖可以声明为 `final`，看构造器就知道这个类需要什么；测试时也不用启动容器，直接 `new OrderService(fakePayClient)` 就能换掉依赖。一个类只有一个构造器时，Spring 4.3 以后会自动用它来注入，不需要写 `@Autowired`。这也是日常开发推荐构造器注入的原因。
+
+**字段注入**先把对象创建出来，再由 Spring 通过反射写入私有字段。字段赋值发生在构造器执行之后，在这之前对象并不完整。依赖也不出现在构造器签名里，外部看这个类发现不了它，脱离容器直接 `new` 出来就用不了。字段注入不推荐，主要就是因为依赖被藏了起来，不借助容器很难替换和测试。
+
+**Setter 注入**在对象创建之后调用 setter 传入依赖，适合依赖可以更换、可以为空，或者要等对象创建后再确定的场景。它需要 setter 方法；构造器注入和字段注入都不需要。
+
 ## SpringMVC
 
 **SpringMVC** 是 Spring 框架下基于模型视图控制器的 Web 框架。分别指定每个依赖项。必需 XML 配置。
@@ -114,7 +145,7 @@ SpringMVC 框架提供了很多的 View 视图类型的支持，包括：jstlVie
 
 Lombok 是一个 Java 库，能自动插入编辑器并构建工具，简化 Java 开发。通过添加注解的方式，不需要为类编写 getter 或 eques 方法。
 可以大幅简化 POJO 类的编写，例如实体类、DTO 等。
-在 Spring 框架中，当使用依赖注入（如 `@Autowired`）时，通常需要类具有 setter 方法。`@Setter`注解可以自动生成这些方法
+在 Spring 框架中，使用依赖注入（如 `@Autowired`）不要求类必须有 setter 方法：构造器注入和字段注入都不需要，只有 setter 注入才需要。构造器注入也不要求字段有 setter。
 `@Getter`注解为类中的所有字段自动生成 `getter`方法（获取字段值的方法）。
 `@Data`注解是一个组合注解，包含了 `@Getter`、`@Setter`、`@ToString`、`@EqualsAndHashCode`、`@RequiredArgsConstructor`的功能。
 但是有可能导致编译错误，建议使用最新版。
