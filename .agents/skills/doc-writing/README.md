@@ -70,6 +70,13 @@ doc-writing/
 |---|---|---|
 | `reference/` | 本仓库 `docs/项目/数据分析平台/`：日志系统架构、权限设计与权限矩阵；`docs/项目/图像检索系统/`：核心系统设计（均经作者认可其文体，范文节选见 `exemplars/reference/`） | 架构说明、设计文档、运维记录 |
 | `reasoning/` | [Vonng/ddia](https://github.com/Vonng/ddia) 「人为错误」（23.9k star，CC BY 4.0）；[ruanyf/es6tutorial](https://github.com/ruanyf/es6tutorial) 「let」（21.4k star，CC BY-NC 4.0） | 需要讲机制、取舍、事实密度 |
-| `tutorial/` | [JavaGuide](https://github.com/Snailclimb/JavaGuide) 五篇节选（Apache-2.0） | 教程、面试向内容 |
+| `tutorial/` | [JavaGuide](https://github.com/Snailclimb/JavaGuide) 12 篇节选（Apache-2.0）：01–05 看句段声线，06–12 看完整文章结构（H2/H3、表格、列表、代码、图） | 教程、面试向内容 |
+
+写教程/计算机基础这类「知识梳理」时，除了学声线，还要满足结构要求：
+
+- **系统完整**：覆盖清单（旧稿章节+主题）逐项落点，不为了短删主题、删表、删图、删实验；
+- **层级**：H2 下按内容拆 H3；编号+名词短语标题是默认，问句只偶尔用，不能全篇问句；
+- **分段分点**：自然段 2~4 句、约 300 字以内；条件/步骤/排查用列表，参数/版本/选型/对照用表格，机制用短段落；
+- **图**：结构、分层、时序用正文 `text` 围栏图或 draw.io；旧稿已有且正确的图保留。
 
 换风格就换范文组，提示词不用改。为什么这样分组、以及「范文对了声音仍然不对」的那次失败，见 `references/why-exemplars.md`。

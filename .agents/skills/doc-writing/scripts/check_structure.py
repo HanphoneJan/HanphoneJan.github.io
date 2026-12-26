@@ -11,6 +11,9 @@
 - **首段没定性**：标题是「Nacos：……」这种「名词：作用」的形态，正文第一段
   却直接讲它提供什么功能，没有一句「它是一个独立进程 / 一个库 / 一个驱动 /
   一张表加两个任务」。读者读完不知道把它摆到架构图的哪里。
+- **长段落**：单个自然段超过 320 字，扫读困难；拆段或改成列表/表格。
+- **标题全问句**：整篇二级标题 ≥3 个且全部以问号结尾，说明把范文的句式当成了模板，
+  应该混合名词短语标题与必要的问句。
 
 用法：
 
@@ -101,11 +104,22 @@ def paragraphs(body: str) -> list[str]:
     return [p.strip() for p in kept if p.strip()]
 
 
+LONG_PARA_CHARS = 320
+
+
 def check_file(path: Path) -> list[str]:
     text = path.read_text("utf-8")
     finds: list[str] = []
+    h2_titles: list[str] = []
     for number, title, body in split_sections(text):
+        h2_titles.append(title)
         paras = paragraphs(body)
+        for para in paras:
+            compact = re.sub(r"\s+", "", para)
+            if len(compact) > LONG_PARA_CHARS:
+                finds.append(
+                    f"{path}:{number}  长段落  {title}（{len(compact)} 字，超过 {LONG_PARA_CHARS} 字）"
+                )
         if len(paras) >= 4 and not STRUCT_RE.search(body):
             finds.append(
                 f"{path}:{number}  散文墙  {title}（{len(paras)} 段，无小标题/列表/表格/图）"
@@ -127,6 +141,10 @@ def check_file(path: Path) -> list[str]:
             finds.append(
                 f"{path}:{number}  首段没定性  {title}（第一段没出现「{term} 是……」）"
             )
+    if len(h2_titles) >= 3 and all(t.rstrip().endswith(("？", "?")) for t in h2_titles):
+        finds.append(
+            f"{path}:1  标题全问句  {len(h2_titles)} 个二级标题全部以问号结尾；问句只在确需提问时用"
+        )
     return finds
 
 

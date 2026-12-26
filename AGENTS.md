@@ -23,7 +23,7 @@ the separate site `hanphone.cn`.** GitHub Stars / 开源项目展示已经迁到
 ```bash
 pnpm install          # Install dependencies (Node 24 + pnpm 11/12)
 pnpm start            # Dev server on port 3001（vuepress dev .）
-pnpm build            # Production build -> .vuepress/dist（带 flock，单实例串行）
+pnpm build            # Production build -> .vuepress/dist（flock + 内存预检 + cgroup 上限）
 pnpm serve            # Preview the build on port 3000
 pnpm typecheck        # tsc --noEmit（只检查 src/，strict 关，与迁移前一致）
 pnpm check:c          # 《Coding练习--C》的全部 C 代码块编译 + 带 main 的块运行
@@ -52,10 +52,23 @@ pnpm test:judge      # judgeId 归一化契约
 > **环境版本必须对齐**：本地与 CI 均使用 **Node 24 + pnpm 11**（见 `.github/workflows/`）。
 > 改动 CI 或依赖时确保两者一致，否则 `pnpm install --frozen-lockfile` 在 CI 上会失败。
 >
-> **不要并行跑多个 `pnpm build`**：构建峰值 4–6GB，两三个并发会压满 15GB 内存，
-> 内核可能先杀 `gnome-shell`。`pnpm build` 已用 `scripts/build.sh` + `flock` 串行，
-> 但后台 agent 仍应只跑 `check:docs` / `check:runbar`；
-> 完整构建由主会话在最后跑一次。
+> **不要并行跑多个 `pnpm build`**：单次构建约 5.5GB，叠加常驻进程仍可能压满
+> 15GB 内存。`pnpm build`（`scripts/build.sh`）现在有三层护栏：`flock` 串行；
+> `MemAvailable` 预检（低于 7936MB 直接拒绝并列出占用大户）；本机用 user
+> systemd scope 加 `MemoryMax`（默认 6400MB，可用 `BUILD_MEMORY_MAX_MB` 调）
+> 与 `MemorySwapMax=0`，超限只杀构建进程，不会拖死桌面（CI 的 `CI=true`
+> 自动回退为普通构建）。
+>
+> 实际内存降低来自三处（改构建参数时别拆掉）：
+> - `.vuepress/plugins/build-memory.ts` 把 client / SSR 两份 Vite 构建串行化，
+>   并在构建间与运行期周期 GC，构建日志会打印 `[build-memory]` RSS/峰值；
+> - `patches/@vitejs__plugin-vue@6.0.10.patch` 在每次构建结束清空 plugin-vue
+>   模块级 SFC descriptor 缓存 —— 不清时 1439 页渲染阶段会顶爆 4GB 堆；
+> - `scripts/build.sh` 默认 `NODE_OPTIONS=--expose-gc --max-old-space-size=3072 --max-semi-space-size=32`。
+>
+> 后台 agent 仍应只跑 `check:docs` / `check:runbar`；完整构建由主会话在最后跑一次。
+> 不要绕过 `pnpm build` 直接跑 `vuepress build`；升级 `@vitejs/plugin-vue`
+> 时要重新验证 patch 是否还能应用、cache 清理是否仍生效。
 
 ## Architecture (VuePress)
 
@@ -235,6 +248,10 @@ React root 里：
   `multiprocessing` 默认 start method 3.14 起 POSIX `forkserver`（macOS 仍 `spawn`）；
   free-threaded 3.13 实验性、3.14 起官方支持；`os.process_cpu_count()` 3.13+）。
   不要把某一次实测当永久常量；21+/22+ 等新特性在文中标注最低版本。
+  写/改这两套文档时，先读 `.agents/skills/doc-writing/exemplars/tutorial/`（12 篇 JavaGuide 范文）
+  并 `pnpm javaguide:fetch <topic>` 抓同主题参考（落在 `.javaguide-refs/`，已 gitignore，不入库）；
+  保留旧稿的章节覆盖、表格、列表、结构图与实验，不要把知识梳理写成通篇问句标题的散文墙；
+  参考篇目和官方核对源在 `scripts/javaguide-topics.mjs`。
 
 ### 练习模式（全部带 Python 实现的题解）
 

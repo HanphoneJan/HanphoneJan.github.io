@@ -52,5 +52,8 @@ superpowers
 # OpenChamber 的会话产物（截图、工作区元数据），不进 git
 .openchamber/
 
+# JavaGuide 参考抓取物（javaguide:fetch 落盘，写作参考用，不进 git）
+.javaguide-refs/
+
 # 文档重写草稿（doc-writing skill 的 staging）
 .doc-drafts/
