@@ -1,0 +1,20 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 2d180a68b8c909f207080161b807ff9d34e4283e..e5daff94f0702992fbfb282f465c7963c1fdf6dd 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -1729,6 +1729,15 @@ function vuePlugin(rawOptions = {}) {
+ 		configureServer(server) {
+ 			options.value.devServer = server;
+ 		},
++		// hanphone patch: production build 结束后清掉 SFC descriptor 缓存。
++		// plugin-vue 用模块级 Map 缓存每个 .vue/.md 的 descriptor（含源码与 AST），
++		// 在 VuePress 同一进程里连续跑 client + SSR 构建再渲染 1400+ 页时不会释放，
++		// 实测可占 2GB+ JS 堆，最终在页面渲染阶段 OOM。
++		closeBundle() {
++			cache.clear();
++			hmrCache.clear();
++			prevCache.clear();
++		},
+ 		buildStart() {
+ 			const compiler = options.value.compiler = options.value.compiler || resolveCompiler(options.value.root);
+ 			if (compiler.invalidateTypeCache) options.value.devServer?.watcher.on("unlink", (file) => {

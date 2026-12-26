@@ -12,6 +12,10 @@ import { taxonomyPlugin } from './plugins/taxonomy.js'
 import { pageUpdatedPlugin } from './plugins/page-updated.js'
 import { offlinePackagePlugin } from './plugins/offline-package.js'
 import {
+  buildMemoryPlugin,
+  serializeViteBuildsPlugin,
+} from './plugins/build-memory.js'
+import {
   searchDevWorkerMiddleware,
   searchIndexPlugin,
 } from './plugins/search-index.js'
@@ -108,7 +112,9 @@ export default defineUserConfig({
 
   bundler: viteBundler({
     viteOptions: {
-      plugins: [searchDevWorkerMiddleware()],
+      // 客户端 + SSR 两份 Vite 构建默认并发；这个插件把编译阶段串行化，
+      // 让构建内存峰值从「两份之和」降到「较大的一份」。见 plugins/build-memory.ts。
+      plugins: [serializeViteBuildsPlugin(), searchDevWorkerMiddleware()],
       // Vite 8 的 oxc 默认保留 JSX，交给框架插件处理；站点里没有
       // @vitejs/plugin-react，这里显式打开 React 17+ 的 automatic runtime。
       oxc: {
@@ -203,6 +209,8 @@ export default defineUserConfig({
     // 否则离线清单收集 assets 时看不到它（shared 脚本板块会漏搜索索引）
     searchIndexPlugin,
     offlinePackagePlugin,
+    // 放最后：onGenerated 时打印整次构建的 RSS 峰值，供校准内存预算
+    buildMemoryPlugin,
   ],
 
   shouldPrefetch: false,

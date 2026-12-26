@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@vitejs/plugin-vue@6.0.10': fb603c193b207242c2eec0d88ee857e92a03820f2fe6cd21cbe96baa620efc69
+
 importers:
 
   .:
@@ -6567,7 +6570,7 @@ snapshots:
 
   '@ungap/structured-clone@1.3.0': {}
 
-  '@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(vue@3.5.44(typescript@5.6.3))':
+  '@vitejs/plugin-vue@6.0.10(patch_hash=fb603c193b207242c2eec0d88ee857e92a03820f2fe6cd21cbe96baa620efc69)(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(vue@3.5.44(typescript@5.6.3))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
       vite: 8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2)
@@ -6715,7 +6718,7 @@ snapshots:
 
   '@vuepress/bundler-vite@2.0.0-rc.31(@types/node@25.6.0)(@vue/compiler-sfc@3.5.44)(esbuild@0.27.7)(jiti@1.21.7)(rollup@4.63.1)(sass-embedded@1.106.0)(sass@1.106.0)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.6.3)(webpack@5.105.1(esbuild@0.27.7))':
     dependencies:
-      '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(vue@3.5.44(typescript@5.6.3))
+      '@vitejs/plugin-vue': 6.0.10(patch_hash=fb603c193b207242c2eec0d88ee857e92a03820f2fe6cd21cbe96baa620efc69)(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(vue@3.5.44(typescript@5.6.3))
       '@vuepress/bundlerutils': 2.0.0-rc.31(@vue/compiler-sfc@3.5.44)(esbuild@0.27.7)(rolldown@1.2.15)(rollup@4.63.1)(supports-color@8.1.1)(typescript@5.6.3)(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(webpack@5.105.1(esbuild@0.27.7))
       '@vuepress/client': 2.0.0-rc.31(@vue/compiler-sfc@3.5.44)(esbuild@0.27.7)(rolldown@1.2.15)(rollup@4.63.1)(typescript@5.6.3)(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(webpack@5.105.1(esbuild@0.27.7))
       '@vuepress/core': 2.0.0-rc.31(@vue/compiler-sfc@3.5.44)(esbuild@0.27.7)(rolldown@1.2.15)(rollup@4.63.1)(supports-color@8.1.1)(typescript@5.6.3)(vite@8.3.5(@types/node@25.6.0)(esbuild@0.27.7)(jiti@1.21.7)(sass-embedded@1.106.0)(sass@1.106.0)(terser@5.51.2))(webpack@5.105.1(esbuild@0.27.7))
