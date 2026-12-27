@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="python-db-connection-pool" name="python-db-connection-pool">
+    <mxGraphModel dx="700" dy="440" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="pool_client" value="Python 进程" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="24" width="320" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_server" value="PostgreSQL 服务端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="440" y="24" width="240" height="380" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pool_request" value="业务请求 / Session" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="55" y="72" width="250" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pool_engine" value="Engine / Pool" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="55" y="192" width="250" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_conn1" value="连接 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="67" y="246" width="68" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_conn2" value="连接 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="147" y="246" width="68" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_conn3" value="连接 3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="227" y="246" width="68" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pool_edge_get" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="120" as="sourcePoint"/>
+            <mxPoint x="90" y="192" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pool_label_get" value="获取连接" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="98" y="143" width="64" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_edge_return" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="192" as="sourcePoint"/>
+            <mxPoint x="260" y="120" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pool_label_return" value="归还连接" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="143" width="64" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pool_backend" value="后端会话&lt;br&gt;与连接对应" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="462" y="206" width="196" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_limit" value="连接数受&lt;br&gt;max_connections 限制" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="462" y="324" width="196" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pool_edge_send" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="258" as="sourcePoint"/>
+            <mxPoint x="462" y="258" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pool_label_send" value="发送 SQL" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="342" y="226" width="92" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_edge_result" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="462" y="282" as="sourcePoint"/>
+            <mxPoint x="305" y="282" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pool_label_result" value="返回结果集" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="342" y="292" width="96" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -77,18 +77,7 @@ InnoDB 内部事务提交时，redo log 与 binlog 需要一致：否则主库�
 
 复制链路按角色分三条线程：
 
-```text
-主库 source
-  ┌────────────────────────────┐
-  │ 事务提交 → 写 binlog        │
-  │ binlog dump 线程读 binlog ──┼── 发送 binlog 事件 ──▶ 从库
-  └────────────────────────────┘
-                                      ┌────────────────────────────┐
-                                      │ I/O 线程接收并写 relay log  │
-                                      │ SQL 线程读 relay log 回放   │
-                                      │ 数据变更 + 更新位点          │
-                                      └────────────────────────────┘
-```
+![MySQL 主从复制流程：主库事务提交写 binlog，binlog dump 线程发送事件，从库 I/O 线程写入 relay log，SQL 线程回放并更新位点](/diagrams/mysql-replication-flow.png)
 
 - **binlog dump 线程**（主库）：每个从库连接对应一个，读 binlog 并从上次确认的位置继续发送。
 - **I/O 线程**（从库）：连接主库拉取 binlog，写入本地的 relay log。

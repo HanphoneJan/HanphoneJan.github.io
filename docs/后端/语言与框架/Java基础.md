@@ -449,18 +449,7 @@ new Child();
 
 输出顺序：
 
-```text
-Parent static field
-Parent static block
-Child static field
-Child static block
-Parent instance field
-Parent instance block
-Parent constructor
-Child instance field
-Child instance block
-Child constructor
-```
+![Child 创建时的阶段顺序：类初始化先于实例初始化，父类先于子类，实例字段和实例块先于构造器](/diagrams/java-class-init-order.png)
 
 记住三条：父类先于子类、静态先于实例、实例初始化块先于构造器体；`super()` 执行完父类构造器之后，才轮到子类的实例字段初始化。
 
@@ -994,15 +983,7 @@ int head = queue.poll(); // 1
 
 ### 9.1 异常体系与分类
 
-```text
-Object
-└─ Throwable
-   ├─ Error                 JVM 级错误：OutOfMemoryError、StackOverflowError
-   └─ Exception
-      ├─ RuntimeException   非受检：NullPointerException、IllegalArgumentException
-      │  └─ ...
-      └─ 其他 Exception       受检：IOException、SQLException
-```
+![Throwable 异常层次：Error 与 RuntimeException 为非受检，其他 Exception 为受检](/diagrams/java-throwable-hierarchy.png)
 
 - **受检异常**：`Throwable` 的子类中，除去 `Error` 和 `RuntimeException` 及其子类；编译器强制调用方捕获或声明；
 - **非受检异常**：`RuntimeException` 及其子类（以及 `Error`）；编译器不强制处理；

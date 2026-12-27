@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="sentinel-slot-chain" name="sentinel-slot-chain">
+    <mxGraphModel dx="700" dy="570" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="570" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="ssc-entry" value="SphU.entry 依次调用" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="10" width="440" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-entry-arrow" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="32" as="sourcePoint"/>
+            <mxPoint x="350" y="46" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="ssc-slot1" value="&lt;b&gt;NodeSelectorSlot&lt;/b&gt;&lt;br&gt;按 context 构建调用树" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="46" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot2" value="&lt;b&gt;ClusterBuilderSlot&lt;/b&gt;&lt;br&gt;维护 ClusterNode 与 OriginNode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="104" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot3" value="&lt;b&gt;LogSlot&lt;/b&gt;&lt;br&gt;记录被拒绝的异常" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="162" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot4" value="&lt;b&gt;StatisticSlot&lt;/b&gt;&lt;br&gt;统计通过数、RT、并发线程、拒绝数与异常数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="220" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot5" value="&lt;b&gt;AuthoritySlot&lt;/b&gt;&lt;br&gt;校验来源黑白名单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="278" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot6" value="&lt;b&gt;SystemSlot&lt;/b&gt;&lt;br&gt;检查系统自适应保护指标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="336" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot7" value="&lt;b&gt;FlowSlot&lt;/b&gt;&lt;br&gt;检查流控规则" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="394" width="440" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-slot8" value="&lt;b&gt;DegradeSlot&lt;/b&gt;&lt;br&gt;检查熔断规则" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="130" y="452" width="440" height="46" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ssc-a1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="92" as="sourcePoint"/>
+            <mxPoint x="350" y="104" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="150" as="sourcePoint"/>
+            <mxPoint x="350" y="162" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="208" as="sourcePoint"/>
+            <mxPoint x="350" y="220" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a4" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="266" as="sourcePoint"/>
+            <mxPoint x="350" y="278" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="324" as="sourcePoint"/>
+            <mxPoint x="350" y="336" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a6" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="382" as="sourcePoint"/>
+            <mxPoint x="350" y="394" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssc-a7" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="440" as="sourcePoint"/>
+            <mxPoint x="350" y="452" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="ssc-pass" value="全部通过 → 执行被保护的业务逻辑" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="506" width="440" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssc-legend" value="蓝 = 统计与上下文构建 · 灰 = 规则检查（不通过抛 BlockException）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="16" y="536" width="668" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

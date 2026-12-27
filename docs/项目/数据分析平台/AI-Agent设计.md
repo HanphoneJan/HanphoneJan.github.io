@@ -18,52 +18,7 @@ description: 数据分析 AI Agent 平台的架构设计，涵盖 Supervisor、Q
 
 ## 2. 架构总览
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                           Supervisor                                │
-│  (server/app/modules/agent/base.py)                                 │
-│  Tool-Calling 循环 | 上下文压缩 | Token 预算 | 危险工具确认          │
-│  意图识别 (10 类) | 路由分流 | FSM 观测状态                          │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │ Tool-Calling        │ Tool-Calling        │ Tool-Calling
-        v                     v                     v
-┌──────────────┐   ┌─────────────────┐   ┌─────────────────┐
-│  QueryAgent  │   │  AnalystAgent   │   │   ReportAgent   │
-│  query_data  │   │ analyze_anomaly │   │ generate_report │
-│  NL2SQL →    │   │ 归因分析         │   │ Plan→Execute→   │
-│  PostgreSQL  │   │ 单/多维贡献度    │   │ Assemble        │
-└──────────────┘   └─────────────────┘   └─────────────────┘
-        │                     │                     │
-        v                     v                     v
-┌─────────────────────────────────────────────────────────────────────┐
-│  数据层                                                              │
-│  PostgreSQL (55 表) | DataCenter API | MetricSemanticsService       │
-└─────────────────────────────────────────────────────────────────────┘
-┌─────────────────────────────────────────────────────────────────────┐
-│  基础设施层                                                          │
-│  ToolRegistry | SemanticLayer | DatacenterClientPool | MemoryManager│
-│  ContextCompactor | TraceWriter | Langfuse | Prompt Assembler       │
-│  PostgresIntentTranslator | IntentGenerator | CorrectorChain        │
-└─────────────────────────────────────────────────────────────────────┘
-
-独立运行（Worker）
-┌─────────────────────────────────────────────────────────────────────┐
-│  WatcherDetector                     ReportWorker                   │
-│  (server/worker/runners/watcher.py)  (server/worker/runners/        │
-│  阈值检测 | 变化量检测               report.py)                     │
-│  Agent 驱动检测 | 通知链路           定时订阅 → 报告生成 → 推送      │
-│  └→ 触发告警报告                     └→ 公众号/邮件                  │
-└─────────────────────────────────────────────────────────────────────┘
-
-外部暴露
-┌─────────────────────────────────────────────────────────────────────┐
-│  MCP Server (SSE/stdio)                                             │
-│  (server/mcp_server/)                                               │
-│  Registry Tools + Legacy Tools | JWT/API Key/Static Token 认证       │
-└─────────────────────────────────────────────────────────────────────┘
-```
+![Supervisor 架构总览：Supervisor 以工具调用编排 QueryAgent、AnalystAgent、ReportAgent，下接数据层与基础设施层，并列出独立 Worker 与 MCP Server 暴露面](/diagrams/ai-agent-supervisor-architecture.png)
 
 ### 2.1 Agent 交互矩阵
 
@@ -76,30 +31,7 @@ description: 数据分析 AI Agent 平台的架构设计，涵盖 Supervisor、Q
 
 ### 2.2 Report Agent 与其他 Agent 的交互（详图）
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                       ReportAgent                                   │
-│                                                                     │
-│  ReportPlanner ←── LLM (agent_type="report")                       │
-│       │                                                             │
-│       ▼                                                             │
-│  ReportExecutor ──── QueryAgent.run()                              │
-│       │                  │                                          │
-│       │                  ├─ dashboard_metric → MetricSemanticsService│
-│       │                  ├─ sql → PostgresIntentTranslator → PG     │
-│       │                  ├─ login_detail/order_detail → DC API      │
-│       │                  └─ table_query → DC /free-query            │
-│       │                                                             │
-│       ▼                                                             │
-│  ReportAssembler ──── LLM (agent_type="report")                    │
-│       │                  │                                          │
-│       │                  ├─ 跨步骤综合洞察                          │
-│       │                  ├─ LLM 摘要生成                            │
-│       │                  └─ ECharts 图表渲染                        │
-│       ▼                                                             │
-│  Report {html_content, sections, insights}                         │
-└─────────────────────────────────────────────────────────────────────┘
-```
+![ReportAgent 内部交互：ReportPlanner 借助大模型生成计划，ReportExecutor 调用 QueryAgent 查询四类数据源，ReportAssembler 借助大模型组装报告](/diagrams/ai-agent-report-architecture.png)
 
 ---
 
@@ -292,37 +224,7 @@ ctx.intent == "report"   → ReportAgent.run(ctx)
 
 #### 3.3.2 查询五阶段流水线
 
-```
-用户输入 (自然语言)
-    │
-    ▼
-阶段 1: 查询模式分类 (_classify_query_mode)
-    - table_query / order_detail / login_detail
-    - dashboard_metric (语义层指标匹配)
-    - sql (兜底模式)
-    │
-    ▼
-阶段 2: SQL 生成（仅 sql 模式）
-    - IntentGenerator.build_prompt() → LLM 生成 Intent JSON
-    - CorrectorChain 校验修正
-    - PostgresIntentTranslator.translate() → 标准 PostgreSQL SQL
-    - 并行投票: AdvancedVoter (n=3 candidates)
-    │
-    ▼
-阶段 3: 执行
-    - DC API: DatacenterClientPool (free_query / aggregate / metrics)
-    - 本地 SQL: validate_sql + _execute_sql_with_count (PostgreSQL)
-    - 多项目并行: asyncio.gather
-    │
-    ▼
-阶段 4: 结果归一化
-    - _merge_cross_project_rows()
-    - _apply_result_policy() (截断/预览策略)
-    - _make_json_serializable()
-    │
-    ▼
-响应文本 + query_result (结构化数据)
-```
+![QueryAgent 查询五阶段流水线：查询模式分类、SQL 模式下的 Intent 生成与翻译、执行、结果归一化和响应输出](/diagrams/ai-agent-query-orchestration.png)
 
 #### 3.3.3 查询模式分类
 
@@ -441,21 +343,7 @@ QueryAgent 数据获取路径
 
 #### 3.5.1 三段式执行流程
 
-```
-规划 (Plan) -> _create_plan() -> ReportPlanner
-    │
-    ▼
-执行 (Execute) -> _execute_plan() / _execute_plan_stream() -> ReportExecutor
-    │                                                           │
-    │                                                    ┌──────┴──────┐
-    │                                                    │ QueryAgent  │
-    │                                                    │ .run()      │
-    │                                                    │ (NL2SQL →   │
-    │                                                    │  PG / DC)   │
-    │                                                    └─────────────┘
-    ▼
-组装 (Assemble) -> _assemble_report() -> ReportAssembler
-```
+![ReportAgent 三段式执行流程：Plan 规划、Execute 执行并调用 QueryAgent、Assemble 组装报告](/diagrams/ai-agent-report-plan-execute.png)
 
 - 支持依赖解析：`depends_on` 声明步骤间依赖，按拓扑排序分批执行
 - 并发控制：默认 `max_concurrency=3`，防止连接池耗尽
@@ -521,45 +409,7 @@ QueryAgent 数据获取路径
 
 ### 3.6 ReportAgent 的数据源（完整链路）
 
-```
-触发入口
-├── 手动 API: POST /v1/reports/generate
-│   └── ReportGenerator.generate_report_from_description()
-├── 定时订阅: ReportWorker (APScheduler)
-│   └── _list_active_subscriptions() → _generate_and_push_report()
-└── 告警触发: WatcherDetector.detect_all()
-    └── dispatch_alert_report_task() → generate_alert_report()
-
-        ┌─── 三条路径汇聚 ───┐
-        ▼                    ▼
-ReportExecutionService.generate_and_persist()
-        │
-        ▼
-ReportGenerator.generate_report_from_description()
-        │
-        ▼
-ReportAgent.generate_report()
-        │
-        ├── 1. ReportPlanner.create_plan()     [LLM]
-        │       └── LLM 生成 analysis_steps[]
-        │
-        ├── 2. ReportExecutor.execute_step()   [逐步骤]
-        │       └── QueryAgent.run()
-        │           ├── sql → PostgreSQL
-        │           ├── dashboard_metric → DC aggregate
-        │           ├── login_detail/order_detail → DC
-        │           └── table_query → DC free_query
-        │
-        └── 3. ReportAssembler.assemble()      [LLM + 模板]
-                ├── _generate_insights()       [LLM 跨步骤洞察]
-                ├── _assemble_sections()        [代码 + ECharts]
-                └── _build_html()               [HTML 模板]
-
-持久化与推送
-├── PostgreSQL: report_instances 表
-├── 文件: /exports/reports/{report_id}.html
-└── 推送: AlertNotifier (微信 webhook / 邮件)
-```
+![报告触发的三条入口（手动接口、定时订阅、告警触发）汇聚到 ReportExecutionService，经 ReportAgent 三步生成后持久化并推送](/diagrams/ai-agent-report-triggers.png)
 
 ### 3.7 WatcherDetector
 

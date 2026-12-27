@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="monolith-vs-microservices" name="monolith-vs-microservices">
+    <mxGraphModel dx="700" dy="516" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="516" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="mm_panel_mono" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="16" y="16" width="668" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_title_mono" value="单体：一个进程、函数调用、一个本地事务" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="32" y="24" width="360" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_client" value="客户端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="26" y="88" width="92" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_process" value="单体进程（一个部署单元）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;strokeWidth=1.2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="200" y="58" width="300" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_mod_order" value="订单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="218" y="94" width="60" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_mod_pay" value="支付" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="286" y="94" width="60" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_mod_stock" value="库存" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="354" y="94" width="60" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_mod_user" value="用户" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="422" y="94" width="60" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_inner_label" value="函数调用 · 共享内存" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="210" y="138" width="280" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_db_mono" value="同一个数据库" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="550" y="88" width="120" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_e_send" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="118" y="110" as="sourcePoint"/>
+            <mxPoint x="200" y="110" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_send" value="发送请求" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="127" y="82" width="64" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_e_rw" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="110" as="sourcePoint"/>
+            <mxPoint x="550" y="110" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_rw" value="读写" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="82" width="36" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_panel_ms" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="16" y="202" width="668" height="298" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_title_ms" value="微服务：各自进程、各自数据库，服务间走网络" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="32" y="210" width="420" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_client_ms" value="客户端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="32" y="304" width="92" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_gateway" value="API 网关" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="200" y="248" width="112" height="164" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_svc_order" value="订单服务" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="396" y="248" width="110" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_svc_stock" value="库存服务" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="396" y="308" width="110" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_svc_pay" value="支付服务" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="396" y="368" width="110" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_db_order" value="订单库" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="550" y="248" width="118" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_db_stock" value="库存库" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="550" y="308" width="118" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_db_pay" value="支付库" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="550" y="368" width="118" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_e_client_gw" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124" y="326" as="sourcePoint"/>
+            <mxPoint x="200" y="326" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_client_gw" value="发送请求" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="298" width="64" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_e_gw_order" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="312" y="270" as="sourcePoint"/>
+            <mxPoint x="396" y="270" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_gw_order" value="调用订单" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="322" y="244" width="64" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_e_gw_stock" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="312" y="330" as="sourcePoint"/>
+            <mxPoint x="396" y="330" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_gw_stock" value="扣减库存" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="322" y="304" width="64" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_e_gw_pay" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="312" y="390" as="sourcePoint"/>
+            <mxPoint x="396" y="390" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_gw_pay" value="发起支付" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="322" y="364" width="64" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_e_order_db" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="506" y="270" as="sourcePoint"/>
+            <mxPoint x="550" y="270" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_order_db" value="读写" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="244" width="36" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_e_stock_db" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="506" y="330" as="sourcePoint"/>
+            <mxPoint x="550" y="330" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_stock_db" value="读写" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="304" width="36" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_e_pay_db" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="506" y="390" as="sourcePoint"/>
+            <mxPoint x="550" y="390" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mm_l_pay_db" value="读写" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;whiteSpace=nowrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="510" y="364" width="36" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mm_infra_label" value="服务治理基础设施（旁路）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="330" y="420" width="200" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_infra_reg" value="注册中心" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="180" y="444" width="115" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_infra_cfg" value="配置中心" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="301" y="444" width="115" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_infra_trace" value="链路追踪" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="422" y="444" width="115" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="mm_infra_mq" value="消息队列" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="543" y="444" width="115" height="38" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

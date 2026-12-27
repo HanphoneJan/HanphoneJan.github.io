@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="nacos-register-subscribe-sequence" name="nacos-register-subscribe-sequence">
+    <mxGraphModel dx="700" dy="530" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="530" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="nrs-provider" value="&lt;b&gt;Provider&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="25" y="14" width="150" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="nrs-server" value="&lt;b&gt;Nacos Server&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="275" y="14" width="150" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="nrs-consumer" value="&lt;b&gt;Consumer&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="525" y="14" width="150" height="42" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-lifeline-provider" value="" style="shape=line;direction=south;html=1;strokeColor=#999999;strokeWidth=1;dashed=1;dashPattern=6 4;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="100" y="56" width="1" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="nrs-lifeline-server" value="" style="shape=line;direction=south;html=1;strokeColor=#999999;strokeWidth=1;dashed=1;dashPattern=6 4;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="350" y="56" width="1" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="nrs-lifeline-consumer" value="" style="shape=line;direction=south;html=1;strokeColor=#999999;strokeWidth=1;dashed=1;dashPattern=6 4;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="600" y="56" width="1" height="420" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-opt-frame" value="opt 实例下线、健康变化或心跳超时" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="330" width="640" height="146" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="100" as="sourcePoint"/>
+            <mxPoint x="350" y="100" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l1" value="1 注册实例 register(ephemeral)" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="108" y="72" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="148" as="sourcePoint"/>
+            <mxPoint x="100" y="148" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l2" value="2 确认注册并返回实例信息" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="108" y="120" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="196" as="sourcePoint"/>
+            <mxPoint x="350" y="196" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l3" value="3 定时发送心跳 / gRPC 长连接保活" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="108" y="168" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e4" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="244" as="sourcePoint"/>
+            <mxPoint x="350" y="244" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l4" value="4 订阅服务 subscribe(service)" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="358" y="216" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="292" as="sourcePoint"/>
+            <mxPoint x="600" y="292" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l5" value="5 返回当前实例列表" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="358" y="264" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e6" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="396" as="sourcePoint"/>
+            <mxPoint x="350" y="396" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l6" value="6 主动注销 stop() / 心跳超时" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="108" y="368" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-e7" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="450" as="sourcePoint"/>
+            <mxPoint x="600" y="450" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nrs-l7" value="7 剔除实例并推送变更" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="358" y="422" width="234" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nrs-legend" value="实线 = 调用或通知 · 虚线 = 返回 · opt = 实例变化时执行" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="16" y="494" width="668" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

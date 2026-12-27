@@ -223,13 +223,7 @@ setUser((prev) => ({ ...prev, role: 'admin' }))
 
 #### 一次更新发生了什么
 
-```text
-render   调用组件函数，算出新的元素树（纯计算，结果可能被丢弃）
-commit   把差异写进真实 DOM
-paint    浏览器绘制
-effect   绘制之后执行 useEffect
-         useLayoutEffect 则在 paint 之前、同步执行
-```
+![一次更新的阶段：render、commit、paint 与 effect，useLayoutEffect 在 paint 前同步执行，useEffect 在绘制后异步执行](/diagrams/react-update-phases.png)
 
 ```tsx
 function Demo() {

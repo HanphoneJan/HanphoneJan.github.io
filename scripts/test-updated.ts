@@ -75,8 +75,11 @@ check('正文引用的本地图片算这一页的依赖', () => {
 })
 
 check('代码块里的示例标签不会被当成真实组件', () => {
-  // Vue 教程正文里全是 `<MyComponent />`，它们不该产生任何依赖
-  assert.deepEqual(depsOf('docs/前端/Vue基础.md'), [])
+  // Vue 教程正文里全是 `<MyComponent />`，它们不该产生任何依赖；
+  // 页面里唯一合法的本地依赖是正文引用的生命周期配图
+  assert.deepEqual(depsOf('docs/前端/Vue基础.md'), [
+    'static/diagrams/vue-lifecycle-order.png',
+  ])
 })
 
 check('所有依赖文件都真实存在', () => {

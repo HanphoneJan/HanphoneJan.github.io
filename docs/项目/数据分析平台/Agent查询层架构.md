@@ -24,51 +24,7 @@ Agent 查询层负责将用户的自然语言问题转换为可执行的数据�
 
 ## 2. 架构全景
 
-```
-用户输入 (自然语言)
-    │
-    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  阶段 1: 查询模式分类 (_classify_query_mode)                 │
-│  - table_query / order_detail / login_detail                │
-│  - dashboard_metric (指标语义匹配)                           │
-│  - sql (兜底模式)                                            │
-└─────────────────────────────────────────────────────────────┘
-    │
-    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  阶段 2: 路由与生成                                          │
-│                                                              │
-│  table_query ──────┐                                        │
-│  login_detail ─────┼──► DC /free-query 或 /aggregate        │
-│  order_detail ─────┤                                        │
-│  dashboard_metric ─┘                                        │
-│                                                              │
-│  sql 模式:                                                   │
-│  ├─ SemanticRouter.route() ──► dc_free_query / dc_sql_query │
-│  ├─ _generate_sql_parallel_aware() ──► Intent → SQL         │
-│  └─ 根据路由结果选择执行路径                                  │
-└─────────────────────────────────────────────────────────────┘
-    │
-    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  阶段 3: 执行                                                │
-│  - DC API: DatacenterClient (free_query / aggregate /       │
-│    sql_query / free_query_metrics)                          │
-│  - 多项目并行: asyncio.gather                                 │
-└─────────────────────────────────────────────────────────────┘
-    │
-    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  阶段 4: 结果归一化                                          │
-│  - _merge_cross_project_rows()                              │
-│  - _apply_result_policy() (截断/预览策略)                    │
-│  - _make_json_serializable()                                │
-└─────────────────────────────────────────────────────────────┘
-    │
-    ▼
-响应文本 + query_result (结构化数据)
-```
+![Agent 查询层五阶段流水线：用户输入经查询模式分类、路由与生成、DC 执行、结果归一化后输出响应文本与 query_result](/diagrams/query-agent-main-flow.png)
 
 ---
 
@@ -225,119 +181,19 @@ Agent 根据查询时间范围自动选择合适的时间策略，`MetricSemanti
 
 ### 5.1 table_query 流程
 
-```
-用户输入: "查表=ga_core_kpi_daily"
-    │
-    ▼
-_classify_query_mode() ──► "table_query"
-    │
-    ▼
-_extract_table_query_intent()
-    ├─ table_name: ga_core_kpi_daily
-    ├─ filters: {} (从 key=value 解析)
-    ├─ metrics: [] (从 SUM/AVG 等解析)
-    ├─ group_by: [] (从 group by 解析)
-    └─ date_range: (从时间表达解析)
-    │
-    ▼
-_execute_table_query() [async]
-    ├─ DatacenterConfigResolver.resolve(project_id) ──► DC 配置
-    ├─ 解析指标：区分显式聚合函数 和 裸字段名
-    │   ├─ 显式聚合 → free_query(table 模式)
-    │   └─ 裸字段名 → 查 DC 指标目录 → free_query_metrics(metrics 模式)
-    └─ 返回: {table_name, list, columns, query_payload}
-    │
-    ▼
-多项目并行: asyncio.gather([_execute_table_query(pid) for pid in target_project_ids])
-    │
-    ▼
-_merge_cross_project_rows() ──► 结果归一化
-```
+![table_query 流程：查表请求解析出表名与过滤条件，按显式聚合或裸字段名分别调用 DC free_query 或 free_query_metrics，跨项目并行执行后合并结果](/diagrams/query-agent-table-query.png)
 
 ### 5.2 dashboard_metric 流程
 
-```
-用户输入: "昨天 DAU"
-    │
-    ▼
-_classify_query_mode() ──► "sql" (初步)
-    │
-    ▼
-MetricSemanticsService.match_metric() 命中 "dau"
-    │
-    ▼
-query_mode 修正为 "dashboard_metric"
-    │
-    ▼
-_build_semantic_time_metadata()
-    ├─ 解析时间窗口
-    └─ 处理未完整日策略 (today_partial_same_progress)
-    │
-    ▼
-_execute_semantic_metric_preview() [async]
-    ├─ MetricQueryService.query(metric_key, start_date, end_date)
-    │   ├─ 本地 PG: SELECT datacenter_metric_daily   [优先]
-    │   └─ DC 回退: DatacenterClient.aggregate()     [本地无数据时]
-    └─ 返回: {metric, value, source ("local_etl"|"dc_aggregate"), ...}
-    │
-    ▼
-多项目并行: asyncio.gather([...])
-    │
-    ▼
-构造响应文本（含指标口径、对比策略说明、数据来源）
-```
+![“昨天 DAU”查询流程：初步归为 sql 后经指标语义匹配修正为 dashboard_metric，优先读本地 PG datacenter_metric_daily，无数据时回退 DC aggregate，并行汇总后构造响应文本](/diagrams/query-agent-sql-query.png)
 
 ### 5.3 sql 模式流程
 
-```
-用户输入: "近7天收入趋势"
-    │
-    ▼
-_classify_query_mode() ──► "sql"
-    │
-    ▼
-_generate_sql_parallel_aware()
-    ├─ 并行 Intent 路径 + AdvancedVoter
-    └─ 失败时回退单 Intent 串行路径
-    │
-    ▼
-应用分页参数：替换/追加 LIMIT 和 OFFSET
-    │
-    ▼
-SemanticRouter.route() ──► dc_free_query / dc_sql_query
-    │
-    ├─ dc_free_query 且单表无 JOIN/UNION:
-    │   ├─ 提取表名 ──► _execute_table_query() (DC /free-query)
-    │   └─ 失败 fallback 到 DC /sql-query
-    │
-    └─ dc_sql_query 或 fallback:
-        ├─ validate_dc_sql() (基础安全校验)
-        ├─ DatacenterClient.sql_query() (DC 执行)
-        └─ 多项目并行: asyncio.gather()
-    │
-    ▼
-_merge_cross_project_rows() ──► 结果归一化
-```
+![sql 模式流程：近7天收入趋势经并行 Intent 生成 SQL、应用分页参数与 SemanticRouter 路由，free_query 分支失败回退到 validate_dc_sql 与 DC sql_query，最后合并结果](/diagrams/query-agent-trend-query.png)
 
 ### 5.4 login_detail / order_detail 流程
 
-```
-用户输入: "查最近7天登录明细"
-    │
-    ▼
-_classify_query_mode() ──► "login_detail"
-    │
-    ▼
-_execute_datacenter_query()
-    ├─ _build_time_window() 解析时间范围
-    └─ QueryService.query_login() / query_order()
-    │
-    ▼
-多项目并行: asyncio.gather([...])
-    │
-    ▼
-_merge_cross_project_rows()
-```
+![login_detail 流程：查最近7天登录明细经数据中心查询与时间窗口解析后，按明细类型调用 query_login 或 query_order，跨项目并行执行后合并结果](/diagrams/query-agent-login-detail.png)
 
 ---
 

@@ -21,26 +21,7 @@ MCP（Model Context Protocol）模块使数据分析 AI Agent 平台具备双重
 
 ### 2.1 架构
 
-```
-外部 AI Client (Claude Desktop / Cursor)
-        │
-        ▼
-┌──────────────────┐
-│  Transport 层     │
-│  stdio / SSE      │
-├──────────────────┤
-│  认证层           │
-│  JWT / API Key    │
-│  / 静态 Token      │
-├──────────────────┤
-│  Tool 注册层       │
-│  dashboard/query  │
-│  /alert/report    │
-├──────────────────┤
-│  Agent Tools      │
-│  execute_tool()   │
-└──────────────────┘
-```
+![MCP Server 架构：外部 AI Client 通过 Transport 层、认证层、Tool 注册层进入 Agent Tools 执行](/diagrams/mcp-server-architecture.png)
 
 ### 2.2 传输模式
 
@@ -125,41 +106,13 @@ MCP Server 通过 `mcp_server/tools/` 子模块暴露平台 Agent 能力：
 
 ### 3.1 架构
 
-```
-Agent Supervisor (Tool-Calling)
-        │
-        ▼
-┌──────────────────────┐
-│  ToolRegistry         │  ← Tool 注册表（含外部工具）
-│  execute_tool()       │
-├──────────────────────┤
-│  MCPClientManager     │  ← 外部工具代理
-│  call_external_tool() │
-├──────────────────────┤
-│  ExternalMCPServer    │  ← 连接管理
-│  SSE / stdio          │
-└──────────────────────┘
-        │
-        ▼
-  外部 MCP Server (SSE/stdio)
-```
+![MCP Client 工具注册与代理：Agent Supervisor 经 ToolRegistry、MCPClientManager、ExternalMCPServer 调用外部 MCP Server](/diagrams/mcp-client-tool-registry.png)
 
 ### 3.2 MCPClientManager
 
 单例管理器（`mcp_client_manager`），负责外部 MCP Server 的完整生命周期：
 
-```
-startup()
-  └→ 从 DB (mcp_connections 表) 加载所有 enabled 连接
-     └→ connect() 逐个建立连接
-        └→ ToolRegistry.register_external_tools() 注册到 Agent
-
-on_connection_config_change()
-  └→ 配置变更时自动 reconnect
-
-shutdown()
-  └→ 所有连接断开 + 清理
-```
+![MCPClientManager 生命周期：startup 加载并连接已启用连接、配置变更时 reconnect、shutdown 断开并清理](/diagrams/mcp-client-lifecycle.png)
 
 ### 3.3 连接管理
 

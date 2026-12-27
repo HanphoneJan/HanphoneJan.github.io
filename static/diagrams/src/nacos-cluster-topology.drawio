@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="nacos-cluster-topology" name="nacos-cluster-topology">
+    <mxGraphModel dx="700" dy="560" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="nct-order" value="&lt;b&gt;order-service&lt;/b&gt;&lt;br&gt;服务提供方（SDK）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="28" width="190" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-merchant" value="&lt;b&gt;merchant-service&lt;/b&gt;&lt;br&gt;配置消费方（SDK）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="28" width="200" height="54" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-cluster" value="&lt;b&gt;Nacos Server 集群&lt;/b&gt;（naming + config 同进程）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontColor=#333333;fontFamily=Helvetica;fontSize=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="120" y="142" width="460" height="222" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-module" value="&lt;b&gt;naming + config 模块&lt;/b&gt;　注册中心与配置中心同进程" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="186" width="400" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-distro" value="&lt;b&gt;Distro&lt;/b&gt;（偏 AP）&lt;br&gt;临时实例异步复制" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="252" width="190" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-raft" value="&lt;b&gt;JRaft&lt;/b&gt;（偏 CP）&lt;br&gt;持久实例与配置复制" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="252" width="190" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-s1" value="&lt;b&gt;Server 1&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="326" width="122" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-s2" value="&lt;b&gt;Server 2&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="289" y="326" width="122" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="nct-s3" value="&lt;b&gt;Server 3&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="428" y="326" width="122" height="32" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-mysql" value="&lt;b&gt;MySQL&lt;/b&gt;&lt;br&gt;集群模式必需的外部存储" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="260" y="452" width="180" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-e-register" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="82" as="sourcePoint"/>
+            <mxPoint x="100" y="142" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nct-l-register" value="注册 / 心跳 / 订阅" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="106" y="90" width="132" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-e-push" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="142" as="sourcePoint"/>
+            <mxPoint x="210" y="82" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nct-l-push" value="推送实例列表" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="218" y="114" width="112" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-e-config" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="82" as="sourcePoint"/>
+            <mxPoint x="540" y="142" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nct-l-config" value="拉取 / 监听配置" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="548" y="102" width="140" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-e-persist" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="364" as="sourcePoint"/>
+            <mxPoint x="350" y="452" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="nct-l-persist" value="持久化配置数据" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="362" y="390" width="170" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nct-legend" value="实线 = 客户端请求或持久化写入 · 虚线 = 服务端主动推送" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="16" y="524" width="668" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

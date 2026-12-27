@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="python-db-bplus-tree" name="python-db-bplus-tree">
+    <mxGraphModel dx="700" dy="340" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="340" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="bpt_title" value="B+ 树：内部页存分隔键，叶子页存行指针并互相链接" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=17;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="14" width="640" height="26" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="bpt_legend_blue" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="16" height="16" as="geometry"/>
+        </mxCell>
+        <mxCell id="bpt_legend_blue_text" value="蓝 = 定位 50 所在叶子页" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="42" y="46" width="230" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="bpt_legend_green_line" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2f7d32;strokeWidth=2;startArrow=open;endArrow=open;startSize=7;endSize=7;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="286" y="58" as="sourcePoint"/>
+            <mxPoint x="326" y="58" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bpt_legend_green_text" value="绿 = 沿链表顺序扫描叶子页" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="334" y="46" width="310" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="bpt_root" value="内部页&lt;br&gt;50 | 100" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#333333;fontFamily=Helvetica;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="255" y="88" width="170" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="bpt_leaf_left" value="叶子页（键 + 行指针）&lt;br&gt;键 &amp;lt; 50" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="216" width="190" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="bpt_leaf_mid" value="叶子页（键 + 行指针）&lt;br&gt;50 ≤ 键 &amp;lt; 100" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#333333;fontFamily=Helvetica;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="245" y="216" width="190" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="bpt_leaf_right" value="叶子页（键 + 行指针）&lt;br&gt;键 ≥ 100" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;fontColor=#333333;fontFamily=Helvetica;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="470" y="216" width="190" height="66" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="bpt_edge_left" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="144" as="sourcePoint"/>
+            <mxPoint x="115" y="216" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="340" y="180"/>
+              <mxPoint x="115" y="180"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bpt_edge_mid" style="edgeStyle=none;rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="144" as="sourcePoint"/>
+            <mxPoint x="340" y="216" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bpt_edge_right" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="144" as="sourcePoint"/>
+            <mxPoint x="565" y="216" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="340" y="180"/>
+              <mxPoint x="565" y="180"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="bpt_link_left_mid" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2f7d32;strokeWidth=2;startArrow=open;endArrow=open;startSize=7;endSize=7;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="214" y="249" as="sourcePoint"/>
+            <mxPoint x="241" y="249" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bpt_link_mid_right" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2f7d32;strokeWidth=2;startArrow=open;endArrow=open;startSize=7;endSize=7;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="439" y="249" as="sourcePoint"/>
+            <mxPoint x="466" y="249" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bpt_link_label" value="按序扫描相邻叶子页" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="235" y="292" width="210" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -309,14 +309,9 @@ Untracked files:                 新文件，Git 还没开始跟踪
 
 如果 `main` 从分叉之后一直没动，合并本身不需要做任何事，只要把 `main` 的指针挪到 `feature` 的末端：
 
-```text
-# 起点 A 之后，feature 上有 B、C，main 还停在 A
-git switch main
-git merge feature/login      # 输出 Fast-forward
+先在 `main` 上执行 `git switch main`，再执行 `git merge feature/login`（输出 `Fast-forward`）。合并前后：
 
-# 结果：main 和 feature 指向同一个提交
-A --- B --- C   (main, feature)
-```
+![快进合并：main 直接前移到 feature 末端，与 feature 指向同一个提交](/diagrams/git-merge-fast-forward.png)
 
 没有产生新提交，历史是一条直线。它的问题也正是「太干净」：看不出 `B`、`C` 是一整块功能、什么时候被合进来。要保留这个信息，用 `git merge --no-ff feature/login` 强制生成一个合并提交，即使当时能快进。合并提交有两个 parent，把分叉的两边收在一起，message 里就能写清这块功能做了什么。
 
@@ -324,17 +319,7 @@ A --- B --- C   (main, feature)
 
 在 `feature` 上执行 `git rebase main`，这个动作叫变基：Git 先找到两条分支的分叉点 `A`，把 `A` 之后的每个提交取出来，依次在 `main` 的最新提交上重新应用一遍，每应用一个就生成一个新提交。
 
-```text
-# rebase 前
-A --- B --- C          (feature)
-  \
-   D --- E             (main)
-
-# rebase 后：B、C 被重放到 E 之上，parent 变了，哈希也全变了
-A --- D --- E --- B' --- C'   (feature)
-              ^
-             main
-```
+![rebase 前后提交图：B、C 被重放到 E 之上生成 B′、C′，parent 与哈希都改变](/diagrams/git-rebase-before-after.png)
 
 提交的内容可能一字不差，但 parent 不同了，**哈希必然变**。新提交和旧提交在 Git 眼里是两件事，这也是后面所有麻烦的根源。
 

@@ -1,0 +1,95 @@
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="python-net-encapsulation" name="python-net-encapsulation">
+    <mxGraphModel dx="700" dy="420" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="协议封装：每层在数据前添加自己的头部或帧尾" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=17;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="12" width="480" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="橙 = 协议栈添加的头部或帧尾 · 灰 = 上层交付的应用数据" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="46" width="560" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="row-app-label" value="应用层" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="15" y="88" width="112" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-app-data" value="HTTP 请求或响应数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="145" y="88" width="520" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow-tcp" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="130" as="sourcePoint" />
+            <mxPoint x="405" y="174" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-tcp-label" value="添加 TCP 头" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="420" y="137" width="160" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="row-tcp-label" value="传输层&lt;br&gt;TCP 段" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="15" y="174" width="112" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-tcp-header" value="TCP 头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="145" y="174" width="130" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-tcp-payload" value="应用层字节流" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="275" y="174" width="390" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow-ip" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="216" as="sourcePoint" />
+            <mxPoint x="405" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-ip-label" value="添加 IP 头" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="420" y="223" width="160" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="row-ip-label" value="网络层&lt;br&gt;IP 包" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="15" y="260" width="112" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-ip-header" value="IP 头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="145" y="260" width="100" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-ip-tcp-header" value="TCP 头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="245" y="260" width="110" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-ip-payload" value="应用层数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="355" y="260" width="310" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow-frame" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="302" as="sourcePoint" />
+            <mxPoint x="405" y="346" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-frame-label" value="添加帧头与帧尾" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="420" y="309" width="180" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="row-link-label" value="网络接口层&lt;br&gt;以太网帧" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="15" y="346" width="112" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-link-header" value="帧头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="145" y="346" width="92" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-link-ip" value="IP 头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="237" y="346" width="78" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-link-tcp" value="TCP 头" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="315" y="346" width="88" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-link-payload" value="数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="403" y="346" width="130" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="row-link-trailer" value="帧尾 FCS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="533" y="346" width="132" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

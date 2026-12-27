@@ -771,11 +771,7 @@ onUnmounted(() => {
 
 挂载是**子先父后**，卸载是**父先子后**：
 
-```text
-挂载：父 setup → 父 beforeMount → 子 setup → 子 beforeMount → 子 mounted → 父 mounted
-更新：父 beforeUpdate → 子 beforeUpdate → 子 updated → 父 updated
-卸载：父 beforeUnmount → 子 beforeUnmount → 子 unmounted → 父 unmounted
-```
+![父子组件挂载、更新、卸载时的钩子执行顺序](/diagrams/vue-lifecycle-order.png)
 
 所以父组件的 `onMounted` 里，子组件已经挂完了 —— 要拿子组件暴露的 DOM 或方法，这里是最早的安全时机。反过来，在父的 `onMounted` 里初始化「会触发子组件更新」的状态，会让子组件多走一次更新。
 

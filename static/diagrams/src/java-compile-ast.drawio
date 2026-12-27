@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="java-compile-ast" name="java-compile-ast">
+    <mxGraphModel dx="700" dy="610" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="610" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="jcast-title" value="AstSample.java 的语法树（解析阶段）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=17;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="16" y="12" width="420" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-unit" value="COMPILATION_UNIT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="16" y="56" width="168" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-class" value="CLASS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="74" y="87" width="76" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-mod-class" value="MODIFIERS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="132" y="118" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-method" value="METHOD" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="132" y="149" width="86" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-mod-method" value="MODIFIERS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="190" y="180" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-type-method" value="PRIMITIVE_TYPE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="190" y="211" width="136" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-var-a" value="VARIABLE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="190" y="242" width="94" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-mod-a" value="MODIFIERS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="273" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-type-a" value="PRIMITIVE_TYPE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="304" width="136" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-var-b" value="VARIABLE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="190" y="335" width="94" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-mod-b" value="MODIFIERS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="366" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-type-b" value="PRIMITIVE_TYPE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="397" width="136" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-block" value="BLOCK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="190" y="428" width="78" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-return" value="RETURN" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="248" y="459" width="82" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-plus" value="PLUS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="306" y="490" width="64" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-id-a" value="IDENTIFIER" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="364" y="521" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-id-b" value="IDENTIFIER" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="364" y="552" width="106" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-edge-unit-class" edge="1" parent="1" source="jcast-unit" target="jcast-class" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="16" y="100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-class-mod" edge="1" parent="1" source="jcast-class" target="jcast-mod-class" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="74" y="131" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-class-method" edge="1" parent="1" source="jcast-class" target="jcast-method" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="74" y="162" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-method-mod" edge="1" parent="1" source="jcast-method" target="jcast-mod-method" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="193" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-method-type" edge="1" parent="1" source="jcast-method" target="jcast-type-method" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="224" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-method-var-a" edge="1" parent="1" source="jcast-method" target="jcast-var-a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-method-var-b" edge="1" parent="1" source="jcast-method" target="jcast-var-b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="348" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-method-block" edge="1" parent="1" source="jcast-method" target="jcast-block" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="441" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-var-a-mod" edge="1" parent="1" source="jcast-var-a" target="jcast-mod-a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-var-a-type" edge="1" parent="1" source="jcast-var-a" target="jcast-type-a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="317" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-var-b-mod" edge="1" parent="1" source="jcast-var-b" target="jcast-mod-b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="379" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-var-b-type" edge="1" parent="1" source="jcast-var-b" target="jcast-type-b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-block-return" edge="1" parent="1" source="jcast-block" target="jcast-return" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="472" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-return-plus" edge="1" parent="1" source="jcast-return" target="jcast-plus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="248" y="503" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-plus-id-a" edge="1" parent="1" source="jcast-plus" target="jcast-id-a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="306" y="534" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-edge-plus-id-b" edge="1" parent="1" source="jcast-plus" target="jcast-id-b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0;exitY=1;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="306" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jcast-legend-title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="82" width="100" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-swatch-struct" value="" style="rounded=0;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="480" y="112" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-label-struct" value="结构节点" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="500" y="108" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-swatch-decl" value="" style="rounded=0;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="480" y="140" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-label-decl" value="声明与类型" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="500" y="136" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-swatch-expr" value="" style="rounded=0;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="480" y="168" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="jcast-legend-label-expr" value="表达式与标识符" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="500" y="164" width="170" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

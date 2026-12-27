@@ -10,17 +10,7 @@ sidebar_position: 6
 
 Nacos（Dynamic Naming and Configuration Service）是阿里巴巴开源的动态服务发现、配置管理与服务管理平台，由独立部署的 Nacos Server 和接入各语言的客户端 SDK、OpenAPI 两部分组成。后端应用通过 SDK 把自身实例注册到 Server、订阅其他服务的实例列表，同时从 Server 读取配置并监听变更。一个 Server 进程同时承担注册中心和配置中心，不必像 Eureka 加 Spring Cloud Config 那样拆成两套组件。
 
-```text
-order-service ──注册 / 心跳 / 订阅──▶ ┌─────────────────────────┐
-     ▲                               │     Nacos Server 集群    │
-     └───────── 实例列表推送 ─────────│  naming + config 模块    │
-merchant-service ──拉取 / 监听配置──▶ │  Distro（AP）            │
-                                     │  JRaft（CP）             │
-                                     └───────────┬─────────────┘
-                                                 │ 配置持久化
-                                                 ▼
-                                            MySQL（集群模式必需）
-```
+![Nacos 集群、客户端与 MySQL 的部署拓扑：order-service 与 merchant-service 通过 SDK 接入 Nacos Server 集群，集群内 naming/config 模块、Distro（AP）与 JRaft（CP）分工协作，并把配置持久化到 MySQL](/diagrams/nacos-cluster-topology.png)
 
 部署形态分两种：
 
@@ -53,14 +43,7 @@ Nacos 1.x 客户端主要走 HTTP，服务端通过 UDP 推送加客户端定时
 
 服务实例启动时把 ip、端口、权重、cluster、metadata 和临时/持久标记注册到 Nacos Server。消费者订阅目标服务后，Server 返回当前实例列表；之后实例增减或健康状态变化，Server 把变更推送给订阅方，客户端同时保留本地缓存，在重连或定期全量拉取时覆盖缓存，避免一次推送丢失就永久过期。
 
-```text
-Provider                     Nacos Server                  Consumer
-   │  register(ephemeral) ──────▶ │                              │
-   │  heartbeat / gRPC 长连接 ───▶ │                              │
-   │                             │ ◀──── subscribe(service) ──── │
-   │                             │ ───── 实例列表 + 后续推送 ───▶ │
-   │  stop / 心跳超时 ───────────▶ │ 剔除实例，推送变更            │
-```
+![服务注册、心跳与订阅时序：Provider 向 Nacos Server 注册实例并持续保活，Consumer 订阅后获得实例列表，实例下线或心跳超时时 Server 剔除实例并推送变更](/diagrams/nacos-register-subscribe-sequence.png)
 
 实例分两类，行为差别很大：
 

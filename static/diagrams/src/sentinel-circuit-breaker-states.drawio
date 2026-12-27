@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="sentinel-circuit-breaker-states" name="sentinel-circuit-breaker-states">
+    <mxGraphModel dx="700" dy="480" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="scs-legend" value="绿 = 正常放行 · 红 = 拒绝请求 · 橙 = 单请求探测" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="16" y="10" width="668" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scs-initial" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="122" y="84" width="16" height="16" as="geometry"/>
+        </mxCell>
+        <mxCell id="scs-e-init" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="100" as="sourcePoint"/>
+            <mxPoint x="130" y="160" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="scs-closed" value="&lt;b&gt;CLOSED&lt;/b&gt;&lt;br&gt;正常放行并累计指标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=16;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="180" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="scs-open" value="&lt;b&gt;OPEN&lt;/b&gt;&lt;br&gt;拒绝请求&lt;br&gt;抛 DegradeException" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=16;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="180" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="scs-halfopen" value="&lt;b&gt;HALF_OPEN&lt;/b&gt;&lt;br&gt;只放行一个探测请求&lt;br&gt;其余请求仍被拒绝" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#c26a1a;strokeWidth=1.5;fontColor=#333333;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;arcSize=16;" vertex="1" parent="1">
+          <mxGeometry x="260" y="370" width="180" height="76" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scs-e-open" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="198" as="sourcePoint"/>
+            <mxPoint x="480" y="198" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="scs-l-open" value="统计窗口达标 [请求数 ≥ minRequestAmount]&lt;br&gt;/ 打开断路器" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=center;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="200" y="112" width="300" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scs-e-probe" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="570" y="236" as="sourcePoint"/>
+            <mxPoint x="400" y="370" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="scs-l-probe" value="timeWindow 到期&lt;br&gt;/ 放行一个探测请求" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="268" width="175" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scs-e-success" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="390" as="sourcePoint"/>
+            <mxPoint x="160" y="236" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="scs-l-success" value="探测成功&lt;br&gt;/ 清空统计并放行" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="292" width="162" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scs-e-fail" style="edgeStyle=none;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="390" as="sourcePoint"/>
+            <mxPoint x="570" y="236" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="scs-l-fail" value="探测失败或超时&lt;br&gt;/ 重新计时" style="text;html=1;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;fontColor=#333333;fontFamily=Helvetica;fontSize=14;whiteSpace=wrap;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="548" y="340" width="140" height="44" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

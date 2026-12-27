@@ -23,13 +23,7 @@ Spring Cloud Gateway 是构建在 Spring WebFlux 与 Reactor Netty 之上的 API
 
 WebFlux 默认运行在 Reactor Netty 上，Netty 用少量线程处理网络 I/O：一个连接上的读写事件注册到 Event Loop，数据没就绪时线程去处理别的连接，就绪后触发回调继续执行责任链上的操作符。Reactor Netty 的 I/O 线程数默认按 CPU 核数配置且不少于 4，可用 `reactor.netty.ioWorkerCount` 调整。线程数不是并发上限，一个 Event Loop 线程可以同时看护成千上万个连接。
 
-```text
-Servlet 一请求一线程                    WebFlux 事件循环
-请求 A -> 线程 1（阻塞等 DB）           请求 A --+
-请求 B -> 线程 2（阻塞等 DB）           请求 B --+--> event loop 线程 --+--> 非阻塞 I/O 就绪回调
-请求 C -> 线程 3（阻塞等 DB）           请求 C --+                    +--> 下一个回调
-线程 1/2/3 都被占住，新请求只能排队      阻塞一次，同一线程上的其他连接全部停住
-```
+![Servlet 一请求一线程与 WebFlux 事件循环线程模型对照：左侧请求各自占用一个阻塞等 DB 的线程，右侧多个连接注册到少量事件循环线程](/diagrams/servlet-vs-webflux-threading.png)
 
 事件循环模型的前提是回调里的代码足够短，并且只发起非阻塞 I/O。JDBC 查询、同步 Redis 客户端、`Thread.sleep`、阻塞的文件读写、同步 HTTP 客户端、甚至几毫秒的数据库等待，在网关里都等同于让一个 Event Loop 线程停下来；该线程负责的其他请求会一起排队，超时开始连锁发生。CPU 密集型操作（大对象序列化、复杂加解密）同样会占用事件循环，只是不会报错，只表现为吞吐下降和延迟毛刺。
 
@@ -106,18 +100,7 @@ return chain.filter(exchange)
 
 网关按「路由匹配 → 过滤器链 → 转发 → 写回响应」处理请求，核心链路如下：
 
-```text
-Client
-  -> Reactor Netty Server
-  -> RoutePredicateHandlerMapping（按 order 遍历 Route，选出第一条匹配的）
-  -> FilteringWebHandler（合并 GlobalFilter 与路由的 GatewayFilter，按 order 排序）
-  -> 鉴权 / 改写请求头 / 限流 / StripPrefix 等过滤器
-  -> NettyRoutingFilter（Reactor Netty HttpClient，转发到 uri）
-  -> ReactiveLoadBalancerClientFilter（uri 为 lb:// 时选择实例）
-  -> 下游服务
-  -> NettyWriteResponseFilter（写回响应）
-  -> Client
-```
+![Spring Cloud Gateway 路由匹配、过滤器链与下游转发的执行链示意图](/diagrams/gateway-filter-chain.png)
 
 ### Route 与 Predicate
 

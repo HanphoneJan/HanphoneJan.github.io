@@ -44,16 +44,7 @@ Context 保存调用上下文，包括 context 名称、调用来源 origin 和�
 
 每次 `SphU.entry` 都会穿过一条由 Slot 组成的责任链，每个 Slot 只做一件事，统计在前、规则检查在后：
 
-```text
-NodeSelectorSlot
-  -> ClusterBuilderSlot
-    -> LogSlot
-      -> StatisticSlot
-        -> AuthoritySlot
-          -> SystemSlot
-            -> FlowSlot
-              -> DegradeSlot
-```
+![Sentinel Slot 责任链：SphU.entry 依次调用 NodeSelectorSlot、ClusterBuilderSlot、LogSlot、StatisticSlot 完成统计与上下文构建，再经 AuthoritySlot、SystemSlot、FlowSlot、DegradeSlot 做规则检查，不通过抛出 BlockException](/diagrams/sentinel-slot-chain.png)
 
 | Slot | 职责 |
 |---|---|
@@ -110,12 +101,7 @@ Warm Up 的 `coldFactor` 默认是 3，预热时长 `warmUpPeriodSec` 默认 10 
 
 Sentinel 的指标保存在内存中，用 `LeapArray` 实现滑动时间窗口。它把时间轴切成固定数量的桶：数组长度等于 `sampleCount`，每个桶覆盖 `intervalInMs / sampleCount` 毫秒；当前时间戳除以桶长度取模定位桶，桶内记录通过数、拒绝数、异常数、RT 等指标。
 
-```text
-时间轴（每个格子是一个统计桶，长度固定）
-[ 10:00:00.0 - 10:00:00.5 ][ 10:00:00.5 - 10:00:01.0 ][ 10:00:01.0 - 10:00:01.5 ] ...
-                  ^ 当前时间落入的桶（WindowWrap）
-统计值 = 过去 intervalInMs 内所有仍有效的桶的指标之和
-```
+![Sentinel 滑动时间窗口：时间轴切成固定长度的统计桶，已过期的桶不参与统计，有效桶的指标之和作为过去 intervalInMs 内的统计值，当前时间落入的桶在请求到达时直接累加](/diagrams/sentinel-sliding-window.png)
 
 窗口对象记录桶的起始时间与长度。请求落入已存在的当前桶时直接累加；进入下一个桶时重置旧桶并更新起始时间；时间回拨时复用旧桶，避免新建对象污染历史统计。查询时只汇总起始时间落在当前时间往前一个统计区间内的桶。Sentinel 的秒级 QPS 统计默认使用 1 秒窗口、2 个 500ms 桶，熔断规则则按 `statIntervalMs` 配置独立的统计窗口，窗口更细可以减少固定边界处的计数尖峰。
 
@@ -135,16 +121,7 @@ Sentinel 的指标保存在内存中，用 `LeapArray` 实现滑动时间窗口�
 
 ### 熔断状态机
 
-```text
-CLOSED ---- 窗口内慢调用比例 / 异常比例 / 异常数达到阈值 ----> OPEN
-                                                              |
-                                                        timeWindow 到期
-                                                              |
-                                                              v
-CLOSED <------ 探测请求成功 ------ HALF_OPEN
-                                    |
-                                    +---- 探测请求失败或超时 ----> OPEN（重新计时）
-```
+![Sentinel 熔断状态机：CLOSED 正常放行并累计指标，统计窗口达标且请求数达到最小请求数后打开断路器进入 OPEN；timeWindow 到期后进入 HALF_OPEN 只放行一个探测请求，成功则清空统计回到 CLOSED，失败或超时则重新计时回到 OPEN](/diagrams/sentinel-circuit-breaker-states.png)
 
 `CLOSED` 状态正常放行并累计指标。触发条件后进入 `OPEN`，所有请求在 `DegradeSlot` 被拒绝。`timeWindow` 到期后进入 `HALF_OPEN`，只允许一个探测请求通过，其余请求仍被拒绝；探测成功则清空统计并回到 `CLOSED`，探测失败或超时则重新回到 `OPEN` 并重置计时。断路器状态按规则维护，修改规则或重新加载规则会重建断路器，原有统计与状态随之清空。
 

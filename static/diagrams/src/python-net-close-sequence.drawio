@@ -1,0 +1,81 @@
+<mxfile host="drawio" agent="doc-writing" version="24.7.17">
+  <diagram id="python-net-close-sequence" name="python-net-close-sequence">
+    <mxGraphModel dx="700" dy="452" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="452" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="actor-active" value="主动关闭方" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="14" width="150" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-passive" value="被动关闭方" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;fontColor=#333333;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="520" y="14" width="150" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="state-active-init" value="状态：ESTABLISHED" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="62" width="150" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="state-passive-init" value="状态：ESTABLISHED" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="520" y="62" width="150" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lifeline-active" value="" style="shape=line;direction=south;html=1;strokeColor=#999999;strokeWidth=1;dashed=1;dashPattern=6 4;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="105" y="92" width="1" height="272" as="geometry" />
+        </mxCell>
+        <mxCell id="lifeline-passive" value="" style="shape=line;direction=south;html=1;strokeColor=#999999;strokeWidth=1;dashed=1;dashPattern=6 4;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="595" y="92" width="1" height="272" as="geometry" />
+        </mxCell>
+
+        <mxCell id="msg1" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="136" as="sourcePoint" />
+            <mxPoint x="595" y="136" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg1-label" value="1 FIN，seq=u" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="125" y="104" width="190" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="msg2" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="198" as="sourcePoint" />
+            <mxPoint x="105" y="198" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg2-label" value="2 ACK，ack=u+1" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="390" y="166" width="200" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="msg3" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="260" as="sourcePoint" />
+            <mxPoint x="105" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg3-label" value="3 FIN，seq=v" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="390" y="228" width="200" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="msg4" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=14;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="322" as="sourcePoint" />
+            <mxPoint x="595" y="322" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg4-label" value="4 ACK，ack=v+1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="125" y="290" width="200" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="state-active-final" value="状态：TIME_WAIT" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="374" width="150" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="state-passive-final" value="状态：CLOSED" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="520" y="374" width="150" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="实线 = 发起关闭（FIN） · 虚线 = 确认（ACK）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#666666;fontFamily=Helvetica;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="416" width="650" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
