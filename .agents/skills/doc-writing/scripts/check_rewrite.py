@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""机械核对原文与改写稿：数字、行内代码、链接、标题、代码块、表格行、旧文重合。
+"""列出原文与改写稿的差异：数字、行内代码、链接、标题、代码块、表格行、旧文重合。
+
+只报告，不判定通过与否：下面的差异都要回原文看是不是有意为之。
 
 用法：
     python3 check_rewrite.py <original.md> <rewritten.md>
     python3 check_rewrite.py --dir <originals/> <rewritten/>
-    python3 check_rewrite.py --max-overlap 0.10 <original.md> <rewritten.md>
-
-退出码 1 表示有数字、行内代码或链接丢失；标题/表格/代码块数量只报告，不判失败
-（改写允许合并叙述性表格）。`--max-overlap` 是可选红线：旧文重合比例超过它才失败。
 """
 import sys, os, re, glob, difflib
 from collections import Counter
@@ -62,7 +60,7 @@ def diff(a, b):
 def overlap(orig, new, min_len=12):
     """旧文里有、新稿里也原样出现的连续片段。返回 (比例, 片段列表)。
 
-    只比较正文、忽略代码与标点；连续 12 个汉字相同就当成复用。
+    只比较正文、忽略代码与标点；连续 12 个汉字相同只当作一段重合来看。
     """
     a, b = prose(orig), prose(new)
     if not b:
@@ -74,7 +72,7 @@ def overlap(orig, new, min_len=12):
     return reused / len(b), snippets
 
 
-def check(orig, new, max_overlap=None):
+def check(orig, new):
     to, tn = load(orig), load(new)
     miss_n, add_n = diff(numbers(to), numbers(tn))
     miss_c, add_c = diff(codes(to), codes(tn))
@@ -96,38 +94,22 @@ def check(orig, new, max_overlap=None):
         print(f'   少了链接: {miss_l}')
     print(f'   旧文重合: {ratio:.1%}（连续 {12}+ 字）'
           + (f' 例如：{snippets}' if snippets else ''))
-    ok = not (miss_n or miss_c or miss_l)
-    if max_overlap is not None and ratio > max_overlap:
-        print(f'   旧文重合超过红线 {max_overlap:.0%}：先按新提纲重写，不要改旧句')
-        ok = False
-    print('   机械检查: ' + ('通过' if ok else '未通过'))
-    return ok
+    print('   （以上只是差异清单，是否算问题回原文看）')
 
 
 def main():
     args = sys.argv[1:]
-    max_overlap = None
-    if '--max-overlap' in args:
-        i = args.index('--max-overlap')
-        try:
-            max_overlap = float(args[i + 1])
-        except (IndexError, ValueError):
-            print('--max-overlap 需要一个 0~1 的数字', file=sys.stderr)
-            sys.exit(2)
-        del args[i:i + 2]
-
     if len(args) == 2 and os.path.isfile(args[0]):
-        sys.exit(0 if check(args[0], args[1], max_overlap) else 1)
+        check(args[0], args[1])
+        sys.exit(0)
     if len(args) == 3 and args[0] == '--dir':
         orig_dir, new_dir = args[1], args[2]
-        bad = 0
         files = sorted(glob.glob(os.path.join(orig_dir, '*.md')))
         for o in files:
             n = os.path.join(new_dir, os.path.basename(o))
             if os.path.exists(n):
-                bad += 0 if check(o, n, max_overlap) else 1
-        print(f'\n{len(files)} 篇，未通过 {bad} 篇')
-        sys.exit(0 if bad == 0 else 1)
+                check(o, n)
+        sys.exit(0)
     print(__doc__)
     sys.exit(2)
 
