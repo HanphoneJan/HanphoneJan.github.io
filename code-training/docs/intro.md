@@ -45,7 +45,7 @@ slug: /
 
 - [如何科学刷题？- 力扣讨论区](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/) —— 灵神（endlesscheng）的刷题方法论
 - [LeetCode 热题 100](https://leetcode.cn/studyplan/top-100-liked/) —— 经典高频题目合集
-- [灵神刷题路线图](https://file.hanphone.cn/gh/HanphoneJan/public_pictures/learn/%E7%81%B5%E7%A5%9E%E5%88%B7%E9%A2%98%E8%B7%AF%E7%BA%BF%E5%9B%BE.webp) —— 算法学习路径可视化
+- [灵神刷题路线图](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E7%81%B5%E7%A5%9E%E5%88%B7%E9%A2%98%E8%B7%AF%E7%BA%BF%E5%9B%BE.webp) —— 算法学习路径可视化
 
 ### 综合资料
 
