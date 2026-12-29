@@ -7,7 +7,7 @@ Git是重要的版本控制和资源管理工具，是团队协作开发的重�
 
 ## Git版本管理模式
 
-![Git推送.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/git%E6%8E%A8%E9%80%81%E6%9C%BA%E5%88%B6.webp)
+![Git推送.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/git%E6%8E%A8%E9%80%81%E6%9C%BA%E5%88%B6.webp)
 
 Git使用过程中一般会涉及到**工作区、暂存区、本地仓库、远程仓库四个部分**。远程仓库一般位于云端（服务器），比如Github、Gitee、阿里云等都可以是Git的远程仓库。各个部分之间的操作正如上图所示，常用的就是add、commit、push、fetch、pull。
 
@@ -19,7 +19,7 @@ Git管理下的代码仓库实际上由以下三个部分组成。
 - 索引（ index or staging area ）：可以理解为一个暂存区域，这里面的代码会在下一次 commit 被提交到 Git 仓库。
 - Git 仓库（ git repository ）：由 Git object 记录着每一次提交的快照，以及链式结构记录的提交变更历史。
   git本身的管理文件在仓库中.git隐藏文件夹中，删除该文件则代表删除了git仓库。
-  ![git结构.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/git%E7%BB%93%E6%9E%84.webp)
+  ![git结构.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/git%E7%BB%93%E6%9E%84.webp)
 
 ### 增量存储
 
@@ -537,9 +537,9 @@ Git的主要缺点在于：1. **大文件存储**： 普通 Git 对大文件不�
 
 ## 版本控制
 
-![SVN版本管理.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/SVN%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6.webp)
+![SVN版本管理.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/SVN%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6.webp)
 
-![SVN开发者与服务器提交获取.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/SVN%E6%9C%BA%E5%88%B6.webp)
+![SVN开发者与服务器提交获取.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/SVN%E6%9C%BA%E5%88%B6.webp)
 
 # DAM
 

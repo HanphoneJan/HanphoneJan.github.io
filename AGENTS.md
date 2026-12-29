@@ -733,7 +733,6 @@ Microsoft YaHei / Noto Sans CJK SC），定义在 `src/css/custom.css` 顶部。
 - Mermaid diagrams enabled
 - Giscus comments configured (repo: `HanphoneJan/HanphoneJan.github.io`)
 - `trailingSlash: false` — generates `/path/index.html` for GitHub Pages compatibility
-- Domain redirect JavaScript in `headTags` for `www.hanphone.top` → `hanphone.cn`
 
 ### Python environment
 

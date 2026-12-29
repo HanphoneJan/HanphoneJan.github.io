@@ -117,7 +117,7 @@ JS 是脚本语言，在浏览器里主要用来操作 DOM 实现动态交互；
 - **事件处理**：addEventListener绑定、事件流（捕获→目标→冒泡）、事件委托（优化性能）
 - **语言版本与元编程**：ES5 到 ES2015+ 的演进脉络、Proxy / Reflect 的拦截机制，见下面两节
 ### ⭐JS的DOM操作
-![DOM树示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/frontend/DOM%E6%A0%91%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
+![DOM树示例图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/frontend/DOM%E6%A0%91%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
 
 #### JS获取DOM元素
 ```javascript
@@ -190,7 +190,7 @@ setTimeout(() => {
     console.log("1秒后执行");
 }, 1000);
 ```
-![回调函数机制示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/frontend/%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0%E6%9C%BA%E5%88%B6%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
+![回调函数机制示例图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/frontend/%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0%E6%9C%BA%E5%88%B6%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
 
 #### （2）Promise（解决回调地狱）
 Promise **用固定规范封装了回调逻辑**，核心新增了「微任务队列」机制：
@@ -203,7 +203,7 @@ let promise = new Promise((resolve, reject) => {
 });
 promise.then(res => console.log(res)).catch(err => console.error(err));
 ```
-![js的promise状态图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/frontend/js%E7%9A%84promise%E7%8A%B6%E6%80%81%E5%9B%BE.webp)
+![js的promise状态图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/frontend/js%E7%9A%84promise%E7%8A%B6%E6%80%81%E5%9B%BE.webp)
 
 #### （3）async/await（语法糖，更简洁）
 Async/Await 完全基于 Promise 实现，没有任何新的底层机制，只是将 Promise 的链式调用（then/catch）转化为 “同步风格” 的语法。

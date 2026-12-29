@@ -1877,7 +1877,7 @@ def submatrix_sum(r1: int, c1: int, r2: int, c2: int) -> int:
 
 #### 差分
 
-![](https://hanphone.top/gh/HanphoneJan/public_pictures/learn/Leetcode%E5%B7%AE%E5%88%86%E6%95%B0%E7%BB%84%E7%A4%BA%E4%BE%8B.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public_pictures/learn/Leetcode%E5%B7%AE%E5%88%86%E6%95%B0%E7%BB%84%E7%A4%BA%E4%BE%8B.webp)
 
 ```python
 # 一维差分

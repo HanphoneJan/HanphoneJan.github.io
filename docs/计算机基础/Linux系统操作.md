@@ -551,7 +551,7 @@ Vim 是一款强大的文本编辑器，最常用的是下面几组：
 - `/pattern` 向前搜索，`?pattern` 向后搜索；`n` 下一个匹配，`N` 上一个匹配。
 - `:%s/old/new/g` 在整个文件里替换所有 `old`；`:s/old/new/g` 只替换当前行。
 
-![vi / vim 快捷键速查表](https://hanphone.top/gh/HanphoneJan/public-pictures/linux/vi-vim快捷键速查.gif)
+![vi / vim 快捷键速查表](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/linux/vi-vim快捷键速查.gif)
 
 在 Windows 上用 VS Code Remote 连虚拟机编辑也可以，安装方法见 [Ubuntu 环境与虚拟机配置的 VSCode 一节](./Ubuntu环境与虚拟机配置.md#vscode)。
 

@@ -9,7 +9,7 @@ description: 用 Vue 语法写多端：Uniapp 的迁移、权限、插件与打�
 
 使用 Vue.js 语法，搭配 HTML、CSS（支持 Less/Sass），**支持多平台应用编译打包**，无需懂原生开发就能做出完整的跨平台应用，对中国生态适应极强。类似的有taro和kbone。对于APP，flutter、react native是跨Android和IOS的框架，但仍旧需要写两套UI（Google和Apple的应用风格不一致）。
 **项目选型**：[uni-app选型评估| uni-app官网](https://uniapp.dcloud.net.cn/select.html)
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/frontend/uniapp%E5%8A%9F%E8%83%BD%E6%A1%86%E6%9E%B6%E5%9B%BE.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/frontend/uniapp%E5%8A%9F%E8%83%BD%E6%A1%86%E6%9E%B6%E5%9B%BE.webp)
 
 ### 迁移学习
 
@@ -131,7 +131,7 @@ mainfest.json中。本地html页面要放在static中
 - **域名要备案**：小程序只能请求 HTTPS 的已备案域名，还要在 `开发管理 → 开发设置 → 服务器域名` 里加进 request / uploadFile / downloadFile / socket 的合法域名，IP 地址不行。开发时可以在开发者工具里勾「不校验合法域名」，真机不行。
 - 游戏类项目要用小游戏 AppID，工程里还得有 `game.json`。
 
-www.hanphone.top
+www.file.hanphone.cn
 ### Vue项目转Uni
 
 2个前提：1、web站是适合手机屏幕的；2、H5代码是全后端分离的，uni-app只处理前端代码。

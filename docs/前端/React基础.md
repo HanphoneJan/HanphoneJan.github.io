@@ -47,7 +47,7 @@ createRoot(document.getElementById('root')).render(<App />)
 
 React 不直接操作真实 DOM，而是让渲染函数返回一棵描述 UI 的普通 JS 对象树（虚拟 DOM），再对比新旧两棵树的差异，只把变化的部分写到真实 DOM。
 
-![从template到dom流程机制图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/react/%E4%BB%8Etemplate%E5%88%B0dom%E6%B5%81%E7%A8%8B%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
+![从template到dom流程机制图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/react/%E4%BB%8Etemplate%E5%88%B0dom%E6%B5%81%E7%A8%8B%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
 
 一次更新分三步：
 

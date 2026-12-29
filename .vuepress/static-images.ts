@@ -106,7 +106,7 @@ function getIndex(): Map<string, ImageInfo> {
 const used = new Map<string, ImageInfo>()
 
 /**
- * 正文里出现过的**外链**图（`https://hanphone.top/...`）。
+ * 正文里出现过的**外链**图（`https://file.hanphone.cn/...`）。
  *
  * 仓库里没有文件，算不出哈希也读不到尺寸，但设置页可以「先下一遍」：
  * 该图床带 `Access-Control-Allow-Origin: *`，用 CORS 取回来是正常响应

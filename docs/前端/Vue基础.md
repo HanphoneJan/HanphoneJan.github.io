@@ -11,7 +11,7 @@ Vue 是构建用户界面的渐进式 JavaScript 框架。它基于标准 HTML�
 
 「渐进式」的意思是**能用的部分才装**：给一个静态页面加交互，一个 `<script>` 引入运行时就够了；要路由就装 Vue Router，要状态管理就装 Pinia，要服务端渲染再上 Nuxt。Next.js 那种是全局接管，Vue 不是。
 
-![vue应用框架示例图1.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/vue/vue%E5%BA%94%E7%94%A8%E6%A1%86%E6%9E%B6%E7%A4%BA%E4%BE%8B%E5%9B%BE1.webp)
+![vue应用框架示例图1.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/vue/vue%E5%BA%94%E7%94%A8%E6%A1%86%E6%9E%B6%E7%A4%BA%E4%BE%8B%E5%9B%BE1.webp)
 
 ### 组合式 API 与选项式 API
 
@@ -376,7 +376,7 @@ VNode 就是一个普通 JS 对象，描述「要渲染什么」：
 
 渲染器拿到新旧两棵 VNode 树后做 `patch`：类型不同就整块替换，类型相同就只更新变化的属性和文本，子节点列表按 `key` 复用节点、做最小移动。`key` 写错（用 index）会让列表在插入/排序时复用错节点 —— 这是最常见的「输入框内容串位」来源。
 
-![从template到dom流程机制图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/react/%E4%BB%8Etemplate%E5%88%B0dom%E6%B5%81%E7%A8%8B%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
+![从template到dom流程机制图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/react/%E4%BB%8Etemplate%E5%88%B0dom%E6%B5%81%E7%A8%8B%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
 
 ### 插值表达式
 
@@ -735,7 +735,7 @@ const count = ref(0)
 
 ## 生命周期
 
-![vue生命周期流程图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/vue/vue%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B5%81%E7%A8%8B%E5%9B%BE.webp)
+![vue生命周期流程图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/vue/vue%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B5%81%E7%A8%8B%E5%9B%BE.webp)
 
 ### 钩子对照
 

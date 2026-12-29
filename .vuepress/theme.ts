@@ -271,12 +271,12 @@ export default hopeTheme({
             },
           },
           {
-            // **只碰同源图和 hanphone.top 的图，且一律用 CORS 去取。**
+            // **只碰同源图和 file.hanphone.cn 的图，且一律用 CORS 去取。**
             //
             // 背景：SW 直接 `fetch(no-cors request)` 拿回来的是 opaque 响应，
             // 浏览器会给 opaque 响应加随机填充 —— 实测一张 39KB 的跨域图占
             // 6.02MB 配额，417 张吃掉 2.87GB。读者翻几页就能把存储撑爆。
-            // 而 `hanphone.top` 的代理**带 `Access-Control-Allow-Origin: *`**
+            // 而 `file.hanphone.cn` 的代理**带 `Access-Control-Allow-Origin: *`**
             // （请求带 Origin 时才发，用 curl 不带 Origin 是看不到的），
             // 所以这里带 `fetchOptions.mode = 'cors'` 去取：响应类型是
             // `cors` 而不是 `opaque`，按真实大小入缓存（同图实测 41KB），
@@ -286,7 +286,7 @@ export default hopeTheme({
             // 它们本来也不在离线包的清单里。
             urlPattern: ({request, url}: {request: Request; url: URL}) =>
               request.destination === 'image' &&
-              (url.origin === self.location.origin || url.hostname === 'hanphone.top'),
+              (url.origin === self.location.origin || url.hostname === 'file.hanphone.cn'),
             handler: 'CacheFirst' as const,
             options: {
               cacheName: 'images',

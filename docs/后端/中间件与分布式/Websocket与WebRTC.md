@@ -29,7 +29,7 @@ WebSocket 是一种网络传输协议，可在单个 TCP 连接上进行全双�
 
 早期，很多网站为了实现推送技术，所用的技术都是轮询（也叫短轮询）。轮询是指由浏览器每隔一段时间向服务器发出 HTTP 请求，然后服务器返回最新的数据给客户端。浏览器需要不断的向服务器发出请求，然而 HTTP 请求与响应可能会包含较长的头部，其中真正有效的数据可能只是很小的一部分，会消耗很多带宽资源。
 常见的轮询方式分为轮询与长轮询
-![770a4455-5eae-4893-af7b-ab720e34cb51.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E8%BD%AE%E8%AF%A2%E5%92%8C%E9%95%BF%E8%BD%AE%E8%AF%A2%E7%A4%BA%E6%84%8F%E5%9B%BE.webp)
+![770a4455-5eae-4893-af7b-ab720e34cb51.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E8%BD%AE%E8%AF%A2%E5%92%8C%E9%95%BF%E8%BD%AE%E8%AF%A2%E7%A4%BA%E6%84%8F%E5%9B%BE.webp)
 
 ### 握手与数据传输
 
@@ -100,7 +100,7 @@ Socket.IO 代码库分为两个不同的层：
 
 ### 三要素
 
-![sse连接过程图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/network/sse%E8%BF%9E%E6%8E%A5%E8%BF%87%E7%A8%8B%E5%9B%BE.webp)
+![sse连接过程图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/network/sse%E8%BF%9E%E6%8E%A5%E8%BF%87%E7%A8%8B%E5%9B%BE.webp)
 
 #### 1. 必备响应头：text/event-stream
 

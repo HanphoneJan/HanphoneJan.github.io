@@ -153,7 +153,7 @@ typedef struct {
 
 监测指定 GPIO 口的电平信号
 
-![EXTI外部中断架构图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/stm32/EXTI外部中断架构图.webp)
+![EXTI外部中断架构图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/stm32/EXTI外部中断架构图.webp)
 
 ## TIM(timer 定时器)
 
@@ -167,7 +167,7 @@ typedef struct {
 
 ### 定时中断
 
-![定时中断时基单元结构.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/stm32/定时中断时基单元结构.webp)
+![定时中断时基单元结构.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/stm32/定时中断时基单元结构.webp)
 
 **具体看 timer.c 文件**
 
@@ -307,7 +307,7 @@ HEX 模式/十六进制模式/二进制模式：以原始数据的形式显示
 
 芯片原理图**P11**
 
-![STM32芯片电路原理图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/stm32/STM32芯片电路原理图.webp)
+![STM32芯片电路原理图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/stm32/STM32芯片电路原理图.webp)
 
 很好的一张电路原理图 ↓：
 
@@ -350,7 +350,7 @@ HEX 模式/十六进制模式/二进制模式：以原始数据的形式显示
 
 波形生成过程图：
 
-![PWM波形生成过程.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/stm32/PWM波形生成过程.webp)
+![PWM波形生成过程.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/stm32/PWM波形生成过程.webp)
 
 **PWM 就是一个 DA 转换，通过面积等效法将离散的数字信号模拟输出了连续的模拟信号。**
 

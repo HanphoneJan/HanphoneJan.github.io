@@ -13,7 +13,7 @@ Maven 的核心功能包括：
 
 ## Maven 模型
 
-![maven模型](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/maven模型.webp)
+![maven模型](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/maven模型.webp)
 
 ### 推荐项目目录
 
@@ -53,7 +53,7 @@ Maven 下载地址：http://maven.apache.org/download.cgi
 
 ## 依赖管理
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/backend/maven仓库交互图.webp" alt="maven仓库交互图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/maven仓库交互图.webp" alt="maven仓库交互图" />
 
 pom.xml 的 dependencies 列表列出了我们的项目需要构建的所有外部依赖项。
 
@@ -107,7 +107,7 @@ clean： 生命周期负责清理项目的临时文件和目录（主要是 targ
 
 default（build）：Maven 构建（build）生命周期是由以下几个阶段的序列组成的
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/backend/maven生命周期图.webp" alt="maven生命周期图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/maven生命周期图.webp" alt="maven生命周期图" />
 
 site： 生命周期用于生成项目站点文档
 

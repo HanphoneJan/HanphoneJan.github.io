@@ -138,7 +138,7 @@
             <div class="row-main">
               <span class="row-title">{{ row.label }}</span>
               <span class="row-meta">
-                {{ row.count }} 张 · {{ row.unknown ? '大小未知' : formatBytes(row.estimated) }} · hanphone.top
+                {{ row.count }} 张 · {{ row.unknown ? '大小未知' : formatBytes(row.estimated) }} · file.hanphone.cn
               </span>
             </div>
             <div class="row-state" :class="row.stateClass" :title="row.detail">
@@ -183,7 +183,7 @@
           </div>
         </div>
         <p class="group-note">
-          来自 hanphone.top，约 40 MB。阅读时看过的图会自动缓存；它没有内容指纹，
+          来自 file.hanphone.cn，约 40 MB。阅读时看过的图会自动缓存；它没有内容指纹，
           链接不变就算没变，图床失效也只影响这一组。
         </p>
       </section>
@@ -331,7 +331,7 @@
         <p>
           共享脚本是运行条、编辑器、图表等懒加载代码；Python 运行时是题解里
           「▶ 运行」的解释器；页面插图是本站正文里的结构图与项目配图；
-          题解可视化是逐帧动画数据。外链图片不在离线包里，它来自 hanphone.top。
+          题解可视化是逐帧动画数据。外链图片不在离线包里，它来自 file.hanphone.cn。
         </p>
       </details>
 
@@ -372,7 +372,7 @@
  *
  * ## 站内内容与第三方内容分开
  *
- * `remote` 板块（hanphone.top 上的 525 张配图）在清单里带 `thirdParty: true`：
+ * `remote` 板块（file.hanphone.cn 上的 525 张配图）在清单里带 `thirdParty: true`：
  * 它不计入板块覆盖率、不计入总量与「更新」，失败原因也只说图床。
  * 混在一起时「完整可用」永远亮不起来（站内全下完了它仍是 0/N），
  * 而且它的「指纹」是 sha1(url)，永远判「没变」。
@@ -565,7 +565,7 @@ const keysOf = (name: string): Set<string> => cacheKeys.get(name) ?? new Set<str
  * 只是离线时那条路由读不到我们写进去的那份 —— 该请求会去网络拿，然后失败。
  */
 function targetCache(url: string): string {
-  // 外链图（`https://hanphone.top/...`）同样由 SW 的 image 路由伺候，
+  // 外链图（`https://file.hanphone.cn/...`）同样由 SW 的 image 路由伺候，
   // 读的就是 `images` 桶。
   if (/^https?:\/\//i.test(url)) return IMAGE_CACHE
   // 12.9MB 的 Python 解释器有自己的桶，不归 SW 管（见 pyrunner/runtime.ts）
@@ -675,7 +675,7 @@ function absolute(url: string): string {
   return new URL(url, window.location.origin).href
 }
 
-/** 是不是别的站点的图（`hanphone.top` 那批） */
+/** 是不是别的站点的图（`file.hanphone.cn` 那批） */
 function isRemoteUrl(url: string): boolean {
   return /^https?:\/\//i.test(url)
 }

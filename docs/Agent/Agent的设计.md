@@ -59,7 +59,7 @@ ReAct的巧妙之处在于，它认识到**思考与行动是相辅相成的**�
 - **Observation (观察)：** 这是执行 `Action`后从外部工具返回的结果，例如搜索结果的摘要或API的返回值。
 
 智能体将不断重复这个 **Thought -> Action -> Observation** 的循环，将新的观察结果追加到历史记录中，形成一个不断增长的上下文，直到它在 `Thought`中认为已经找到了最终答案，然后输出结果。这个过程形成了一个强大的协同效应：**推理使得行动更具目的性，而行动则为推理提供了事实依据。**
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/ReAct%20%E8%8C%83%E5%BC%8F%E4%B8%AD%E7%9A%84%E2%80%9C%E6%80%9D%E8%80%83-%E8%A1%8C%E5%8A%A8-%E8%A7%82%E5%AF%9F%E2%80%9D%E5%8D%8F%E5%90%8C%E5%BE%AA%E7%8E%AF.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/ReAct%20%E8%8C%83%E5%BC%8F%E4%B8%AD%E7%9A%84%E2%80%9C%E6%80%9D%E8%80%83-%E8%A1%8C%E5%8A%A8-%E8%A7%82%E5%AF%9F%E2%80%9D%E5%8D%8F%E5%90%8C%E5%BE%AA%E7%8E%AF.webp)
 
 #### ReAct 提示词模板
 
@@ -175,7 +175,7 @@ class ReActAgent:
 
 ### Plan-and-Solve
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/Plan-and-Solve%20%E8%8C%83%E5%BC%8F%E7%9A%84%E4%B8%A4%E9%98%B6%E6%AE%B5%E5%B7%A5%E4%BD%9C%E6%B5%81.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/Plan-and-Solve%20%E8%8C%83%E5%BC%8F%E7%9A%84%E4%B8%A4%E9%98%B6%E6%AE%B5%E5%B7%A5%E4%BD%9C%E6%B5%81.webp)
 
 [Plan Mode | Claude AI Dev](https://claudeai.dev/docs/mechanics/foundation/plan-mode/?utm_source=chatgpt.com)
 
@@ -268,7 +268,7 @@ class Executor:
 
 ### Reflection
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/Reflection%20%E6%9C%BA%E5%88%B6%E4%B8%AD%E7%9A%84%E2%80%9C%E6%89%A7%E8%A1%8C-%E5%8F%8D%E6%80%9D-%E4%BC%98%E5%8C%96%E2%80%9D%E8%BF%AD%E4%BB%A3%E5%BE%AA%E7%8E%AF.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/Reflection%20%E6%9C%BA%E5%88%B6%E4%B8%AD%E7%9A%84%E2%80%9C%E6%89%A7%E8%A1%8C-%E5%8F%8D%E6%80%9D-%E4%BC%98%E5%8C%96%E2%80%9D%E8%BF%AD%E4%BB%A3%E5%BE%AA%E7%8E%AF.webp)
 **反思提示词 (Reflection Prompt)** 是 Reflection 机制的灵魂。它指示模型扮演“代码评审员”的角色，对上一轮生成的代码进行批判性分析，并提供具体的、可操作的反馈。
 
 ````python
@@ -320,9 +320,9 @@ MCP 可以类比为 **HTTP**（定义了通信的协议、格式、发现机制
 - **Resources**：将 Server 上的数据和内容开放给大语言模型。
 - **Prompts**：创建可复用的提示词模板和工作流程。
 
-![大模型MCP与Agent交互.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E5%A4%A7%E6%A8%A1%E5%9E%8BMCP%E4%B8%8EAgent%E4%BA%A4%E4%BA%92.webp)
+![大模型MCP与Agent交互.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E5%A4%A7%E6%A8%A1%E5%9E%8BMCP%E4%B8%8EAgent%E4%BA%A4%E4%BA%92.webp)
 
-![mcp示例图1.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/mcp%E7%A4%BA%E4%BE%8B%E5%9B%BE1.webp)
+![mcp示例图1.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/mcp%E7%A4%BA%E4%BE%8B%E5%9B%BE1.webp)
 
 #### MCP的组成
 
@@ -545,7 +545,7 @@ result = memory_tool.execute("search",
 ### Memory Manager
 
 MemoryManager则负责核心的记忆管理逻辑。MemoryTool在初始化时会创建一个MemoryManager实例，并根据配置启用不同类型的记忆模块。
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/HelloAgents%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B.webp.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/HelloAgents%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B.webp.webp)
 
 #### 1. 工作记忆 (Working Memory)
 
@@ -714,7 +714,7 @@ Retrieval-Augmented Generation，**检索**是指从知识库中查询相关内�
 
 ### RAG的系统设计
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/hello-agentRAG%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/hello-agentRAG%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.webp)
 **可以将RAG也设计为tool**
 
 ```plaintext
@@ -773,7 +773,7 @@ localSearch与globalSearch两种检索方式，前者更适合细节性，后者
 | **工具上下文**     | 工具可以访问和产生什么（对状态、存储、运行时上下文的读/写） | 持久       |
 | **生命周期上下文** | 模型和工具调用之间发生什么（摘要、防护栏、日志等）          | 持久       |
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/Prompt%20engineering%20vs%20Context%20engineering.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/Prompt%20engineering%20vs%20Context%20engineering.webp)
 **上下文腐蚀（context rot）**——当窗口过大时，位于中间部分的信息容易被“忽视”，回忆准确率下降。因此 **上下文必须被视作一种有限资源，且具有边际收益递减**。
 上下文工程是提示工程的自然演进。提示工程关注如何编写与组织 LLM 的指令以获得更优结果（例如系统提示的写法与结构化策略）；而上下文工程则是**在推理阶段，如何策划与维护“最优的信息集合（tokens）”**，其中不仅包含提示本身，还包含其他会进入上下文窗口的一切信息。
 
@@ -939,7 +939,7 @@ Gather-Select-Structure-Compress流水线机制
 #### Qdrant
 
 [本地快速入门 - Qdrant 向量数据库](https://qdrant.org.cn/documentation/quickstart/)
-![qdrant官方架构图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/qdrant%E5%AE%98%E6%96%B9%E6%9E%B6%E6%9E%84%E5%9B%BE.webp)
+![qdrant官方架构图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/qdrant%E5%AE%98%E6%96%B9%E6%9E%B6%E6%9E%84%E5%9B%BE.webp)
 
 ```shell
 # 创建命名卷（推荐！）
@@ -978,7 +978,7 @@ Agentic RL 的关键特征是多步交互、每一步的行动都会改变环境
 | 自我改进 (Self-Improvement) | 回顾输出、纠正错误并优化策略。RL 让智能体学会自我反思与调整，实现持续改进。            |
 | 感知 (Perception)         | 理解多模态信息。RL 可提升视觉推理能力，使智能体学会使用视觉工具并进行视觉规划。          |
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/HelloAgents%20Agentic%20RL%20%E6%9E%B6%E6%9E%84.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/HelloAgents%20Agentic%20RL%20%E6%9E%B6%E6%9E%84.webp)
 
 ### 三种训练数据格式
 
@@ -1124,7 +1124,7 @@ Offload 是一种**显存扩展技术**，将训练过程中不常访问的数�
 工具调用是智能体的核心能力之一。智能体需要理解用户意图，选择合适的工具，并正确构造函数调用。相关的评估基准包括：
 
 - **BFCL (Berkeley Function Calling Leaderboard)**：UC Berkeley 推出，包含 1120+测试样本，涵盖 simple、multiple、parallel、irrelevance 四个类别，使用 AST 匹配算法评估，数据集规模适中，社区活跃。
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/BFCL%20%E8%AF%84%E4%BC%B0%E6%B5%81%E7%A8%8B%E5%9B%BE.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/BFCL%20%E8%AF%84%E4%BC%B0%E6%B5%81%E7%A8%8B%E5%9B%BE.webp)
 
 1. 准确率 (Accuracy)
 2. AST 匹配率 (AST Match Rate)
@@ -1290,7 +1290,7 @@ A2A 现有实现大部分为 `Sample Code`，并且即使有 Python 的实现也
 
 ## 如何设计一款Vibe Coding工具
 
-![VibeCoding系统交互图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/VibeCoding%E7%B3%BB%E7%BB%9F%E4%BA%A4%E4%BA%92%E5%9B%BE.webp)
+![VibeCoding系统交互图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/VibeCoding%E7%B3%BB%E7%BB%9F%E4%BA%A4%E4%BA%92%E5%9B%BE.webp)
 
 ## Agent应用分析
 

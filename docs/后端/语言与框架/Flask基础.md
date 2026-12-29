@@ -7,7 +7,7 @@ sidebar_position: 5
 ## Flask核心基础
 
 Flask是轻量级Web框架（"微框架"），核心仅包含路由、模板、请求响应处理，扩展通过第三方库实现（如数据库、表单验证等），灵活性高。
-![Flask框架图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/backend/Flask%E6%A1%86%E6%9E%B6%E5%9B%BE.webp)
+![Flask框架图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/Flask%E6%A1%86%E6%9E%B6%E5%9B%BE.webp)
 
 ### Flask最小应用示例
 

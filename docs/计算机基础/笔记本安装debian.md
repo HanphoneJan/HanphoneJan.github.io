@@ -26,7 +26,7 @@
    1. 重启笔记本，开机时快速、连续按快捷键（F2、F10、Esc、Del等等，自行搜索）；可以多试几次开机时多按几次，总能进入
    2. 进入后，找到「Boot」或「启动」选项，找到「Secure Boot」（安全启动），设置为「Disabled」（关闭）；
    3. 找到「Save and Exit」（保存并退出），确认退出，电脑会自动重启（重启后先不继续，回到Windows做下一步）。
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%85%B3%E9%97%AD%E7%AC%94%E8%AE%B0%E6%9C%AC%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%85%B3%E9%97%AD%E7%AC%94%E8%AE%B0%E6%9C%AC%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8.webp)
 
 ## 使用Rufus制作U盘启动盘（推荐）
 
@@ -43,7 +43,7 @@ Rufus 会开始把 ISO 写入 U 盘，进度条会显示当前进度。
 写入完成后，「状态」栏会显示「准备就绪」的绿色提示，点击「关闭」就可以用制作好的 U 盘去安装 Debian 系统了。
 
 然后在开机时进入启动项选择界面，选择从U盘启动（USB Hard Disk，表述可能不同），进入安装界面。跳转到[安装过程](#安装过程)。
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E4%BB%8EU%E7%9B%98%E5%90%AF%E5%8A%A8.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E4%BB%8EU%E7%9B%98%E5%90%AF%E5%8A%A8.webp)
 
 ## 无U盘创建启动盘
 
@@ -91,16 +91,16 @@ Rufus 会开始把 ISO 写入 U 盘，进度条会显示当前进度。
 7. 输入「ls /cdrom」，按回车，如果能看到和FAT32分区里一样的文件（比如dists文件夹），说明挂载成功；
 8. 输入「exit」，按回车，退出shell界面，回到安装界面；
 9. 此时再重新探测安装介质，就能正常识别，继续下一步安装即可。
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E6%89%BE%E5%88%B0%E5%AE%89%E8%A3%85%E4%BB%8B%E8%B4%A8%E6%89%80%E5%9C%A8%E7%A1%AC%E7%9B%98%E5%88%86%E5%8C%BA.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E6%89%BE%E5%88%B0%E5%AE%89%E8%A3%85%E4%BB%8B%E8%B4%A8%E6%89%80%E5%9C%A8%E7%A1%AC%E7%9B%98%E5%88%86%E5%8C%BA.webp)
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%AE%89%E8%A3%85%E7%BB%84%E4%BB%B6.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%AE%89%E8%A3%85%E7%BB%84%E4%BB%B6.webp)
 
 挂载成功后，安装就和正常用U盘安装一样了
 
 ## 安装过程
 
 参考资料：[Debian 13 安装教程：桌面版和服务器，一步步图文指南 - 系统极客](https://www.sysgeek.cn/install-debian-13/)
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%AE%89%E8%A3%85%E7%A8%8B%E5%BA%8F%E4%B8%BB%E8%8F%9C%E5%8D%95.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%AE%89%E8%A3%85%E7%A8%8B%E5%BA%8F%E4%B8%BB%E8%8F%9C%E5%8D%95.webp)
 
 ### 语言、地区
 
@@ -109,7 +109,7 @@ Rufus 会开始把 ISO 写入 U 盘，进度条会显示当前进度。
 ### 网络配置
 
 一般选择自动配置，连接家里的WiFi（或插网线），下一步；选择WIFI后需要选择加密方式，一般是WPA
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E7%BD%91%E7%BB%9C%E9%85%8D%E7%BD%AE.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E7%BD%91%E7%BB%9C%E9%85%8D%E7%BD%AE.webp)
 
 ### 用户与密码
 
@@ -121,17 +121,17 @@ root密码至少8位，建议创建一个普通用户账户作为日常操作使
 2. 找到之前我们压缩出来的「未分配空间」（不是FAT32分区，是最开始压缩的、除了8G之外的未分配空间，比如你原本压缩了100G，8G用来放镜像，剩下92G就是未分配空间）；
 3. 选择「 **对空闲空间进行自动分区** 」，新手推荐选择「将所有文件放在同一个分区中」
 4. 分区完成后，确认「安装引导器的设备」：选择你安装Linux的硬盘（比如/dev/sda），如果安装双系统就不要选Windows分区，否则会覆盖Windows引导；
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%88%86%E5%8C%BA%E5%90%91%E5%AF%BC.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%88%86%E5%8C%BA%E5%90%91%E5%AF%BC.webp)
 
 
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%88%86%E5%8C%BA%E6%96%B9%E6%A1%88.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E9%80%89%E6%8B%A9%E5%88%86%E5%8C%BA%E6%96%B9%E6%A1%88.webp)
 
 #### ⭐我遇到的分区错误
 
 分区的最后一步可能遇到错误：
 Partition(s), 7 on /dev/nvme0n1 have been written, but we have been unable to inform the kernel of the change, probably because it/they are in use. As a result, the old partition(s) will remain in use. You should reboot now before making further changes.
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E6%97%A0U%E7%9B%98%E5%AE%89%E8%A3%85%E7%A3%81%E7%9B%98%E5%88%86%E5%8C%BA%E9%94%99%E8%AF%AF.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E6%97%A0U%E7%9B%98%E5%AE%89%E8%A3%85%E7%A3%81%E7%9B%98%E5%88%86%E5%8C%BA%E9%94%99%E8%AF%AF.webp)
 
 翻译：分区表已经 **写到磁盘上了** ，但 **内核没法立刻刷新分区信息** ，因为这个磁盘（或其中的分区） **正在被使用** 。所以现在系统内存里还在用“旧的分区表”。你应该 **重启** ，再继续后续操作。
 
@@ -140,7 +140,7 @@ Partition(s), 7 on /dev/nvme0n1 have been written, but we have been unable to in
 **复盘分区错误原因：安装器正在使用 /dev/nvme0n1 上的某个分区运行，同时又在修改 /dev/nvme0n1 的分区表，即“边用这块盘启动安装器，边改这块盘的分区表”。**
 
 **GPT推荐做法：直接用电源键重启电脑，再 从 同一个 FAT32 分区 启动安装器，再进入分区步骤。**
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%AE%8C%E6%88%90%E5%88%86%E5%8C%BA%E6%93%8D%E4%BD%9C.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/debian%E5%AE%89%E8%A3%85/%E5%AE%8C%E6%88%90%E5%88%86%E5%8C%BA%E6%93%8D%E4%BD%9C.webp)
 
 ### 配置软件包管理器：更新源
 

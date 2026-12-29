@@ -15,7 +15,7 @@ Node.js不是编程语言，而是基于Chrome V8引擎的JavaScript运行时环
 ## Node.js工作机制
 参考：[Node.js 工作机制 | 菜鸟教程](https://www.runoob.com/nodejs/how-nodejs-works.html)
 
-![nodejs工作机制图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/nodejs/nodejs%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
+![nodejs工作机制图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/nodejs/nodejs%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6%E5%9B%BE.webp)
 - **V8 JavaScript Engine**：这是 Node.js 的核心，负责执行 JavaScript 代码。V8 是 Chrome 浏览器的 JavaScript 引擎，它将 JavaScript 代码编译成机器码以提高执行效率。
 - **Node.js Bindings (Node API)**：这一层提供了一组 API，允许 JavaScript 代码与操作系统进行交互。这些 API 包括文件系统、网络、进程等操作。
 - **Libuv (Asynchronous I/O)**：Libuv 是一个跨平台的异步 I/O 库，它在 Node.js 下运行，用于处理文件系统、网络和进程等异步操作。Libuv 使用事件循环和工作线程来处理这些操作，而不会阻塞主线程。
@@ -53,7 +53,7 @@ Node.js不是编程语言，而是基于Chrome V8引擎的JavaScript运行时环
 5. I/O 完成后，回调函数被放入事件队列
 6. 事件循环在适当阶段执行回调
 
-![nodejs的非阻塞IO原理.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/nodejs/nodejs%E7%9A%84%E9%9D%9E%E9%98%BB%E5%A1%9EIO%E5%8E%9F%E7%90%86.webp)
+![nodejs的非阻塞IO原理.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/nodejs/nodejs%E7%9A%84%E9%9D%9E%E9%98%BB%E5%A1%9EIO%E5%8E%9F%E7%90%86.webp)
 和Js的异步编程机制一致，有三个，分别是回调函数、Promise、Async/Await。
 
 ### 单线程与多进程

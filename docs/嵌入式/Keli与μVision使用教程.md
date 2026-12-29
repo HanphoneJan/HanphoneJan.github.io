@@ -53,7 +53,7 @@ ARM 和 C51 要在同一文件夹；PACK 要在 keil_v5 下
 
 选择设备后会弹出该界面，需要选择
 
-![1bd4d122-7674-4086-a868-0b6b4b0b9ca9.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/keli%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE%E8%AE%BE%E5%A4%87%E6%96%87%E4%BB%B6.webp)
+![1bd4d122-7674-4086-a868-0b6b4b0b9ca9.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/keli%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE%E8%AE%BE%E5%A4%87%E6%96%87%E4%BB%B6.webp)
 
 #### 仿真设置
 
@@ -64,7 +64,7 @@ ARM 和 C51 要在同一文件夹；PACK 要在 keil_v5 下
 右键点击项目，选择「Options for Target」。
 切换到「Debug」选项卡，在「Use」旁边选择  **「Use Simulator」**（软件仿真）
 
-![f1d85f6a-e288-4ff5-9e75-6efe1c86fe97.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/keli%E4%BB%BF%E7%9C%9Fdebug%E9%80%89%E9%A1%B9.webp)
+![f1d85f6a-e288-4ff5-9e75-6efe1c86fe97.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/keli%E4%BB%BF%E7%9C%9Fdebug%E9%80%89%E9%A1%B9.webp)
 
 在 File -> Device Database 中查看设备型号对应的信息，比如 STM32F103C8 对于的 DARMSTM.DLL("-pSTM32F103C8") ，填入 Dialog DLL 与 Parameter
 如果这里不进行修改，仿真调试的时候就会一直循环在等待 HSE，这是由于仿真没有外部晶振进行起振。

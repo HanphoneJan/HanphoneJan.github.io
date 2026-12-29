@@ -263,9 +263,9 @@ if __name__ == "__main__":
 ### 3. 自动接口文档
 写代码时自动生成可交互的 API 文档，不用手动写 Swagger/OpenAPI。
   - Swagger UI：`http://localhost:8000/docs`（可视化、可直接调试接口）
-![fastapi的swagger接口页面示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/backend/fastapi%E7%9A%84swagger%E6%8E%A5%E5%8F%A3%E9%A1%B5%E9%9D%A2%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
+![fastapi的swagger接口页面示例图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/fastapi%E7%9A%84swagger%E6%8E%A5%E5%8F%A3%E9%A1%B5%E9%9D%A2%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
   - ReDoc：`http://localhost:8000/redoc`（更简洁的文档展示）。
-  ![fastapi的redoc接口页面示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/backend/fastapi%E7%9A%84redoc%E6%8E%A5%E5%8F%A3%E9%A1%B5%E9%9D%A2%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
+  ![fastapi的redoc接口页面示例图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/fastapi%E7%9A%84redoc%E6%8E%A5%E5%8F%A3%E9%A1%B5%E9%9D%A2%E7%A4%BA%E4%BE%8B%E5%9B%BE.webp)
 
 
 ### 4. 依赖注入（Dependencies）

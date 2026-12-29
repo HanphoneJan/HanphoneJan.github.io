@@ -13,13 +13,13 @@ const REMOTE = /^(?:https?:)?\/\//i
  * **能预缓存**的外链图：对方必须发 CORS 头，否则 `fetch` 只会抛
  * `TypeError: Failed to fetch`（`<img>` 不受影响，但离线包存不下来）。
  *
- * 目前只有两个：自己的图床 `hanphone.top`（代理带 `ACAO: *`）和 GitHub raw。
+ * 目前只有两个：自己的图床 `file.hanphone.cn`（代理带 `ACAO: *`）和 GitHub raw。
  * 其余外链（`latex.csdn.net` 的公式图、`runoob.com` 的速查表）实测都不发
  * CORS 头，进清单只会在设置页里变成几条永远失败的条目 —— 所以只登记这两个
  * 域名，`REMOTE` 仍然负责给所有外链补 `loading="lazy"`。
  */
 const CACHEABLE_REMOTE =
-  /^https?:\/\/(?:www\.)?(?:hanphone\.top|raw\.githubusercontent\.com)\//i
+  /^https?:\/\/(?:www\.)?(?:file\.hanphone\.cn|raw\.githubusercontent\.com)\//i
 
 /**
  * 正文里 `<img>` 的两处加工：
@@ -29,7 +29,7 @@ const CACHEABLE_REMOTE =
  *    URL，旧缓存自然不再命中；`width`/`height` 让浏览器在下载完成前按真实
  *    比例占位，滚到图时不会整页跳（CLS）。配合 `index.scss` 的
  *    `img[width][height] { height: auto }`，窄屏下仍按 `max-width: 100%` 缩。
- * 2. **懒加载（外链图）**。仓库里没有那些文件（`hanphone.top` 上的 500 多张），
+ * 2. **懒加载（外链图）**。仓库里没有那些文件（`file.hanphone.cn` 上的 500 多张），
  *    构建期算不出哈希也拿不到尺寸，但至少可以给它们 `loading="lazy"` ——
  *    否则编译原理那种一页 40 多张图的文档会一次性把它们全排进加载队列。
  *

@@ -119,7 +119,7 @@ ARM 内核不是一个纯粹的 RISC 体系结构，ARM 指令集与纯粹的 RI
 
 回写：将指令产生的结果写回到寄存器堆，包括任何从寄存器读出的数据
 
- <img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/ARM五级流水线执行流程.webp" alt="ARM五级流水线执行流程"/>
+ <img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/ARM五级流水线执行流程.webp" alt="ARM五级流水线执行流程"/>
 
 ### 2.4 ARM 处理器工作状态
 
@@ -202,7 +202,7 @@ ARM 指令集 ，所有的指令长度都是 32 位 ，并且大多数指令都�
 
 ##### 机器码
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/ARM指令机器码格式.webp" alt="ARM指令机器码格式" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/ARM指令机器码格式.webp" alt="ARM指令机器码格式" />
 
 **后缀**
 
@@ -303,7 +303,7 @@ RRX：带进位位的循环右移(Rotate Right Extended) 。把寄存器中的 3
 
 将基址寄存器的内容与指令中给出的地址偏移量相加，得到操作数所在的存储器的有效地址。常用于访问某基地址附近的地址单元。（4K 范围的偏移）
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/ARM基址变址寻址图解.webp" alt="ARM基址变址寻址图解" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/ARM基址变址寻址图解.webp" alt="ARM基址变址寻址图解" />
 
 ##### 偏移地址方式
 
@@ -343,7 +343,7 @@ LDMIA/STMIA Increment After(先传送，后地址加 4)
 LDMIB/STMIB Increment Before(先地址加 4 ,后传送)
 LDMDA/STMDA Decrement After(先传送，后地址减 4)
 LDMDB/STMDB Decrement Before (先地址减 4,后传送)
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/ARM多寄存器寻址操作示意图.webp" alt="ARM多寄存器寻址操作示意图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/ARM多寄存器寻址操作示意图.webp" alt="ARM多寄存器寻址操作示意图" />
 
 #### 3.2.7 堆栈寻址
 
@@ -633,7 +633,7 @@ BLT loop            ; 如果i < 11，继续循环
 
 ATPCS 规定，ARM 的数据堆栈为 FD 型堆栈，即递减满堆栈。 ATPCS 标准规定，对于参数个数不多于 4 的函数，编译器必须按参数在列表中的顺序，自左向右为它们分配寄存器 R0~R3。其中函数返回时，R0 还被用来存放函数的返回值。 如果函数的参数多于 4 个，那么多余的参数则按自右向左的顺序压入数据堆栈，即参数入栈顺序与参数顺序相反。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/ATPCS参数传递规则.webp" alt="ATPCS参数传递规则" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/ATPCS参数传递规则.webp" alt="ATPCS参数传递规则" />
 
 #### 汇编子程序
 
@@ -756,7 +756,7 @@ S3C2440 的 DMA 在以下 四种情况 可运行：
 
 DMA 的主要优点是：可以不通过 CPU 的中断来实现数据的传输，DMA 的运行可以通过软件或者通过外围设备的中断和请求来初始化。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/DMA数据传输示意图.webp" alt="DMA数据传输示意图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/DMA数据传输示意图.webp" alt="DMA数据传输示意图" />
 
 传送完规定的数据后，DMA 撤销 HOLD 信号，CPU 也撤销 HLDA 信号，并且恢复对三条总线的控制。
 
@@ -840,7 +840,7 @@ S3C2440 有两个中断挂起寄存器：源挂起寄存器（SRCPND） 和 中�
 
 中断系统有 6 个 分仲裁器 和 1 个 总仲裁器，每一个仲裁器可以处理 6 路 中断。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/S3C2440中断优先级仲裁器.webp" alt="S3C2440中断优先级仲裁器" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/S3C2440中断优先级仲裁器.webp" alt="S3C2440中断优先级仲裁器" />
 
 S3C2440 将中断源分为两级: 中断源和子中断源（次级中断源）：32 个中断源中包含单一中断源和复合中断源。
 复合中断源是子中断源（次级中断源）的复合信号。
@@ -973,7 +973,7 @@ TCNTBn 和 TCMPBn 双重缓冲器的特性使 定时器频率 和 占空比改�
 
 ​ 脉宽调制定时器 有一个 双缓冲功能，在这种情况下，改变下次加载值的同时 不影响 当前定时周期。因此，尽管设置一个 新的定时器值，当前定时器的操作将会继续完成而不受影响。双缓冲功能时序图如下所示：
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/arm/定时器双缓冲模式时序图.webp" alt="定时器双缓冲模式时序图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/arm/定时器双缓冲模式时序图.webp" alt="定时器双缓冲模式时序图" />
 
 在原周期时修改 TCNTBn 的值不会影响当前的计数周期，在计数满一个周期时系统产出中断并重新从定时器计数缓冲寄存器加载初值到减法计数器。
 

@@ -80,7 +80,7 @@ export default defineConfig({
     open: true, // 启动后自动打开浏览器
     proxy: { // 接口代理（解决跨域）
       '/api': {
-        target: 'https://www.hanphone.top/api',
+        target: 'https://file.hanphone.cn/api',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '')
       }

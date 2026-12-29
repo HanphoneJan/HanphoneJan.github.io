@@ -34,7 +34,7 @@ Docker是基于Linux的，运行在Windows和Mac上的Docker都虚拟了一个Li
 **Namespaces** 用于隔离进程的资源视图，使得容器只能看到自己内部的进程ID、网络资源和文件目录，而看不到宿主机的。
 Docker容器本质上是一个特殊的进程，但进入容器内部后，其表现如同一个独立的操作系统。
 **Docker仓库 (Registry)** 用于存放和分享Docker镜像，Docker Hub是Docker的官方公共仓库。
-![docker命令架构.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/docker%E6%9E%B6%E6%9E%84.webp)
+![docker命令架构.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/docker%E6%9E%B6%E6%9E%84.webp)
 
 ### Docker镜像格式
 面试被问到这个了，不会，没绷住。
@@ -306,7 +306,7 @@ CMD ["--port", "8000"]
 
 **自定义子网**：创建使用`docker network create <子网名称>`，加入使用`docker run --network <子网名称> ...`。同一子网内的容器可以使用**容器名称**互相访问（Docker内部DNS机制），不同子网之间默认隔离。
 
-![docker入门桥接网络子网.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/docker%E5%85%A5%E9%97%A8%E6%A1%A5%E6%8E%A5%E7%BD%91%E7%BB%9C%E5%AD%90%E7%BD%91.webp)
+![docker入门桥接网络子网.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/docker%E5%85%A5%E9%97%A8%E6%A1%A5%E6%8E%A5%E7%BD%91%E7%BB%9C%E5%AD%90%E7%BD%91.webp)
 
 ### Host 主机模式
 **功能**是Docker容器直接共享宿主机的网络命名空间；**IP地址**为容器直接使用宿主机的IP地址；**端口**无需端口映射（`-p`），容器内的服务直接运行在宿主机的端口上，通过宿主机的IP和端口即可访问；**用途**是解决一些复杂的网络问题；**语法**为`docker run --network host ...`。
@@ -325,7 +325,7 @@ CMD ["--port", "8000"]
 `image`对应`docker run`中的镜像名；`environment`对应`docker run`的`-e`参数；
 `volumes`对应`docker run`的`-v`参数；`ports`对应`docker run`的`-p`参数。
 **网络**方面，Docker Compose会自动为每个Compose文件创建一个默认子网，文件中定义的所有容器都会自动加入此子网，并可通过服务名称互相访问；`depends_on`定义容器的启动顺序，确保依赖服务先启动。
-![dockercompose入门示例对比.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/dockercompose%E5%85%A5%E9%97%A8%E7%A4%BA%E4%BE%8B%E5%AF%B9%E6%AF%94.webp)
+![dockercompose入门示例对比.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/dockercompose%E5%85%A5%E9%97%A8%E7%A4%BA%E4%BE%8B%E5%AF%B9%E6%AF%94.webp)
 compose文件示例
 ```yaml
 # 版本声明（根据Docker Compose版本选择，常用3.x）

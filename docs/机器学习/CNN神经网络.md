@@ -89,7 +89,7 @@ sidebar_position: 2
 - **局限性**
   该卷积核只能检测垂直边缘，无法检测水平边缘。若将图像转置后再用同样的卷积核运算，输出全为 0，说明卷积核具有方向性。
 #### 识别数字的CNN神经网络示例
-![CNN识别数字6神经网络示例图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/03-CNN识别数字6示例.webp)
+![CNN识别数字6神经网络示例图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/03-CNN识别数字6示例.webp)
 
 #### 延伸思考
 - 平移不变性的缺点：如果物体在不同位置有不同含义（如文字顺序），可能不适用。
@@ -266,7 +266,7 @@ LeNet 的架构分为两部分：**卷积编码器**（提取图像特征）和*
   - 输出：16 个 10×10 的特征图。
   - **汇聚**：2×2 平均汇聚层，步幅 2，输出变为 16 个 5×5 的特征图（尺寸再次减半）。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/04-LeNet网络架构.webp" alt="LeNet卷积神经网络架构" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/04-LeNet网络架构.webp" alt="LeNet卷积神经网络架构" />
 
 #### **全连接层：从特征到分类**
 
@@ -339,7 +339,7 @@ net = nn.Sequential(
   - 每个块的最后有一个 **2×2 最大池化层**，步幅为 2，将图像尺寸减半（例如从 224×224→112×112）。
   - 这样的设计让网络可以逐层提取更复杂的特征，同时通过池化层降低计算量。
 #### VGG 网络的架构细节
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/05-VGG网络架构.webp" alt="VGG网络架构图" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/05-VGG网络架构.webp" alt="VGG网络架构图" />
 卷积层部分：VGG 有多种变体（如 VGG-11、VGG-16、VGG-19），数字代表总层数。
 
 全连接层部分：与 AlexNet 类似，包含 3 层全连接层（4096→4096→10），中间用 Dropout 防止过拟合，输出层对应分类类别（如 Fashion-MNIST 的 10 类）。
@@ -366,7 +366,7 @@ net = nn.Sequential(
   - 在每个像素的**通道维度上**应用一个“小型多层感知机（MLP）”，相当于用多个 1×1 卷积层模拟全连接层的计算，保留空间结构的同时增加非线性。
   - 最终用**全局平均汇聚层**替代全连接层，直接对每个通道的全局信息求和，输出分类结果，大幅减少参数数量。
 
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/06-NiN网络架构.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/06-NiN网络架构.webp)
 
 #### **NiN 块的结构：三次卷积，增强特征表达**
 
@@ -401,7 +401,7 @@ net = nn.Sequential(
 ## 含并行连结的网络 GoogleNet
 
 #### GoogLeNet 的核心创新：Inception 块
-![](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/07-Inception块结构.webp)
+![](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/07-Inception块结构.webp)
 
 ##### Inception 块的设计思想
 
@@ -560,7 +560,7 @@ class BatchNorm(nn.Module):
 激活函数：如 ReLU，引入非线性；
 跳跃连接（Skip Connection）：将输入 x 直接加到卷积层的输出上（需保证维度匹配）。
 若输入与输出通道数或尺寸不同，用 1×1 卷积调整输入（`use_1x1conv=True`），确保能与输出相加。
-![残差网络](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/08-残差网络跳跃连接.webp)
+![残差网络](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/08-残差网络跳跃连接.webp)
 
 #### ResNet整体架构
 **基础模块**：由多个残差块组成，每个模块内的残差块输出通道数相同，且第一个残差块可能通过步幅和 1×1 卷积调整尺寸和通道数。

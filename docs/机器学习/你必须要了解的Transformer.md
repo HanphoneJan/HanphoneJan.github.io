@@ -10,7 +10,7 @@ LLM大模型，最重要的就是了解Transformer！！！论文：[Attention I
 
 **Layer Norm层归一化 + MSA多头自注意力 + Layer Norm + FFN前馈神经网络 + Residual残差连接**
 
-![Transformer架构图](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/transformer论文结构图.webp)
+![Transformer架构图](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/transformer论文结构图.webp)
 
 ## 分词 (Tokenization) 
 
@@ -32,7 +32,7 @@ Embedding（查表变向量）
 
 **案例演示：** 假设我们的迷你语料库是 `{"hug": 1, "pug": 1, "pun": 1, "bun": 1}`，并且我们想构建一个大小为 10 的词表。BPE 的训练过程可以用下表3.1来表示：
 
-![BPE 算法合并过程示例](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/BPE算法合并过程示例.png)
+![BPE 算法合并过程示例](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/BPE算法合并过程示例.png)
 
 训练结束后，词表大小达到 10，我们就得到了新的分词规则。现在，对于一个未见过的词 "bug"，分词器会先查找 "bug" 是否在词表中，发现不在；然后查找 "bu"，发现不在；最后查找 "b" 和 "ug"，发现都在，于是将其切分为 `['b', 'ug']`。
 
@@ -120,7 +120,7 @@ Self-Attention
 
 ##### **与卷积、循环网络的对比**
 
-![自注意力机制和卷积和循环神经网络结构对比图](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/自注意力机制和卷积和循环神经网络结构对比图.webp)
+![自注意力机制和卷积和循环神经网络结构对比图](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/自注意力机制和卷积和循环神经网络结构对比图.webp)
 
 | **架构**     | **计算复杂度** | **并行能力** | **最长路径长度** | **适合场景**       |
 | ------------------ | -------------------- | ------------------ | ---------------------- | ------------------------ |
@@ -132,12 +132,12 @@ Self-Attention
 
 - **步骤 1：线性变换**：将输入的查询（Query）、键（Key）、值（Value）通过不同的线性层（全连接层）投影到多个子空间变成多头。例如，假设输入维度是 100，分成 5 个头，每个头的维度变为 20（100/5=20）。
   - 公式：$\text{Query}_i = W_i^Q \cdot \text{Query}, \quad \text{Key}_i = W_i^K \cdot \text{Key}, \quad \text{Value}_i = W_i^V \cdot \text{Value}$ （每个头有独立的投影矩阵$W_i^Q, W_i^K, W_i^V$，且总输入维度需能被头数整除）
-    ![单头注意力变多头注意力.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E5%8D%95%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E5%8F%98%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.webp)
+    ![单头注意力变多头注意力.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E5%8D%95%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E5%8F%98%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.webp)
 - **步骤 2：并行计算注意力**：每个头独立计算注意力权重，得到各自的输出，每个头对应一个独特的语义子空间（捕捉不同类型的语义关联，如语法依赖、语义相似性）。
   计算逻辑：对每个头的 $Query_i$ 和 $Key_i$ 计算**点积相似度**，经缩放（除以 $\sqrt{d_k}$，$d_k$ 为 Key 维度）和 Softmax 归一化得到权重，再用权重对 $Value_i$ 加权求和。
-  ![用query与各个词的key相乘得到value.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E7%94%A8query%E4%B8%8E%E5%90%84%E4%B8%AA%E8%AF%8D%E7%9A%84key%E7%9B%B8%E4%B9%98%E5%BE%97%E5%88%B0value.webp)
+  ![用query与各个词的key相乘得到value.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E7%94%A8query%E4%B8%8E%E5%90%84%E4%B8%AA%E8%AF%8D%E7%9A%84key%E7%9B%B8%E4%B9%98%E5%BE%97%E5%88%B0value.webp)
 - **步骤 3：结果拼接与变换**：将各头的输出按维度拼接，恢复至原输入维度，再通过一个线性层融合多头部信息，得到最终的自注意力输出。
-  ![拼接value得到带全部上下文信息的词向量.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E6%8B%BC%E6%8E%A5value%E5%BE%97%E5%88%B0%E5%B8%A6%E5%85%A8%E9%83%A8%E4%B8%8A%E4%B8%8B%E6%96%87%E4%BF%A1%E6%81%AF%E7%9A%84%E8%AF%8D%E5%90%91%E9%87%8F.webp)
+  ![拼接value得到带全部上下文信息的词向量.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E6%8B%BC%E6%8E%A5value%E5%BE%97%E5%88%B0%E5%B8%A6%E5%85%A8%E9%83%A8%E4%B8%8A%E4%B8%8B%E6%96%87%E4%BF%A1%E6%81%AF%E7%9A%84%E8%AF%8D%E5%90%91%E9%87%8F.webp)
 
 ##### 一句话理解文本句子里的 Q、K、V
 
@@ -154,7 +154,7 @@ Self-Attention
 #### 单头与多头注意力机制结构对比
 
 对于不同的注意力头，各个头的参数最初是随机赋值的，在训练过程中通常会朝着不同的方向演变。真实的 NLP 任务（如翻译、文本分类）的损失函数，对不同类型的特征都有需求 —— 单一特征模式无法最小化损失，模型必须让多头分工才能达到最优性能。
-![单头与多头注意力机制结构对比.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E5%8D%95%E5%A4%B4%E4%B8%8E%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94.webp)
+![单头与多头注意力机制结构对比.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E5%8D%95%E5%A4%B4%E4%B8%8E%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94.webp)
 
 ## 编码器（Encoder）
 
@@ -172,7 +172,7 @@ Self-Attention
   1. **掩蔽多头自注意力层（Masked Multi-Head Self-Attention）**：确保解码时只能关注已生成的词元（自回归属性），避免信息泄露。
   2. **编码器-解码器注意力层（Encoder-Decoder Attention）**：查询来自解码器当前输出，键和值来自编码器输出，建立输入与输出之间的关联。
   3. **前馈神经网络、残差连接和层规范化**：与编码器类似。
-     ![Transformer编码器解码器图解.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/Transformer%E7%BC%96%E7%A0%81%E5%99%A8%E8%A7%A3%E7%A0%81%E5%99%A8%E5%9B%BE%E8%A7%A3.webp)
+     ![Transformer编码器解码器图解.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/Transformer%E7%BC%96%E7%A0%81%E5%99%A8%E8%A7%A3%E7%A0%81%E5%99%A8%E5%9B%BE%E8%A7%A3.webp)
 
 ## 残差连接
 

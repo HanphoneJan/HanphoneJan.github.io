@@ -186,8 +186,8 @@ Recurrent Neural Network
   - 公式：$( h_t = \phi(X_t W_{xh} + h_{t-1} W_{hh} + b_h) )$，其中$( \phi )$是激活函数（如 ReLU），$( W_{xh} )$和$( W_{hh} )$是权重矩阵，用于融合输入和历史信息。
 - **参数共享机制**：
   不同时间步共享同一组权重参数（$( W_{xh}, W_{hh} )$等），避免了参数随时间步增长的问题，大幅降低计算复杂度。
-  ![RNN循环神经网络简化展示.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/09-RNN结构简化展示.webp)
-  ![编码器和解码器应用到RNN.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/10-RNN编码器解码器结构.webp)
+  ![RNN循环神经网络简化展示.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/09-RNN结构简化展示.webp)
+  ![编码器和解码器应用到RNN.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/10-RNN编码器解码器结构.webp)
 
 #### RNN 的结构与计算流程
 
@@ -303,7 +303,7 @@ $$
 3. 完全计算（仅理论探讨）
    - 直接计算所有时间步的梯度，但仅适用于极短序列，实际中不可行（计算量爆炸）。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/11-RNN梯度传播与截断.webp" alt="RNN梯度传播与截断" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/11-RNN梯度传播与截断.webp" alt="RNN梯度传播与截断" />
 ## 改进的循环神经网络
 
 ### 门控循环单元 GRU
@@ -343,7 +343,7 @@ GRU 有两个关键门控，均为 0 到 1 之间的向量（通过神经网络�
 3. 更新隐状态： 通过更新门对旧隐状态和候选隐状态进行“混合”，得到最终的新隐状态。
    - **公式直观理解**：`新隐状态 = 旧隐状态 * 更新门 + 候选隐状态 * (1 - 更新门)`（相当于在旧状态和新状态之间选一个“比例”）
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/12-GRU门控循环单元结构.webp" alt="GRU门控循环单元结构" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/12-GRU门控循环单元结构.webp" alt="GRU门控循环单元结构" />
 
 ### 长短期记忆网络 LSTM
 
@@ -404,7 +404,7 @@ LSTM 通过引入**记忆元（Memory Cell）和三个门控机制**，让模型
    - 用输出门控制记忆元的输出：`隐状态 = 输出门 * tanh(新记忆元)`。
      （tanh 确保值在-1 到 1 之间，输出门决定漏出多少信息）
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/13-LSTM长短期记忆网络结构.webp" alt="LSTM长短期记忆网络结构" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/13-LSTM长短期记忆网络结构.webp" alt="LSTM长短期记忆网络结构" />
 
 #### **LSTM 与 GRU 的对比**
 
@@ -481,7 +481,7 @@ lstm_layer = nn.LSTM(num_inputs, num_hiddens, num_layers=2)  # num_layers=2表�
 - **后向 RNN**：从序列终点（右）向左处理数据，捕捉未来信息（如“吃半头猪”）。
 - **输出合并**：每个时间步的隐状态由前向和后向的隐状态拼接或加权求和得到，输入到输出层进行预测。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/14-双向RNN结构.webp" alt="双向RNN结构" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/14-双向RNN结构.webp" alt="双向RNN结构" />
 
 ##### **2. 数学直观**
 
@@ -552,7 +552,7 @@ lstm_layer = nn.LSTM(num_inputs, num_hiddens, num_layers=2)  # num_layers=2表�
   2. **解码器（Decoder）**：根据编码状态“解压”生成目标序列（如逐个词生成翻译）。
 - 类比场景： 输入：“They are watching.” → 编码器压缩成“他们正在观看”的语义向量 → 解码器生成法语“Ils regardent.”。
 
-![image-20250502210044055](https://hanphone.top/gh/HanphoneJan/public-pictures/ml/15-编码器解码器架构.webp)
+![image-20250502210044055](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/15-编码器解码器架构.webp)
 
 #### **编码器：压缩输入序列**
 
@@ -621,7 +621,7 @@ lstm_layer = nn.LSTM(num_inputs, num_hiddens, num_layers=2)  # num_layers=2表�
 
 Seq2Seq 模型由**编码器（Encoder）和解码器（Decoder）**两部分组成：
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/16-Seq2Seq模型架构.webp" alt="Seq2Seq模型架构" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/16-Seq2Seq模型架构.webp" alt="Seq2Seq模型架构" />
 
 1. **编码器**：
    - **功能**：将输入序列（如英文句子）转换为一个固定长度的**上下文向量**（Context Vector），浓缩输入序列的语义信息。
@@ -736,7 +736,7 @@ Seq2Seq 模型由**编码器（Encoder）和解码器（Decoder）**两部分组
 - **优点**：平衡精度和速度，计算量为$O(k \times |Y| \times T')$，k=1 时退化为贪心搜索。
 - **缺点**：需调参（束宽 k），k 越大精度越高但速度越慢，一般为 5-10。
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/ml/17-束搜索算法流程.webp" alt="束搜索算法流程" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/ml/17-束搜索算法流程.webp" alt="束搜索算法流程" />
 
 - **束搜索的核心优势**：通过调整束宽 k，在合理计算成本下显著提升精度，是实际应用中的主流选择。
 - **长度惩罚**：公式$\frac{1}{L^\alpha} \sum \log P$用于平衡序列长度和概率，避免模型偏向生成过短或过长的序列（α 通常取 0.75）。

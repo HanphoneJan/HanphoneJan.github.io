@@ -8,7 +8,7 @@ sidebar_position: 7
 - **RLHF** → 决定“回答得好不好”（风格、偏好、礼貌、安全）
 ## SFT、RLHF、RAG
 
-![hello-agentsLLM%20训练全景图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/agent/hello-agentsLLM%20%E8%AE%AD%E7%BB%83%E5%85%A8%E6%99%AF%E5%9B%BE.webp)
+![hello-agentsLLM%20训练全景图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/agent/hello-agentsLLM%20%E8%AE%AD%E7%BB%83%E5%85%A8%E6%99%AF%E5%9B%BE.webp)
 预训练阶段是 LLM 训练的第一阶段，目标是让模型学习语言的基本规律和世界知识。这个阶段使用海量的文本数据（通常是数 TB 级别），通过自监督学习的方式训练模型。最常见的预训练任务是因果语言建模（Causal Language Modeling），也称为下一个词预测（Next Token Prediction）。
 
 给定一个文本序列 $x_1, x_2, ..., x_t$，模型需要预测下一个词 $x_{t+1}$：
@@ -116,7 +116,7 @@ LoRA 开山论文：[LORA: LOW-RANK ADAPTATION OF LARGE LAN GUAGE MODELS](https:
 #### 微调常见实现框架
 - **Llama-Factory**：由国内北航开源的低代码大模型训练框架，可以实现**零代码微调**
 - **transformers.Trainer**：由 **Hugging Face** 提供的高层 **API**，适用于各种 NLP 任务的微调，提供标准化的训练流程和多种监控工具，适合需要更多**定制化**的场景，尤其在**部署和生产环境**中表现出色。
-![大模型微调框架表格整理.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83%E6%A1%86%E6%9E%B6%E8%A1%A8%E6%A0%BC%E6%95%B4%E7%90%86.webp)
+![大模型微调框架表格整理.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83%E6%A1%86%E6%9E%B6%E8%A1%A8%E6%A0%BC%E6%95%B4%E7%90%86.webp)
 
 ## 数据：标注、清洗与顺序
 

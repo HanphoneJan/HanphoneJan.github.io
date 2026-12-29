@@ -269,7 +269,7 @@ export function buildManifest(app: App): OfflineManifest {
     }
   }
 
-  // 外链图（`hanphone.top` 上那 500 多张）：仓库里没有文件，只能列 URL。
+  // 外链图（`file.hanphone.cn` 上那 500 多张）：仓库里没有文件，只能列 URL。
   //
   // - `bytes` 写 0：构建期不联网，拿不到体积；真实大小要等下载时看
   //   `content-length`，所以这一行只按「张」计进度（行上显示「大小未知」）。

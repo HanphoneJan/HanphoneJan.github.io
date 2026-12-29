@@ -12,13 +12,13 @@ PowerDesigner 向后兼容，但**低版本打开高版本文件只能以只读�
 ### 安装
 
 点击安装程序执行即可。默认全选一路 Next。
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%851.webp" alt="526a62deee567dec6ba56abe05571f72.webp|683x476" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%851.webp" alt="526a62deee567dec6ba56abe05571f72.webp|683x476" />
 **自定义安装目录，记住这个目录，后续破解会用到**。我这里安装在 D 盘。
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%852.webp" alt="48efc508660bc76ad98a9f08dee63c5c.webp|700x488" />
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%853.webp" alt="71f14ecb49f8afd2ed4aecea7431453a.webp" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%852.webp" alt="48efc508660bc76ad98a9f08dee63c5c.webp|700x488" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%853.webp" alt="71f14ecb49f8afd2ed4aecea7431453a.webp" />
 
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%854.webp" alt="8860d294e2c08fde740cf402ee9cebc8.webp" />
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%855.webp" alt="d1fbea02d952eba10fa1bbbd58eb42c4.webp" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%854.webp" alt="8860d294e2c08fde740cf402ee9cebc8.webp" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%AE%89%E8%A3%855.webp" alt="d1fbea02d952eba10fa1bbbd58eb42c4.webp" />
 
 ## 汉化
 
@@ -31,7 +31,7 @@ PowerDesigner 向后兼容，但**低版本打开高版本文件只能以只读�
 ## 卸载
 
 1、启动安装包，选择卸载。
-<img src="https://hanphone.top/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%8D%B8%E8%BD%BD.webp" alt="9f26a427e6ebe00984879bb2c0f909f2.webp" />
+<img src="https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/powerdesigner%E5%8D%B8%E8%BD%BD.webp" alt="9f26a427e6ebe00984879bb2c0f909f2.webp" />
 
 2、在 windows 应用管理中卸载。
 

@@ -44,7 +44,7 @@ nginx -t -c /path/nginx.conf：测试配置文件语法正确性，返回错误�
 Nginx 采用的是固定数量的多进程模型（见下图），由一个主进程（Master Process）和数量与主机 CPU 核数相同的工作进程协同处理各种事件。主管理进程负责工作进程的配置加载、启停等操作，工作进程负责处理具体请求。
 进程间的资源都是独立的，每个工作进程处理多个连接，每个连接由一个工作进程全权处理，不需要进行进程切换，也就不会产生由进程切换引起的资源消耗问题。默认配置下，工作进程的数量与主机 CPU 核数相同，充分利用 CPU 和进程的亲缘性（affinity）将工作进程与 CPU 绑定，从而最大限度地发挥多核 CPU 的处理能力。
 Nginx 主进程负责监听外部控制信号，通过频道机制将相关信号操作传递给工作进程，多个工作进程间通过共享内存来共享数据和信息。
-![nginx多进程模型架构图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/backend/nginx%E5%A4%9A%E8%BF%9B%E7%A8%8B%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E5%9B%BE.webp)
+![nginx多进程模型架构图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/backend/nginx%E5%A4%9A%E8%BF%9B%E7%A8%8B%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E5%9B%BE.webp)
 
 
 ## 关键配置模块
@@ -142,7 +142,7 @@ location ^~ /api {  # 前缀匹配/api，优先于正则
 ```nginx
 server {
     listen 80;
-    server_name www.hanphone.top;
+    server_name www.file.hanphone.cn;
 
     # 静态资源：JS、CSS、图片等，Nginx直接处理
     location ~* \.(js|css|png|jpg|gif|ico)$ {
@@ -186,7 +186,7 @@ proxy_cache_path /var/nginx/cache levels=1:2 keys_zone=cache_one:10m max_size=10
 server {
     listen 80;
     listen [::]:80;  # IPv6支持
-    server_name www.hanphone.top hanphone.top;  # 处理带www和不带www的域名
+    server_name www.file.hanphone.cn file.hanphone.cn;  # 处理带www和不带www的域名
     
     # Let's Encrypt验证目录（证书续签时需要）
     location /.well-known/acme-challenge/ {
@@ -211,7 +211,7 @@ server {
     listen [::]:443 quic reuseport;  # IPv6支持
     
     # 域名配置
-    server_name www.hanphone.top;
+    server_name www.file.hanphone.cn;
     
     # =================================================================
     # 安全头设置（增强安全性）

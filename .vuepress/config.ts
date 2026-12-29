@@ -71,12 +71,6 @@ export default defineUserConfig({
       {},
       `try{if(window.innerWidth>=960&&localStorage.getItem('hanphone-layout-hidden')==='true'){document.documentElement.classList.add('layout-hidden')}}catch(e){}`,
     ],
-    // 域名重定向：www.hanphone.top → hanphone.cn
-    [
-      'script',
-      {},
-      `(function(){if(window.location.hostname!=="www.hanphone.top")return;var r,path=window.location.pathname,search=window.location.search,hash=window.location.hash,rules=[{from:"/tool",to:"/tools"},{from:"/tools",to:"/tools"},{from:"/game",to:"/games"},{from:"/games",to:"/games"},{from:"/play",to:"/play"}];for(var i=0;i<rules.length;i++){r=rules[i];if(path===r.from||path.indexOf(r.from+"/")===0){window.location.replace("https://hanphone.cn"+r.to+path.slice(r.from.length)+search+hash);return}}})();`,
-    ],
     ['meta', { name: 'robots', content: 'all' }],
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
     // iOS 添加到主屏幕时用的名字（插件不会生成这条）

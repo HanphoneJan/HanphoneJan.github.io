@@ -269,7 +269,7 @@ Encoder-Only 结构模型，全名为 Bidirectional Encoder Representations from
 
 #### 模型结构
 
-![BERT模型结构](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/BERT%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
+![BERT模型结构](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/BERT%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
 
 
 BERT 是针对于 NLU （Natural Language Understanding，自然语言理解）任务打造的预训练模型，其**输入一般是文本序列，而输出一般是 Labe**l，例如情感分类的积极、消极 Label。但是，正如 Transformer 是一个 Seq2Seq 模型，使用 Encoder 堆叠而成的 BERT 本质上也是一个 Seq2Seq 模型，**只是没有加入对特定任务的 Decoder**，因此，为适配各种 NLU 任务，在模型的最顶层加入了一个**分类头 prediction_heads，用于将多维度的隐藏状态通过线性层转换到分类维度**（例如，如果一共有两个类别，prediction_heads 输出的就是两维向量）。
@@ -312,7 +312,7 @@ Encoder-Decoder 模型，T5（Text-To-Text Transfer Transformer），由 Google 
 #### 模型结构
 
 T5 的模型结构包括 Tokenizer 部分和 Transformer 部分。Tokenizer 部分主要负责将输入文本转换为模型可接受的输入格式，包括分词、编码等操作。Transformer 部分又分为 EncoderLayers 和 DecoderLayers 两部分，他们分别由一个个小的 Block 组成，每个 Block 包含了多头注意力机制、前馈神经网络和 Norm 层。
-![T5模型整体结构图.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/T5%E6%A8%A1%E5%9E%8B%E6%95%B4%E4%BD%93%E7%BB%93%E6%9E%84%E5%9B%BE.webp)
+![T5模型整体结构图.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/T5%E6%A8%A1%E5%9E%8B%E6%95%B4%E4%BD%93%E7%BB%93%E6%9E%84%E5%9B%BE.webp)
 
 对于不同的 NLP 任务，每次输入前都会加上一个任务描述前缀，明确指定当前任务的类型。这不仅帮助模型在预训练阶段学习到不同任务之间的通用特征，也便于在微调阶段迅速适应具体任务。
 
@@ -325,7 +325,7 @@ GPT抛弃了Transformer的编码器，因为会导致模型看到词的下文，
 对于一个自然语言文本的输入，**先通过 tokenizer 进行分词并转化为对应词典序号的 input_ids。输入的 input_ids 首先通过 Embedding 层，再经过 Positional Embedding 进行位置编码**。不同于 BERT 选择了可训练的全连接层作为位置编码，GPT 沿用了 Transformer 的经典 Sinusoidal 位置编码，即通过三角函数进行绝对位置编码。
 由于不存在 Encoder 的编码结果，Decoder 层中的掩码注意力也是自注意力计算。
 
-![3-0.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/GPT%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
+![3-0.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/GPT%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
 
 #### 预训练任务——CLM
 
@@ -352,7 +352,7 @@ few-shot：请你判断‘这真是一个绝佳的机会’的情感是正向还
 
 Meta 于 2023 年 2 月发布了 LLaMA-1。LLaMA 模型的整体结构与 GPT 系列模型类似，只是在模型规模和预训练数据集上有所不同。
 
-![3-1.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/LLAMA%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
+![3-1.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/LLAMA%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84.webp)
 
 ### 3.5 GLM
 
@@ -410,7 +410,7 @@ LLM 的强大能力也为其带来了跨模态的强大表现。随着 LLM 的�
 ### 4.2 LLM 训练
 
 三个阶段
-![LLM的训练三个阶段.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/LLM%E7%9A%84%E8%AE%AD%E7%BB%83%E4%B8%89%E4%B8%AA%E9%98%B6%E6%AE%B5.webp)
+![LLM的训练三个阶段.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/LLM%E7%9A%84%E8%AE%AD%E7%BB%83%E4%B8%89%E4%B8%AA%E9%98%B6%E6%AE%B5.webp)
 
 #### Pretrain
 
@@ -528,4 +528,4 @@ RM 训练使用的模型往往和最后的 LLM 大小不同。例如 OpenAI 使�
 
 在完成 RM 训练之后，就可以使用 PPO 算法来进行强化学习训练。PPO，Proximal Policy Optimization，近端策略优化算法，是一种经典的 RL 算法。事实上，强化学习训练时也可以使用其他的强化学习算法，但目前 PPO 算法因为成熟、成本较低，还是最适合 RLHF 的算法。
 
-![PPO训练过程.webp](https://hanphone.top/gh/HanphoneJan/public-pictures/learn/PPO%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B.webp)
+![PPO训练过程.webp](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/learn/PPO%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B.webp)

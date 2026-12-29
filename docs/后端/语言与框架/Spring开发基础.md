@@ -12,7 +12,7 @@ sidebar_position: 3
 **Spring Boot**：是一个 Spring 模块，提供了 **RAD(快速应用程序开发)**功能。遵循 “约定优于配置”（Convention Over Configuration）原则，不需要 XML 配置(部署描述符)，旨在通过自动配置和简化依赖管理，让开发者**快速搭建独立运行的 Spring 应用**，减少样板代码和配置文件。
 
 传统 Spring 开发需要大量 XML 配置或 Java 注解，需手动管理 Maven 或 Gradle 依赖。通常打包为 WAR 文件，部署到外部应用服务器。**Spring Boot**通过自动配置（如 `@SpringBootApplication`注解）和 `application.properties`/`application.yml`文件简化配置。支持内嵌服务器（如 Tomcat、Jetty），可直接打包为可执行 JAR 文件，通过 `java -jar`命令独立运行，无需额外服务器配置。
-![SpringBoot的组成部分](https://hanphone.top/gh/HanphoneJan/public-pictures/spring/SpringBoot的组成部分.webp)
+![SpringBoot的组成部分](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/spring/SpringBoot的组成部分.webp)
 
 ## IoC 与依赖注入
 
@@ -55,11 +55,11 @@ class OrderService {
 
 ### 执行流程
 
-![SpringMVC流程图示](https://hanphone.top/gh/HanphoneJan/public-pictures/spring/SpringMVC流程图示.webp)
+![SpringMVC流程图示](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/spring/SpringMVC流程图示.webp)
 
 #### SpringMVC的执行流程
 
-![SpringMVC的执行流程图](https://hanphone.top/gh/HanphoneJan/public-pictures/spring/SpringMVC的执行流程图.webp)
+![SpringMVC的执行流程图](https://file.hanphone.cn/gh/HanphoneJan/public-pictures/spring/SpringMVC的执行流程图.webp)
 
 ① 用户发送请求至前端控制器 DispatcherServlet。
 
