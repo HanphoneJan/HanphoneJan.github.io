@@ -20,26 +20,6 @@ const REMOTE = /^(?:https?:)?\/\//i
  */
 const CACHEABLE_REMOTE =
   /^https?:\/\/(?:www\.)?(?:file\.hanphone\.cn|raw\.githubusercontent\.com)\//i
-const FILE_REMOTE = /^https?:\/\/(?:www\.)?file\.hanphone\.cn\//i
-
-/**
- * 文档站图床缓存版本号。
- *
- * file.hanphone.cn 的本地镜像补上 `Access-Control-Allow-Origin: *` 之前，
- * Cloudflare 边缘缓存过一批不带 CORS 头的响应；即使源站已经修复，旧缓存
- * 在 TTL/回源 304 期间仍会继续返回旧头。给外链图 URL 追加版本参数可以立刻
- * 命中新的缓存键，等旧缓存自然过期后也不会产生副作用。
- */
-const FILE_REMOTE_VERSION = '2'
-
-function versionFileRemote(src: string): string {
-  if (!FILE_REMOTE.test(src)) return src
-  const hashIndex = src.indexOf('#')
-  const base = hashIndex >= 0 ? src.slice(0, hashIndex) : src
-  const hash = hashIndex >= 0 ? src.slice(hashIndex) : ''
-  const sep = base.includes('?') ? '&' : '?'
-  return `${base}${sep}v=${FILE_REMOTE_VERSION}${hash}`
-}
 
 /**
  * 正文里 `<img>` 的两处加工：
@@ -83,9 +63,7 @@ export function imageTagsPlugin(md: Markdown): void {
           } else if (REMOTE.test(src)) {
             child.attrSet('loading', 'lazy')
             child.attrSet('decoding', 'async')
-            const versioned = versionFileRemote(src)
-            if (versioned !== src) child.attrSet('src', versioned)
-            if (CACHEABLE_REMOTE.test(versioned)) noteRemoteImage(versioned)
+            if (CACHEABLE_REMOTE.test(src)) noteRemoteImage(src)
           }
         } else if (child.type === 'html_inline' && /<img\b/i.test(child.content)) {
           child.content = rewriteHtmlImg(child.content)
@@ -116,11 +94,7 @@ function rewriteHtmlImg(html: string): string {
         }
       }
     }
-    const versionedSrc = versionFileRemote(src)
-    if (versionedSrc !== src) {
-      out = out.replace(/(\bsrc\s*=\s*")[^"]*(")/i, `$1${versionedSrc}$2`)
-    }
-    if (CACHEABLE_REMOTE.test(versionedSrc)) noteRemoteImage(versionedSrc)
+    if (CACHEABLE_REMOTE.test(src)) noteRemoteImage(src)
     if (!/\bloading\s*=/i.test(out)) out = out.replace(/<img\b/i, '<img loading="lazy"')
     if (!/\bdecoding\s*=/i.test(out)) out = out.replace(/<img\b/i, '<img decoding="async"')
     return out
