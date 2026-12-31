@@ -13,6 +13,7 @@
 
 .toolbar {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: nowrap;
   gap: 0.3rem;
   align-items: center;
@@ -31,27 +32,25 @@
 
 .editorWrap {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: 0;
   background: var(--code-c-bg, var(--vp-c-bg-alt));
   border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .editorWrap > div {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: 0;
 }
 
 .editorWrap :global(.cm-editor) {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-height: clamp(19rem, 42vh, 32rem);
 }
 
 .editorWrap :global(.cm-scroller) {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-height: clamp(19rem, 42vh, 32rem);
 }
 
