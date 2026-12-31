@@ -17,6 +17,10 @@
 
 两个常见报错：`MSB4062 ... 未能加载 WixTasks.dll` 是没开 .NET Framework 3.5，在「启用或关闭 Windows 功能」里勾上；`MSB8020 无法找到 v143 的生成工具` 是缺 `MSVC v143 - VS 2022 C++ ARM64/ARM64EC build tools`，在 VS Installer 的单个组件里补装。3.11 之后官方只做安全修复，自己编更容易碰到后者。
 
+### Python 解释器
+
+Python 语言有多种实现：CPython 是用 C 实现的官方版本，命令行里的 `python` / `python3` 默认就是它，本笔记以 CPython 3.11+ 为基线（示例在 3.13 上验证过）；PyPy 带即时编译，适合纯 Python 的长跑程序；Jython 运行在 JVM（Java Virtual Machine，Java 虚拟机）上；IronPython 运行在 .NET 上。第三方库和 C 扩展通常优先兼容 CPython。Python 2 和 Python 3 语法不兼容，新项目一律用 Python 3。
+
 ## 虚拟环境管理
 
 ### venv
@@ -179,7 +183,7 @@ torch 和 pytorch 是不一样的
 
 ```bash
 # 在创建环境时就指定软件包版本，conda 默认源没有d2l，记得配置下载源
-conda create --name d2l python=3.9.22 d2l=0.17.6 ipykernal(这是d2l 0.17.6支持的最高版本)
+conda create --name d2l python=3.9.22 d2l=0.17.6 ipykernel  # d2l 0.17.6 支持的最高版本
 conda activate d2l
 nvcc --version  显示本机cuda版本
 conda remove --name d2l --all
@@ -396,9 +400,9 @@ cell 为蓝色即可操作状态，连按 D 键即可删除
 
 在 Jupyter Notebook 中，只有**最后一行没有赋值的表达式**会自动显示输出，其他行的结果默认不显示。通过添加 `print()`，可以强制将每一步的结果输出到单元格中，且所有输出会按代码执行顺序依次保留，不会被后续输出覆盖。
 
-### 多线程问题
+### 多进程问题
 
-在 Windows 系统中，Python 的多进程实现使用 `spawn`方法，这意味着每个子进程都会重新导入主模块。如果你的类定义在主模块中（即直接在 Python 脚本文件中），子进程在导入主模块时可能无法正确找到这些类定义，从而导致 `AttributeError`。
+在 Windows 系统中，Python 的多进程实现使用 `spawn` 方法，这意味着每个子进程都会重新导入主模块。如果你的类定义在主模块中（即直接在 Python 脚本文件中），子进程在导入主模块时可能无法正确找到这些类定义，从而导致 `AttributeError`。
 
 将类定义移到单独的模块中可以解决这个问题，因为子进程可以正确导入和访问这些模块中的类定义。
 
@@ -443,13 +447,13 @@ conda install httpx~=0.28.0
 
 ### 使用 matplotlib 绘图中文字符显示问题：UserWarning: missing from current font.
 
-##### 代码中设置字体
+#### 代码中设置字体
 
 ```python
 import matplotlib.pyplot as plt
 plt.rcParams["font.family"] = ["SimHei"] # 设置为电脑自带字体，Mac可以设置为Arial Unicode MS
 # 设置正常显示符号
-mpl.rcParams["axes.unicode_minus"] = False
+plt.rcParams["axes.unicode_minus"] = False
 ```
 
 ### jupyter 启动找不到 xxx.html
@@ -488,7 +492,85 @@ with open(file_name, 'r', encoding='utf-8', errors='replace') as f:
     lines = f.readlines()
 ```
 
+## 第一个 Python 程序
+
+### 使用文本编辑器
+
+Python 源码保存为 `.py` 文件，用 `python hello.py` 运行（Linux/macOS 上可能是 `python3`）。文件第一行可以写 `#!/usr/bin/env python3`，Linux/macOS 下加执行权限后可直接 `./hello.py` 运行；Windows 会忽略这行。
+
+交互式环境（在终端直接输入 `python` 进入，提示符 `>>>`）会把每行表达式的结果自动打印出来；直接运行 `.py` 文件时，只有 `print()` 才会输出。
+
+### 输入和输出
+
+`print()` 输出，多个值用逗号分隔，默认空格分隔、结尾换行：
+
+```python
+print('hello', 'world')               # hello world
+print('a', 'b', sep=', ', end='!\n')  # a, b!
+```
+
+`input()` 从标准输入读一行字符串（末尾换行会被去掉），常配合 `int()` / `float()` 转换：
+
+```python
+name = input('请输入名字: ')
+age = int(input('请输入年龄: '))
+print(f'{name} 明年 {age + 1} 岁')
+```
+
+格式化输出有三种常见写法，推荐 f-string：
+
+```python
+name, score = 'Bob', 90.5
+print('name=%s score=%.1f' % (name, score))
+print('name={} score={:.1f}'.format(name, score))
+print(f'name={name} score={score:.1f}')
+```
+
 ## 基础
+
+### 数据类型和变量
+
+Python 是动态类型语言：变量本身没有类型，名字指向对象，对象的类型在运行时确定。常用内置类型：
+
+| 类型 | 例子 | 说明 |
+|---|---|---|
+| `int` | `42`, `0x2a`, `0b1010`, `1_000_000` | 任意精度整数 |
+| `float` | `3.14`, `1.2e-3` | 双精度浮点数；`0.1 + 0.2 == 0.3` 为 `False` |
+| `str` | `'hello'`, `"中文"` | 不可变字符串 |
+| `bool` | `True`, `False` | `bool` 是 `int` 的子类，`True == 1` |
+| `NoneType` | `None` | 表示“没有值”，不是 `0` 也不是空串 |
+| `bytes` | `b'abc'` | 不可变字节串 |
+
+```python
+a = 10
+b = 3
+print(a / b)      # 3.333...，/ 总是浮点除法
+print(a // b)     # 3，整除（向下取整）
+print(a % b)      # 1，取余
+print(a ** b)     # 1000，幂
+print(0b1010, 0o12, 0x1f, 1_000_000)
+print(type(a), type(3.14), type('x'), type(True), type(None))
+print(int('12'), float('3.5'), str(123), bool(''))   # 显式转换
+```
+
+字符串写法：
+
+```python
+print('it\'s ok')            # 反斜杠转义
+print("it's ok")             # 外层用双引号可以省掉转义
+print('line1\nline2\t!')     # \n 换行，\t 制表
+print(r'C:\new\test.txt')    # 前缀 r：原始字符串，反斜杠不转义
+print('''第一行
+第二行''')                  # 三引号可以写多行
+print('中文'.encode('utf-8'))                  # str -> bytes
+print(b'\xe4\xb8\xad\xe6\x96\x87'.decode('utf-8'))  # bytes -> str
+```
+
+`if x:` 按真值判断：`0`、`0.0`、`''`、`[]`、`{}`、`set()`、`None`、`False` 都当作假。判断“是否为 `None`”要写 `is None` / `is not None`，不要写 `== None`。
+
+变量名区分大小写，只能用字母、数字和下划线，不能以数字开头；`PI = 3.14` 这种全大写名字是“常量”的约定，Python 不会强制禁止修改。
+
+### 字符串和编码
 
 | 字符 | ASCII（American Standard Code for Information Interchange，美国信息交换标准代码） | Unicode           | UTF-8（Unicode Transformation Format 8-bit，8 位 Unicode 转换格式） |
 | ---- | -------- | ----------------- | -------------------------- |
@@ -575,7 +657,7 @@ result = ''.join(my_list)
 print(result)  # 'HelloWorldPython'
 ```
 
-#### 元组 turple
+#### 元组 tuple
 
 Python 的元组与列表类似，不同之处在于元组的元素不能修改。元组使用小括号，列表使用方括号。因为 tuple 不可变，所以代码更安全。
 适用于固定数据（如坐标、数据库记录），可作为字典的键（因其不可变性）
@@ -603,14 +685,15 @@ Python 的元组打包（tuple packing）和序列解包（sequence unpacking）
 
 整个过程等价于：
 
-python
+```python
 temp = (b, a)
 a = temp[0]
 b = temp[1]
+```
+
 但由于这个临时元组是隐式创建的，并且在赋值完成后立即被销毁，所以从代码层面看起来就像直接交换了值。
 
-底层优化（CPython）
-对于两个变量的交换，CPython 解释器会进行特殊优化，并不总是真的创建元组对象。在字节码层面，Python 会使用 ROT_TWO 指令直接交换栈顶的两个元素，效率很高。  在以下文档中添加知识（不要照搬，简洁风格）
+底层优化（CPython）：对于两个变量的交换，解释器并不一定真的创建元组对象。Python 3.10 及之前用 `ROT_TWO` 交换栈顶两个元素，3.11+ 改成 `SWAP 2`，3.13 进一步优化成 `LOAD_FAST_LOAD_FAST` / `STORE_FAST_STORE_FAST`，都是字节码级的交换。
 
 #### 字典 dict
 
@@ -664,8 +747,218 @@ set 和 dict 类似，也是一组 key 的集合，但不存储 value。无序�
 >>> s.remove(4)
 >>> s
 {1, 2, 3}
-
 ```
+
+集合常用操作：
+
+| 方法/语法 | 作用 | 示例 |
+|---|---|---|
+| `x in s` / `x not in s` | 判断元素是否在集合中，平均 O(1) | `1 in {1, 2, 3}` → `True` |
+| `s.add(x)` | 添加单个元素，已存在则无效果 | `{1, 2}.add(3)` → `{1, 2, 3}` |
+| `s.update(iter)` | 批量添加可迭代对象元素，自动去重 | `s.update([3, 4, 4])` |
+| `s.remove(x)` / `s.discard(x)` | 删除元素；`remove` 不存在时抛 `KeyError`，`discard` 忽略 | `s.discard(3)` |
+| `s.intersection(s2)` / `s & s2` | 交集，两边都有的元素 | `{1,2,3} & {2,3,4}` → `{2, 3}` |
+| `s.union(s2)` | 并集，所有不重复元素 | `{1,2}.union({2,3})` → `{1, 2, 3}` |
+| `s.difference(s2)` / `s - s2` | 差集，只在 `s` 里的元素 | `{1,2,3} - {2,3}` → `{1}` |
+| `set(iter)` | 可迭代对象转集合并去重 | `set([1, 2, 2, 3])` → `{1, 2, 3}` |
+| `s.clear()` | 清空集合 | `s.clear()` → `set()` |
+| `s.copy()` | 浅拷贝生成新集合 | `s2 = s.copy()` |
+
+集合并集也可以用 `|` 运算符，交集用 `&`，差集用 `-`，对称差集用 `^`。`frozenset` 是不可变版本，可以作为 `dict` 的键或放进 `set`。
+
+### 条件判断
+
+```python
+age = 18
+if age >= 18:
+    print('adult')
+elif age >= 6:
+    print('teenager')
+else:
+    print('kid')
+
+x = 1 if age >= 18 else 0   # 条件表达式（三元运算）
+```
+
+`elif` 是 `else if` 的缩写。Python 用缩进表示代码块，同一代码块缩进必须一致，约定用 4 个空格，不要混用 Tab。
+
+### 模式匹配
+
+Python 3.10+ 提供 `match` / `case` 结构化模式匹配，适合按数据形状解构，比一长串 `if/elif` 清晰：
+
+```python
+def describe(command):
+    match command.split():
+        case ['quit']:
+            return '退出'
+        case ['open', filename]:
+            return f'打开 {filename}'
+        case ['copy', src, dst]:
+            return f'从 {src} 复制到 {dst}'
+        case _:
+            return '未知命令'
+```
+
+`case _` 是兜底分支；`_` 也可以用来忽略不需要的值：
+
+```python
+match point:
+    case (0, 0):
+        print('原点')
+    case (x, 0) | (0, x):
+        print(f'坐标轴上: {x}')
+    case (x, y) if x == y:
+        print(f'对角线: {x}')
+    case {'action': 'move', 'x': x, 'y': y}:
+        print(f'收到消息: {x}, {y}')
+```
+
+### 循环
+
+`for` 遍历可迭代对象，`while` 按条件循环：
+
+```python
+fruits = ['apple', 'banana', 'cherry']
+for fruit in fruits:
+    print(fruit)
+
+for i in range(1, 5):      # 1, 2, 3, 4；range(start, stop[, step]) 左闭右开
+    print(i)
+
+total = 0
+n = 1
+while n <= 100:
+    total += n
+    n += 1
+print(total)
+```
+
+`break` 跳出整个循环，`continue` 跳过本次循环进入下一次；循环可以带 `else`，只有循环正常结束（没被 `break` 打断）时才执行：
+
+```python
+for n in range(2, 10):
+    for x in range(2, n):
+        if n % x == 0:
+            print(n, '不是素数')
+            break
+    else:
+        print(n, '是素数')
+```
+
+遍历字典、列表时常用 `enumerate()` 同时拿下标和值，`zip()` 并行遍历多个序列（长度不等时以最短的为准）；只需要重复固定次数、用不到循环变量时写 `for _ in range(n):`。
+
+```python
+names = ['Alice', 'Bob']
+scores = [90, 85]
+for i, (name, score) in enumerate(zip(names, scores), start=1):
+    print(i, name, score)
+```
+
+## 函数
+
+### 调用函数
+
+Python 内置了很多函数，如 `abs()`、`max()`、`min()`、`sum()`、`len()`、`int()`、`str()`。调用时参数个数或类型不对会抛 `TypeError`，可以随时用 `help(abs)` 查看用法。
+
+### 定义函数
+
+```python
+def my_abs(x):
+    if x < 0:
+        return -x
+    return x
+
+print(my_abs(-5))
+```
+
+- 函数用 `return` 返回结果；没有 `return` 或只写 `return` 时返回 `None`。
+- `return a, b` 实际返回一个元组 `(a, b)`，可以用 `x, y = f()` 解包。
+- 暂时不写实现的函数用 `pass` 占位。
+- 函数体第一行的字符串是文档注释，`help(func)` 和 `func.__doc__` 能读到。
+- 类型注解只起提示作用，运行时不强制检查：
+
+```python
+def add(a: int, b: int) -> int:
+    """返回两个数的和。"""
+    return a + b
+
+print(add.__annotations__)
+```
+
+### 函数的参数
+
+按声明顺序分类：位置参数、默认参数、可变参数、关键字参数、命名关键字参数。
+
+```python
+def f1(a, b):
+    pass
+
+def f2(a, b=2):          # 默认参数：必须写在非默认参数之后
+    pass
+
+def f3(*args):           # 可变参数：args 是 tuple
+    return sum(args)
+
+def f4(**kw):            # 关键字参数：kw 是 dict
+    return kw
+
+def f5(a, *, sep):       # * 后面的只能是关键字参数
+    return a, sep
+
+def f6(a, /, b, *, c):   # 3.8+：/ 前面的只能是位置参数
+    return a, b, c
+```
+
+调用例子：
+
+```python
+f2(1)              # b 用默认值 2
+f2(1, 3)           # 位置参数按顺序传
+f2(a=1, b=3)       # 关键字参数按名字传
+f3(1, 2, 3)        # args = (1, 2, 3)
+f3(*[1, 2, 3])     # 用 * 把列表/元组拆成位置参数
+f4(x=1, y=2)       # kw = {'x': 1, 'y': 2}
+f4(**{'x': 1})     # 用 ** 把字典拆成关键字参数
+f5(1, sep=',')     # f5(1, ',') 会报 TypeError
+```
+
+**默认参数不要写可变对象**：
+
+```python
+def bad(x=[]):       # 默认值只在函数定义时求值一次，多次调用共享同一个列表
+    x.append(1)
+    return x
+
+print(bad(), bad())  # [1, 1] [1, 1]
+
+def good(x=None):    # 用 None 占位，调用时再创建
+    if x is None:
+        x = []
+    x.append(1)
+    return x
+```
+
+参数组合的顺序是：必选参数 → 默认参数 → `*args` → 命名关键字参数 → `**kw`。
+
+### 递归函数
+
+函数内部调用自己，必须有终止条件，否则会抛出 `RecursionError`（默认递归深度上限约 1000）：
+
+```python
+def fact(n):
+    if n == 1:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(5))   # 120
+
+def fib(n):
+    if n <= 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+```
+
+递归直观，但 `fib(40)` 这类写法有大量重复计算；工程里可以缓存结果 `functools.cache`（3.9+，等价于 `lru_cache(maxsize=None)`）或改成循环。
 
 ## 高级特性
 
@@ -685,28 +978,13 @@ set 和 dict 类似，也是一组 key 的集合，但不存储 value。无序�
 [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]
 >>> L[:]
 [0, 1, 2, 3, ..., 99]
-#vector 2-D slicing operations
+# 二维数组切片（需要 numpy）
+import numpy as np
 a = np.arange(20).reshape(-1, 10)
-print(f"a = \n{a}"
-#access 5 consecutive elements (start:stop:step)
-print("a[0, 2:7:1] = ", a[0, 2:7:1], ",  a[0, 2:7:1].shape =", a[0, 2:7:1].shape, "a 1-D array")
+print(f"a = \n{a}")
+# access 5 consecutive elements (start:stop:step)
+print("a[0, 2:7:1] = ", a[0, 2:7:1], ", a[0, 2:7:1].shape =", a[0, 2:7:1].shape, "a 1-D array")
 ```
-
-### Python set 最常用十大方法/操作汇总表
-
-| 方法/语法                           | 核心作用                                                             | 极简示例                           | 关键说明                             |
-| ----------------------------------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
-| `x in s` / `x not in s`         | 判断元素是否在集合中（O(1) 高效）                                    | `1 in {1,2,3}` → True           | 比列表 `in` 快，集合核心优势之一   |
-| `s.add(x)`                        | 添加单个元素（已存在则无效果）                                       | `s={1,2}; s.add(3)` → {1,2,3}   | 元素需可哈希（如数字、字符串、元组） |
-| `s.update(iter)`                  | 批量添加可迭代对象元素（自动去重）                                   | `s.update([3,4,4])` → {1,2,3,4} | 支持列表、字符串、元组等可迭代类型   |
-| `s.discard(x)`                    | 删除元素（不存在则无操作，推荐）                                     | `s.discard(3)` → {1,2}          | 容错性高，替代 `remove` 避免报错   |
-| `s & s2` / `s.intersection(s2)` | 取两个集合的交集                                                     | `{1,2,3} & {2,3,4}` → {2,3}     | 保留同时存在的元素                   |
-| `s                                  | s2 `/`s.union(s2)`                                                 | 取两个集合的并集（所有不重复元素） | `{1,2}                               |
-| `s - s2` / `s.difference(s2)`   | 取 s 相对 s2 的差集                                                  | `{1,2,3} - {2,3}` → {1}         | 保留 s 有、s2 无的元素               |
-| `set(iter)`                       | 可迭代对象转集合（去重）                                             | `set([1,2,2,3])` → {1,2,3}      | 列表/字符串去重的核心用法            |
-| `s.clear()`                       | 清空集合所有元素                                                     | `s.clear()` → set()             | 清空后集合为空，仍可复用             |
-| `s.copy()`                        | 浅拷贝生成新集合（原集合修改不影响新集合）                           | `s2 = s.copy()`                  | 避免修改原集合时联动影响新集合       |
-| 优先用运算符（`&`/`               | `/`-`）替代方法名，代码更简洁；也支持`s.remove(x)` ，`s.pop()` |                                    |                                      |
 
 ### 迭代 Iteration
 
@@ -822,7 +1100,11 @@ def lazy_sum(*args):
 25
 ```
 
-高阶函数，就是让函数的参数能够接收别的函数，还可以把函数作为结果值返回。
+高阶函数，就是让函数的参数能够接收别的函数。
+
+### 返回函数与闭包
+
+函数也可以作为结果值返回；内层函数引用了外层函数的局部变量，就形成闭包：
 
 ```python
 def count():
@@ -842,12 +1124,12 @@ f1, f2, f3 = count()
 9
 ```
 
-闭包，就是内层函数引用了外层函数的局部变量。函数 `f`中引用的变量 `i`是**闭包变量**，其值在函数 `f`被**调用时**才会确定，而不是定义时。
-返回一个函数时，牢记该函数并未执行，返回函数中不要引用任何可能会变化的变量。
+闭包，就是内层函数引用了外层函数的局部变量。函数 `f` 中引用的变量 `i` 是**闭包变量**，其值在函数 `f` 被**调用时**才会确定，而不是定义时。上面的 `f1`、`f2`、`f3` 引用的是同一个 `i`，循环结束后 `i == 3`，所以都返回 9。
+
+要让每个函数记住当时的值，可以用默认参数把值绑定住（`def f(i=i): return i * i`），或者在外面再套一层函数。在闭包函数内部给外层变量重新赋值需要先声明 `nonlocal x`。
 
 #### map()
 
-````
 ```python
 >>> def f(x):
 ...     return x * x
@@ -857,7 +1139,7 @@ f1, f2, f3 = count()
 [1, 4, 9, 16, 25, 36, 49, 64, 81]
 >>> list(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9]))
 ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-````
+```
 
 #### reduce()
 
@@ -982,8 +1264,32 @@ Python 的 `functools`模块提供了很多有用的功能，其中一个就是�
 
 ## 模块
 
-每一个包目录下面都会有一个 `__init__.py`的文件，这个文件是必须存在的。
-`__init__.py`可以是空文件，也可以有 Python 代码，因为 `__init__.py`本身就是一个模块，其模块名就是包名。
+### 使用模块
+
+自己写一个 `hello.py` 当模块用：
+
+```python
+# hello.py
+"""示例模块：打印问候。"""
+
+__author__ = 'Bob'
+
+def greet(name):
+    print(f'Hello, {name}!')
+
+if __name__ == '__main__':
+    greet('world')
+```
+
+- `import hello` 导入整个模块，调用时写 `hello.greet('Bob')`；`from hello import greet` 只导入函数；`import hello as h` 起别名。
+- `if __name__ == '__main__':` 里的代码只在直接运行该文件时执行，被别的文件 `import` 时不执行。
+- 模块的第一个字符串是文档注释，`hello.__doc__` 可以读到；`__author__` 是作者约定字段。
+- 模块名不要和标准库重名（例如不要叫 `random.py`），否则导入时可能先找到自己的文件。
+
+### 包
+
+每一个包目录下面通常都会有一个 `__init__.py` 的文件：常规包需要它，命名空间包（namespace package）可以没有。
+`__init__.py` 可以是空文件，也可以有 Python 代码，因为 `__init__.py` 本身就是一个模块，其模块名就是包名。
 
 ### 模块内部变量
 
@@ -998,7 +1304,41 @@ Python 的 `functools`模块提供了很多有用的功能，其中一个就是�
 一是直接修改 `sys.path`，添加要搜索的目录：
 第二种方法是设置环境变量 `PYTHONPATH`，该环境变量的内容会被自动添加到模块搜索路径中。设置方式与设置 Path 环境变量类似。注意只需要添加我们自己的搜索路径，Python 本身的搜索路径不受影响。
 
+### 安装第三方模块
+
+第三方包用 `pip` 安装（建议先激活 venv 再装）：
+
+```bash
+pip install requests
+pip install requests==2.31.0        # 指定版本
+pip install -r requirements.txt     # 按清单安装
+pip freeze > requirements.txt       # 导出当前环境依赖
+```
+
+`pip install` 默认从 PyPI 下载；国内可配置镜像源（见[虚拟环境管理](#虚拟环境管理)的 conda 一节里的 pip 镜像命令）。
+
 ## 面向对象编程
+
+### 类和实例
+
+类（class）是创建实例的模板，实例（instance）是类的具体对象。`__init__` 在创建实例时自动调用，`self` 表示当前实例：
+
+```python
+class Student:
+    def __init__(self, name, score):
+        self.name = name          # 实例属性
+        self.score = score
+
+    def print_score(self):
+        print(f'{self.name}: {self.score}')
+
+bart = Student('Bart Simpson', 59)
+print(bart.name)                 # Bart Simpson
+bart.print_score()               # Bart Simpson: 59
+bart.age = 12                    # 动态绑定新属性
+```
+
+类名按约定用大驼峰命名法；方法第一个参数是 `self`，但创建实例时不需要手动传 `self`。
 
 ### 面向对象三大特征
 
@@ -1071,7 +1411,7 @@ class Square(Shape):
         return self.side * self.side
 ```
 
-### self 与_init_
+### self 与 `__init__`
 
 `__init__`方法的第一个参数永远是 `self`(其实也可以不命名为self，但强烈建议)，表示创建的**实例**本身，self是一个指向类实例的引用，因此，在 `__init__`方法内部，就可以把各种属性绑定到 `self`，因为 `self`就指向创建的实例本身。
 有了 `__init__`方法，在创建实例的时候，必须传入与 `__init__`方法匹配的参数，但 `self`不需要传，Python 解释器自己会把实例变量传进去。
@@ -1202,7 +1542,7 @@ class Student(object):
 
 ### 定制类
 
-#### 变量**slots**
+#### `__slots__`
 
 只允许对 Student 实例添加 `name`和 `age`属性。为了达到限制的目的，Python 允许在定义 `class`的时候，定义一个特殊的 `__slots__`变量，来限制该 `class`实例能添加的属性：
 
@@ -1229,7 +1569,7 @@ Python 中，每个类的实例默认会创建一个 `__dict__` 属性（字�
 - **无 `__slots__`**：`obj.name` → 计算 `'name'` 的哈希 → 查 `__dict__` 哈希表 → 返回值（多步哈希运算 + 冲突处理）；
 - **有 `__slots__`**：`obj.name` → 直接通过预定义的索引（比如 0）访问数组 → 返回值（一步内存偏移，接近 C 语言的结构体访问）。
 
-#### 方法**str**
+#### `__str__` 与 `__repr__`
 
 ```python
 >>> class Student(object):
@@ -1244,15 +1584,15 @@ Student object (name: Michael)
 
 `__str__` 面向终端用户，`print()` 和 `str()` 调用它；`__repr__` 面向开发调试，交互式环境直接敲对象、`repr()` 以及容器里打印元素时调用它。只定义了 `__str__` 时，直接查看对象仍会显示 `<__main__.Student object at ...>`；通常两个都写，或者用 `__repr__ = __str__` 简化。
 
-#### 方法**iter**
+#### `__iter__`
 
 如果一个类想被用于 `for ... in`循环，类似 list 或 tuple 那样，就必须实现一个 `__iter__()`方法，该方法返回一个迭代对象，然后，Python 的 for 循环就会不断调用该迭代对象的 `__next__()`方法拿到循环的下一个值，直到遇到 `StopIteration`错误时退出循环。
 
-#### 方法**getitem 与**setitem\_\_
+#### `__getitem__` 与 `__setitem__`
 
 比较多需要实现的。
 
-#### 方法**getattr**
+#### `__getattr__`
 
 正常情况下，当我们调用类的方法或属性时，如果不存在，就会报错。
 要避免这个错误，除了可以加上一个 `score`属性外，Python 还有另一个机制，那就是写一个 `__getattr__()`方法，动态返回一个属性。
@@ -1288,7 +1628,7 @@ class Chain(object):
 '/status/user/timeline/list'
 ```
 
-#### 方法**call**
+#### `__call__`
 
 使得能够直接调用实例。
 
@@ -1442,6 +1782,210 @@ Hello, world.
 
 除了使用 `type()`动态创建类以外，要控制类的创建行为，还可以使用 metaclass。
 
+## 错误处理
+
+Python 用异常处理错误。异常沿调用栈向上冒泡，直到被 `except` 捕获；没人捕获就打印 traceback 并终止当前线程。
+
+### try/except/finally
+
+```python
+try:
+    result = 10 / 0
+except ZeroDivisionError as e:
+    print('除零:', e)
+else:
+    print('没异常时执行:', result)
+finally:
+    print('无论有没有异常都会执行')
+```
+
+- 只捕获预期的具体异常；裸 `except:` 会连 `KeyboardInterrupt`、内存错误一起吞掉，排查时很难受。
+- 多个 `except` 从上到下匹配，子类写在父类前面。
+- `else` 在没有异常时执行；`finally` 总会执行，适合释放资源。
+- 本层不知道怎么处理时就不要捕获，让异常继续向上抛。
+
+打印异常和调用栈：
+
+```python
+import traceback
+
+try:
+    int('abc')
+except ValueError as e:
+    print('出错了:', e)
+    traceback.print_exc()
+```
+
+### 异常层级与常见异常
+
+所有内置异常都继承自 `BaseException`，业务代码通常只关心它下面的 `Exception`。
+
+| 异常 | 触发场景 |
+|---|---|
+| `ZeroDivisionError` | 除数为 0 |
+| `TypeError` | 类型不匹配，如 `1 + '2'` |
+| `ValueError` | 类型对但值不合法，如 `int('abc')` |
+| `KeyError` / `IndexError` | 字典键不存在 / 序列下标越界 |
+| `AttributeError` | 对象没有这个属性或方法 |
+| `FileNotFoundError` | 打开的文件不存在 |
+| `ImportError` / `ModuleNotFoundError` | 导入模块失败 |
+| `AssertionError` | `assert` 断言失败 |
+
+### raise、异常链与自定义异常
+
+- `raise ValueError('bad value')` 主动抛出异常。
+- 在 `except` 里抛出另一个异常时，原异常会挂在新异常的 `__context__` 上；用 `raise NewError(...) from err` 显式指定原因（`__cause__`），traceback 会显示 `The above exception was the direct cause...`。
+- 自定义异常一般继承 `Exception`，调用方可以按类型精确捕获。
+
+```python
+class AppError(Exception):
+    """业务异常基类。"""
+
+class OrderNotFound(AppError):
+    def __init__(self, order_id):
+        super().__init__(f'订单不存在: {order_id}')
+        self.order_id = order_id
+
+try:
+    try:
+        raise KeyError('db row')
+    except KeyError as err:
+        raise OrderNotFound(42) from err
+except AppError as err:
+    print(type(err).__name__, err, '原因:', repr(err.__cause__))
+```
+
+### 记录异常
+
+用 `logging.exception()` 在 `except` 块里记录完整 traceback；它比 `print(e)` 多带文件、行号和调用栈，也可以直接搜日志里的错误。
+
+```python
+import logging
+
+try:
+    1 / 0
+except ZeroDivisionError:
+    logging.exception('计算失败')
+```
+
+### with 与上下文管理器
+
+`with` 用来管理“进入时必须建立、离开时必须释放”的资源：文件、锁、数据库事务、网络连接、临时目录。效果等价于 `try/finally`，但清理逻辑封装在对象里，调用方不会忘记。
+
+```python
+try:
+    f = open('data.txt', encoding='utf-8')
+    try:
+        data = f.read()
+    finally:
+        f.close()
+except OSError as e:
+    print('打开失败:', e)
+
+with open('data.txt', encoding='utf-8') as f:
+    data = f.read()          # 离开 with 块时自动 f.close()，异常时也会关闭
+```
+
+#### 上下文管理器协议
+
+`with expr as name:` 的执行过程：
+
+1. 求值 `expr`，调用它的 `__enter__()`，返回值绑定给 `name`（不写 `as name` 就丢弃返回值）。
+2. 执行 `with` 体。
+3. 无论正常结束、`return`、`break`、`continue`，还是抛出异常，都调用 `__exit__(exc_type, exc_val, exc_tb)`。
+
+- 正常退出时三个异常参数都是 `None`。
+- 异常退出时 `exc_type`、`exc_val`、`exc_tb` 分别是异常类型、异常对象和 traceback。
+- `__exit__` 返回真值会**吞掉异常**，返回 `None` 或 `False` 则继续抛出。除非明确要静默某个异常，否则不要返回 `True`。
+
+自己写一个上下文管理器：
+
+```python
+from time import perf_counter
+
+class Timer:
+    def __enter__(self):
+        self.start = perf_counter()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.elapsed = perf_counter() - self.start
+        print(f'耗时 {self.elapsed:.4f}s')
+        return False
+
+with Timer() as t:
+    sum(range(1_000_000))
+print(t.elapsed)
+```
+
+`__enter__` 返回 `self` 只是惯例；也可以返回别的对象，例如文件对象返回自己。
+
+#### 多个上下文管理器
+
+`with A() as a, B() as b:` 按从左到右的顺序进入，按相反顺序退出；任何一步（包括 `B()` 构造或 `B.__enter__`）抛异常，已经进入的上下文管理器都会执行 `__exit__`。Python 3.10+ 允许加括号跨多行：
+
+```python
+with (
+    open('source.txt', encoding='utf-8') as src,
+    open('target.txt', 'w', encoding='utf-8') as dst,
+):
+    dst.write(src.read())
+```
+
+#### contextlib：不用写类也能造上下文管理器
+
+`contextlib.contextmanager` 把生成器函数变成上下文管理器：`yield` 之前是进入逻辑，`yield` 的值绑定给 `as`，`yield` 之后是退出逻辑；用 `try/finally` 包住 `yield` 才能保证异常时也清理。
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f'<{name}>')
+    try:
+        yield name
+    finally:
+        print(f'</{name}>')
+
+with tag('p') as t:
+    print('hello', t)
+```
+
+常用工具：
+
+| 工具 | 作用 |
+|---|---|
+| `closing(obj)` | 退出时调用 `obj.close()`，适合不是上下文管理器的可关闭对象 |
+| `suppress(*exceptions)` | 忽略指定异常，比空 `except` 更精确 |
+| `redirect_stdout(stream)` / `redirect_stderr(stream)` | 临时重定向输出 |
+| `ExitStack()` | 动态管理任意多个上下文管理器；`enter_context(cm)` 注册，退出时按后进先出逐个退出 |
+
+```python
+from contextlib import ExitStack
+
+with ExitStack() as stack:
+    files = [stack.enter_context(open(name, encoding='utf-8')) for name in ['a.txt', 'b.txt']]
+    contents = [f.read() for f in files]
+```
+
+#### async with
+
+异步上下文管理器实现 `__aenter__` / `__aexit__`，在进入和退出时 `await`；`async with` 只能写在 `async def` 里。常见于 `aiohttp.ClientSession`、`asyncio.Lock` 和异步数据库连接。
+
+```python
+async def fetch(url):
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url) as resp:
+            return await resp.text()
+```
+
+#### 常见坑
+
+- `sqlite3.Connection` 实现了上下文管理器，但 `with conn:` 是**事务上下文**：正常退出提交、异常退出回滚，**不关闭连接**；连接要显式 `conn.close()`，或者用 `contextlib.closing(conn)`。
+- `threading.Lock` 的 `__enter__` 返回 `acquire()` 的结果（`True`），所以 `with lock as x:` 的 `x` 是 `True`，通常直接写 `with lock:`；它在 `__exit__` 里释放锁。
+- 文件对象、`socket`、`mmap.mmap` 的 `__exit__` 会关闭资源；但 `with` 不会自动完成业务逻辑（比如提交事务、回滚），要看对象的 `__exit__` 到底实现了什么。
+- `@contextmanager` 装饰的生成器必须在 `try/finally` 里 `yield`，否则 `with` 体内的异常会让清理代码跳过。
+
 ## 调试
 
 ### print()
@@ -1469,9 +2013,17 @@ def main():
 
 ### logging
 
+`print` 只适合临时观察；正式代码里用 `logging`，可以按级别过滤、带时间戳和模块名，还能在 `except` 块里用 `logging.exception()` 记下完整 traceback。
+
 ```python
 import logging
-logging.info('n )
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s %(levelname)s %(name)s: %(message)s',
+)
+logging.info('n=%d', 0)        # 用占位符延迟拼字符串，级别不够时不会白做格式化
+logging.warning('something may be wrong')
 ```
 
 ### pdb
@@ -1601,22 +2153,27 @@ Python 内置了读写文件的函数，用法和 C 是兼容的。默认用 UTF
 
 ```python
 try:
-    f = open('/path/to/file', 'r')
+    f = open('/path/to/file', 'r', encoding='utf-8')
     print(f.read())
 finally:
-    if f:
-        f.close()
-# 以上以下两种代码等价，with自动管理
-with open('/path/to/file', 'r') as f:
-    print(f.read())
+    f.close()
 
-# 读取图片
->>> f = open('/Users/michael/test.jpg', 'rb')
->>> f.read()
-b'\xff\xd8\xff\xe1\x00\x18Exif\x00\x00...' # 十六进制表示的字节
+# 等价写法：无论 with 体正常结束还是抛异常，离开时都会关闭文件
+with open('/path/to/file', 'r', encoding='utf-8') as f:
+    print(f.read())
 ```
 
-调用 `read()`会一次性读取文件的全部内容，如果文件有 10G，内存就爆了，所以，要保险起见，可以反复调用 `read(size)`方法，每次最多读取 size 个字节的内容。另外，调用 `readline()`可以每次读取一行内容，调用 `readlines()`一次读取所有内容并按行返回 `list`
+`with` 的本质是上下文管理器协议（`__enter__` / `__exit__`），见[错误处理](#错误处理)里的「with 与上下文管理器」。
+
+打开模式：`'r'` 只读、`'w'` 覆盖写、`'a'` 追加、`'x'` 独占创建、`'b'` 二进制、`'t'` 文本（默认）、`'+'` 读写。读取二进制文件：
+
+```python
+with open('/Users/michael/test.jpg', 'rb') as f:
+    data = f.read()
+print(data[:8])   # b'\xff\xd8\xff\xe1...'，十六进制表示的字节
+```
+
+调用 `read()` 会一次性读取文件的全部内容，如果文件有 10G，内存就爆了，所以要保险起见，可以反复调用 `read(size)` 方法，每次最多读取 size 个字节的内容。另外，调用 `readline()` 可以每次读取一行内容，调用 `readlines()` 一次读取所有内容并按行返回 `list`。写文件用 `f.write(str)`，文本模式下 `flush()` 把缓冲区刷到操作系统，`seek(0)` 把读写位置移回开头。
 
 ### StringIO 和 BytesIO
 
@@ -1672,7 +2229,7 @@ os.path.abspath('.')
 os.path.join('/Users/michael', 'testdir')
 # 拆分路径时，也不要直接去拆字符串，而要通过os.path.split()函数，这样可以把一个路径拆分为两部分，后一部分总是最后级别的目录或文件名
 # 可以直接让你得到文件扩展名
-os.path.splitext('/path/to/file.txt'
+os.path.splitext('/path/to/file.txt')
 # 然后创建一个目录
 os.mkdir('/Users/michael/testdir')
 # 删掉一个目录:
@@ -1697,16 +2254,19 @@ Python 提供了 `pickle`模块来实现序列化。`pickle.dumps()`方法把任
 ```python
 # 序列化
 import pickle
+
 d = dict(name='Bob', age=20, score=88)
-pickle.dumps(d)
-f = open('dump.txt', 'wb')
-pickle.dump(d, f)
-f.close()
-f = open('dump.txt', 'rb')
-d = pickle.load(f)
-f.close()
-d
+data = pickle.dumps(d)           # 对象 -> bytes
+
+with open('dump.txt', 'wb') as f:
+    pickle.dump(d, f)            # 直接写入 file-like 对象
+
+with open('dump.txt', 'rb') as f:
+    d2 = pickle.load(f)          # 从 file-like 对象读回
+print(d2)
 ```
+
+`pickle` 只适合在可信环境里序列化 Python 对象；不要反序列化来源不可信的数据，`pickle.loads()` 可以执行任意代码。
 
 #### JSON（JavaScript Object Notation，JavaScript 对象表示法）
 
@@ -1916,13 +2476,771 @@ lock.acquire()
 lock.release()
 ```
 
-#### ThreadLock
+#### ThreadLocal
 
-`ThreadLocal`  是多线程编程中的一种特殊工具，用于解决  **线程间数据隔离**  问题，它的核心作用是：**为每个线程提供一个独立的变量副本**，确保线程之间不会互相干扰。在 Web 服务器中，每个请求由一个线程处理，`ThreadLocal`  可存储当前请求的用户信息，避免不同请求的用户数据混淆。
+`ThreadLocal` 是多线程编程中的一种特殊工具，用于解决**线程间数据隔离**问题，它的核心作用是：**为每个线程提供一个独立的变量副本**，确保线程之间不会互相干扰。在 Web 服务器中，每个请求由一个线程处理，`ThreadLocal` 可存储当前请求的用户信息，避免不同请求的用户数据混淆。
+
+```python
+import threading
+
+local_school = threading.local()
+
+def process_student():
+    std = local_school.student
+    print('Hello, %s (in %s)' % (std, threading.current_thread().name))
+
+def process_thread(name):
+    local_school.student = name
+    process_student()
+
+t1 = threading.Thread(target=process_thread, args=('Alice',), name='Thread-A')
+t2 = threading.Thread(target=process_thread, args=('Bob',), name='Thread-B')
+t1.start()
+t2.start()
+t1.join()
+t2.join()
+```
+
+每个线程写入 `local_school.student` 互不覆盖，`process_student()` 读到的是本线程的那份。
 
 #### 多核使用
 
 Python 的线程虽然是真正的线程，但 CPython 默认构建有一个 GIL 锁：任何 Python 线程执行前必须先获得 GIL，同一时刻只有一个线程执行 Python 字节码。**GIL 从 Python 3.2 起按时间片切换**（默认 5ms，可用 `sys.setswitchinterval()` 调整），不是「每 100 条字节码」——后者是更早版本的机制。线程在 I/O 阻塞或 C 扩展主动释放 GIL 时，其他线程可以继续执行，所以多线程对 I/O 密集任务仍然有效；CPU 密集任务通常要用多进程。Python 3.13+ 还提供 free-threaded 构建（3.14 起官方支持），可以关闭 GIL，但需要 C 扩展配合并自行处理竞态。
+
+### 进程 vs 线程
+
+| 维度 | 多进程 | 多线程 |
+|---|---|---|
+| 内存 | 每个进程独立地址空间，通信要走队列、管道或共享内存 | 共享进程内存，访问共享变量要加锁 |
+| 创建开销 | 较大（fork / spawn） | 较小 |
+| GIL | 不受 GIL 限制，能用满多核做 CPU 密集计算 | 受 GIL 限制，适合 I/O 密集任务 |
+| 稳定性 | 子进程崩溃通常不影响父进程 | 一个线程崩溃可能拖垮整个进程 |
+
+I/O 密集型优先用多线程、线程池或 `asyncio`；CPU 密集型用多进程或 `ProcessPoolExecutor`。
+
+### 分布式进程
+
+`multiprocessing.managers.BaseManager` 可以把队列暴露到另一台机器上，用一个管理器进程协调多个工作进程（需要设置认证密钥 `authkey`）。
+
+```python
+# manager.py：启动服务端并分发任务
+from multiprocessing.managers import BaseManager
+import queue
+
+task_queue = queue.Queue()
+result_queue = queue.Queue()
+
+class QueueManager(BaseManager):
+    pass
+
+QueueManager.register('get_task_queue', callable=lambda: task_queue)
+QueueManager.register('get_result_queue', callable=lambda: result_queue)
+
+manager = QueueManager(address=('127.0.0.1', 5000), authkey=b'abc')
+manager.start()
+task = manager.get_task_queue()
+result = manager.get_result_queue()
+for i in range(10):
+    task.put(i)
+print(result.get(timeout=10))
+manager.shutdown()
+```
+
+```python
+# worker.py：连接服务端并消费任务
+from multiprocessing.managers import BaseManager
+
+class QueueManager(BaseManager):
+    pass
+
+QueueManager.register('get_task_queue')
+QueueManager.register('get_result_queue')
+
+manager = QueueManager(address=('127.0.0.1', 5000), authkey=b'abc')
+manager.connect()
+task = manager.get_task_queue()
+result = manager.get_result_queue()
+for _ in range(10):
+    n = task.get(timeout=5)
+    result.put(n * n)
+```
+
+上面的例子用本地回环地址演示，跨机器时把地址换成管理器所在机器的地址；真实程序还要处理 `queue.Empty`、任务结束信号和超时退出。
+
+## 正则表达式
+
+正则表达式用一套模式字符串描述要匹配的文本，`re` 模块负责编译和执行。模式里用到的字符串建议一律写原始字符串 `r'...'`，避免反斜杠被 Python 先转义一遍。
+
+```python
+import re
+
+m = re.match(r'^\d{3}-\d{8}$', '010-12345678')   # 从开头匹配
+s = re.search(r'\d+', 'abc123def456')           # 任意位置搜索第一个匹配
+print(m.group(0), s.group(0))                   # 010-12345678 123
+
+print(re.findall(r'\d+', 'a1b22c333'))           # ['1', '22', '333']
+print(re.sub(r'\s+', ' ', 'a   b\t c'))          # 'a b c'
+print(re.split(r'[,;\s]+', 'a,b; c  d'))         # ['a', 'b', 'c', 'd']
+```
+
+分组和命名分组：
+
+```python
+m = re.match(r'(\d{4})-(\d{2})-(\d{2})', '2024-01-02')
+print(m.groups())                       # ('2024', '01', '02')
+print(m.group(1), m.group(2))           # 2024 01
+
+m = re.match(r'(?P<year>\d{4})-(?P<month>\d{2})', '2024-01')
+print(m.group('year'), m.groupdict())   # 2024 {'year': '2024', 'month': '01'}
+```
+
+常用模式语法：
+
+| 写法 | 含义 |
+|---|---|
+| `.` | 任意字符（默认不含换行） |
+| `\d` / `\w` / `\s` | 数字 / 字母数字下划线 / 空白 |
+| `*` / `+` / `?` | 0 次或多次 / 1 次或多次 / 0 或 1 次 |
+| `{m,n}` | 重复 m 到 n 次 |
+| `*?` / `+?` | 非贪婪匹配，尽量少匹配 |
+| `^` / `$` | 行首 / 行尾（`re.M` 下匹配每行） |
+| `[abc]` / `[^abc]` | 字符集合 / 排除集合 |
+| `(?:...)` | 只分组不捕获 |
+
+贪婪与非贪婪：
+
+```python
+html = '<div>a</div><div>b</div>'
+print(re.findall(r'<div>.*</div>', html))    # ['<div>a</div><div>b</div>']
+print(re.findall(r'<div>.*?</div>', html))   # ['<div>a</div>', '<div>b</div>']
+```
+
+标志：`re.I` 忽略大小写，`re.M` 让 `^`/`$` 逐行生效，`re.S` 让 `.` 匹配换行，`re.X` 允许在模式里写空白和注释。常用组合可以先 `pattern = re.compile(r'...', re.I)` 复用；匹配失败时 `match()` / `search()` 返回 `None`，调用 `.group()` 前要先判断。
+
+## 常用内建模块
+
+### datetime
+
+```python
+from datetime import date, datetime, timedelta, timezone
+
+now = datetime.now()
+utc_now = datetime.now(timezone.utc)       # 带时区（aware）的时间
+dt = datetime(2024, 1, 2, 3, 4, 5)
+print(dt.strftime('%Y-%m-%d %H:%M:%S'))    # 格式化输出
+print(datetime.strptime('2024-01-02 03:04:05', '%Y-%m-%d %H:%M:%S'))
+print(dt + timedelta(days=1, hours=2))     # 时间加减
+print(dt.timestamp())                      # 本地时间对应的秒级时间戳
+print(date(2024, 1, 2).isoweekday())       # 1~7，周一是 1
+```
+
+时间戳是 UTC 秒数；跨时区计算和存储统一用带时区的 `datetime`，展示时再转成本地时区。`datetime.utcnow()` 返回不带时区的时间，容易和本地时间混用，不推荐。
+
+### collections
+
+```python
+from collections import Counter, OrderedDict, defaultdict, deque, namedtuple
+
+Point = namedtuple('Point', ['x', 'y'])
+p = Point(1, 2)
+print(p.x, p.y)                     # 1 2
+
+dq = deque([1, 2, 3])
+dq.appendleft(0)
+dq.pop()
+print(dq)                           # deque([0, 1, 2])
+
+dd = defaultdict(list)
+dd['a'].append(1)
+dd['a'].append(2)
+print(dd['missing'])                # []，访问不存在的键会自动创建默认值
+
+c = Counter('abracadabra')
+print(c.most_common(2))             # [('a', 5), ('b', 2)]
+
+od = OrderedDict([('b', 1), ('a', 2)])
+od.move_to_end('b')
+print(list(od))                     # ['a', 'b']
+```
+
+Python 3.7+ 普通 `dict` 保持插入顺序，`OrderedDict` 主要用在需要 `move_to_end()` 或比较顺序的场景。`ChainMap` 可以把多个字典串起来查找，常用于“命令行参数 → 环境变量 → 默认配置”的优先级叠加。
+
+### argparse
+
+命令行参数解析，标准库自带，不用手写 `sys.argv`：
+
+```python
+import argparse
+
+parser = argparse.ArgumentParser(description='demo')
+parser.add_argument('name')
+parser.add_argument('--count', type=int, default=1)
+parser.add_argument('--verbose', action='store_true')
+args = parser.parse_args()
+print(args.name, args.count, args.verbose)
+```
+
+运行 `python demo.py Bob --count 3 --verbose`，`args` 会得到 `Namespace(name='Bob', count=3, verbose=True)`；`--help` 自动生成帮助文本。
+
+### base64
+
+把任意二进制数据编码成只含 ASCII 字符的文本，常用于在 JSON、URL 或邮件里携带二进制数据；它不是加密。
+
+```python
+import base64
+
+s = b'hello'
+b64 = base64.b64encode(s)
+print(b64)                              # b'aGVsbG8='
+print(base64.b64decode(b64))            # b'hello'
+url_safe = base64.urlsafe_b64encode(b'\xfb\xff')
+print(url_safe, base64.urlsafe_b64decode(url_safe))
+```
+
+### struct
+
+在 Python 值和 C 结构体风格的二进制字节之间转换，做网络协议或文件头解析时用：
+
+```python
+import struct
+
+packed = struct.pack('>I', 10240099)      # > 大端，I 无符号 4 字节整数
+print(packed)                             # b'\x00\x9c@c'
+print(struct.unpack('>I', packed))        # (10240099,)
+print(struct.unpack('>Hh', b'\x00\x01\x00\x02'))
+```
+
+格式符含义：`b`/`B` 有符号/无符号 1 字节，`h`/`H` 2 字节，`i`/`I` 4 字节，`q`/`Q` 8 字节，`f`/`d` 4/8 字节浮点，`s` 字节串；前缀 `<` 小端、`>` 大端、`!` 网络字节序。
+
+### hashlib
+
+对字节串做摘要，文本要先 `encode()`；摘要不可逆，用来校验完整性或存密码哈希（密码要加盐并使用 `pbkdf2_hmac` / `scrypt` 等慢哈希，不要只做一次 `md5`）：
+
+```python
+import hashlib
+
+data = b'hello'
+print(hashlib.md5(data).hexdigest())
+print(hashlib.sha256(data).hexdigest())
+
+h = hashlib.sha256()
+for chunk in [b'hel', b'lo']:
+    h.update(chunk)
+print(h.hexdigest())
+```
+
+### hmac
+
+带密钥的消息摘要，用来验证消息没有被篡改；比较签名时用 `hmac.compare_digest()`，避免普通字符串比较的短路时间差：
+
+```python
+import hmac
+
+digest = hmac.new(b'secret-key', b'message', 'sha256').hexdigest()
+print(digest)
+print(hmac.compare_digest(digest, hmac.new(b'secret-key', b'message', 'sha256').hexdigest()))
+```
+
+### itertools
+
+处理可迭代对象和迭代器的工具集，大多是惰性的：
+
+```python
+import itertools
+
+print(list(itertools.islice(itertools.count(1, 2), 5)))   # [1, 3, 5, 7, 9]
+print(list(itertools.takewhile(lambda x: x < 5, [1, 2, 5, 6])))  # [1, 2]
+print(list(itertools.chain([1, 2], ['a', 'b'])))          # [1, 2, 'a', 'b']
+print(list(itertools.permutations('abc', 2)))
+print(list(itertools.combinations('abc', 2)))
+print([(k, list(g)) for k, g in itertools.groupby('AAABBBCCAAA')])
+```
+
+`groupby()` 只合并相邻的相同元素，分组前通常先排序；`cycle()` 会无限循环，取用时配合 `islice()`。
+
+### contextlib
+
+前面「错误处理」的 `with 与上下文管理器` 一节已经讲了 `contextmanager`、`closing`、`suppress`、`redirect_stdout` 和 `ExitStack`，都在 `contextlib` 里，这里不再重复。
+
+### urllib
+
+标准库的 HTTP（HyperText Transfer Protocol，超文本传输协议）客户端和 URL 工具；项目里更常用第三方 `requests`，但偶尔在不能装第三方包的环境下会用到：
+
+```python
+from urllib.parse import parse_qs, quote, urlencode, urlparse
+from urllib.request import Request, urlopen
+
+params = urlencode({'q': '中文 搜索'})
+url = 'https://httpbin.org/get?' + params
+req = Request(url, headers={'User-Agent': 'demo/1.0'})
+with urlopen(req, timeout=5) as resp:
+    print(resp.status)
+    body = resp.read().decode('utf-8')
+
+print(quote('a b/中'))
+print(urlparse('https://example.com:8080/a/b?x=1&y=2'))
+print(parse_qs('x=1&y=2'))
+```
+
+### XML
+
+`xml.etree.ElementTree` 可以解析和生成 XML，简单场景够用：
+
+```python
+import xml.etree.ElementTree as ET
+
+xml_text = '<root><item id="1">hello</item><item id="2">world</item></root>'
+root = ET.fromstring(xml_text)
+for item in root.findall('item'):
+    print(item.attrib['id'], item.text)
+
+new_root = ET.Element('root')
+ET.SubElement(new_root, 'item', id='3').text = 'new'
+ET.ElementTree(new_root).write('out.xml', encoding='utf-8', xml_declaration=True)
+```
+
+### HTMLParser
+
+标准库的 HTML（HyperText Markup Language，超文本标记语言）解析器，继承它并重写回调即可抽出标签和文本：
+
+```python
+from html.parser import HTMLParser
+
+class MyParser(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        print('start', tag, attrs)
+
+    def handle_data(self, data):
+        if data.strip():
+            print('text', data.strip())
+
+MyParser().feed('<div class="box">hello <b>world</b></div>')
+```
+
+如果页面结构复杂，优先用第三方的 `BeautifulSoup` 或 `lxml`。
+
+## 常用第三方模块
+
+这些包需要用 `pip install` 安装（Pillow 的导入名是 `PIL`）。
+
+### Pillow
+
+图像处理库，用来打开、裁剪、缩放、滤镜和保存图片：
+
+```python
+from PIL import Image
+
+img = Image.open('input.png')
+print(img.size, img.mode)
+img.thumbnail((200, 200))              # 等比缩放到 200x200 以内，原地修改
+img.save('thumb.jpg')
+```
+
+### requests
+
+比 `urllib` 好用的 HTTP 客户端：
+
+```python
+import requests
+
+resp = requests.get('https://httpbin.org/get', params={'q': 'python'}, timeout=5)
+resp.raise_for_status()                # 4xx/5xx 时抛异常
+data = resp.json()
+
+resp = requests.post('https://httpbin.org/post', json={'name': 'Bob'}, timeout=5)
+print(resp.status_code, resp.text[:100])
+
+with requests.Session() as s:
+    s.headers.update({'User-Agent': 'demo/1.0'})
+    r = s.get('https://httpbin.org/headers', timeout=5)
+```
+
+浏览器能访问、`requests` 却返回 403 时，通常是对方检查了 `User-Agent` 等请求头；需要会话保持（Cookie）时用 `requests.Session()`。并发爬取用 `requests` 配线程池或 `httpx` / `aiohttp`。
+
+### chardet
+
+检测字节串的编码，处理来源不明的网页或旧文本文件：
+
+```python
+import chardet
+
+print(chardet.detect(b'\xe4\xb8\xad\xe6\x96\x87'))
+# {'encoding': 'utf-8', 'confidence': 0.99, 'language': ''}
+```
+
+### psutil
+
+获取进程和系统资源信息，跨平台：
+
+```python
+import psutil
+
+print(psutil.cpu_percent(interval=1))
+print(psutil.virtual_memory().percent)
+print(psutil.disk_usage('/').percent)
+print(psutil.net_io_counters())
+p = psutil.Process()
+print(p.pid, p.name(), p.memory_info().rss)
+```
+
+## 图形界面
+
+Python 自带 `tkinter`，适合做小工具；入门阶段更常用 `turtle` 画图，能直观看到循环和函数的效果。
+
+```python
+import turtle
+
+t = turtle.Turtle()
+t.speed(5)
+for _ in range(4):
+    t.forward(100)
+    t.right(90)
+turtle.done()
+```
+
+`turtle.done()` 让窗口保持不关闭；在交互式环境里运行会直接弹出一个窗口。真正给用户用的桌面程序，除了 `tkinter` 还有 `PyQt` / `PySide`、`wxPython`，或者直接做成 Web 界面。
+
+## 网络编程
+
+### TCP/IP 简介
+
+网络通信按层分工：IP（Internet Protocol，网际协议）负责寻址和路由，把数据包送到目标主机；TCP（Transmission Control Protocol，传输控制协议）在 IP 之上提供可靠、有序、面向连接的字节流；UDP（User Datagram Protocol，用户数据报协议）无连接、不保证到达和顺序，但头部和握手开销小。端口号（0–65535）区分同一台主机上的不同服务，常见端口如 HTTP 80、HTTPS 443、SSH 22。
+
+Python 的 `socket` 模块包装了操作系统的 socket API。TCP 服务端流程是 `socket()` → `bind()` → `listen()` → `accept()`；客户端是 `socket()` → `connect()`；连接建立后用 `send()` / `recv()` 收发。更多协议细节见 [Python 与计算机网络](/docs/Python与计算机基础/计算机网络.html)。
+
+### TCP 编程
+
+一个支持多个客户端的回声服务端：
+
+```python
+# tcp_server.py
+import socket
+import threading
+
+def handle(conn, addr):
+    with conn:                         # 退出时自动关闭连接
+        print('Connected by', addr)
+        while True:
+            data = conn.recv(1024)
+            if not data:               # 对方关闭连接时 recv 返回空字节
+                break
+            conn.sendall(data.upper())
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(('127.0.0.1', 9999))
+    s.listen(5)
+    print('listening on 127.0.0.1:9999')
+    while True:
+        conn, addr = s.accept()
+        threading.Thread(target=handle, args=(conn, addr), daemon=True).start()
+```
+
+客户端：
+
+```python
+import socket
+
+with socket.create_connection(('127.0.0.1', 9999), timeout=5) as s:
+    s.sendall(b'hello')
+    print(s.recv(1024))                # b'HELLO'
+```
+
+`recv(1024)` 最多读 1024 字节，TCP 是字节流，不保留消息边界：一次 `sendall` 发出的内容可能分多次 `recv` 读到，两次发送也可能粘在一起。所以实际协议要自己定界，例如“长度前缀 + 数据”或“一行一条消息（按 `\n` 切）”。
+
+### UDP 编程
+
+UDP 不需要 `listen` / `accept`，直接用 `sendto` / `recvfrom`：
+
+```python
+# udp_server.py
+import socket
+
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+    s.bind(('127.0.0.1', 9999))
+    data, addr = s.recvfrom(1024)
+    print('Received from', addr, data)
+    s.sendto(b'ACK:' + data, addr)
+```
+
+```python
+# udp_client.py
+import socket
+
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+    s.sendto(b'hello', ('127.0.0.1', 9999))
+    data, addr = s.recvfrom(1024)
+    print(data, addr)
+```
+
+UDP 适合 DNS、视频、游戏状态这类允许丢包、追求低延迟的场景；它不保证数据一定到达，需要应用层自己做超时和重试。
+
+## 电子邮件
+
+### SMTP 发送邮件
+
+`email` 负责构造邮件内容，`smtplib` 负责把邮件交给发信服务器。服务器地址、端口和密码按邮箱服务商的说明填写（常见是 SSL 465 或 STARTTLS 587）；密码不要写死在代码里，从环境变量读取。
+
+```python
+import os
+import smtplib
+from email.message import EmailMessage
+
+msg = EmailMessage()
+msg['From'] = 'sender@example.com'
+msg['To'] = 'receiver@example.com'
+msg['Subject'] = '测试邮件'
+msg.set_content('你好，这是一封测试邮件。')
+
+with smtplib.SMTP_SSL('smtp.example.com', 465, timeout=10) as smtp:
+    smtp.login('sender@example.com', os.environ['SMTP_PASSWORD'])
+    smtp.send_message(msg)
+```
+
+### POP3 收取邮件
+
+`poplib` 连接收信服务器，按序号取原始邮件文本，再用 `email` 解析：
+
+```python
+import poplib
+from email.parser import BytesParser
+
+server = poplib.POP3_SSL('pop.example.com', 995, timeout=10)
+try:
+    server.user('user@example.com')
+    server.pass_('password')
+    count, size = server.stat()
+    print('邮件数量:', count, '总大小:', size)
+    _, lines, _ = server.retr(1)
+    msg = BytesParser().parsebytes(b'\r\n'.join(lines))
+    print(msg['Subject'])
+finally:
+    server.quit()
+```
+
+POP3 通常会把邮件下载到本地并从服务器删除；如果要在多个设备间同步状态、只同步邮件头，用 `imaplib` 走 IMAP 协议。收邮件和发邮件一样，注意超时和异常处理。
+
+## 访问数据库
+
+### SQLite
+
+`sqlite3` 是标准库自带的关系数据库，数据存在单个文件里，适合本地数据和测试：
+
+```python
+import sqlite3
+
+conn = sqlite3.connect('test.db')
+conn.row_factory = sqlite3.Row          # 查询结果可以按列名访问
+conn.execute('CREATE TABLE IF NOT EXISTS user (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)')
+conn.execute('INSERT INTO user (name, score) VALUES (?, ?)', ('Bob', 90))  # 参数化，防注入
+conn.commit()
+
+rows = conn.execute('SELECT id, name FROM user WHERE score >= ?', (60,)).fetchall()
+for row in rows:
+    print(row['id'], row['name'])
+conn.close()
+```
+
+`with conn:` 管理的是事务（正常提交、异常回滚），**不会关闭连接**；连接用完要 `conn.close()`。Python 3.12+ 还提供 `autocommit` 连接参数来控制事务模式。
+
+### MySQL
+
+MySQL 是独立的数据库服务，需要额外安装驱动（例如 `pip install pymysql`）并先启动数据库：
+
+```python
+import pymysql
+
+conn = pymysql.connect(
+    host='127.0.0.1', port=3306,
+    user='root', password='password',
+    database='test', charset='utf8mb4',
+    cursorclass=pymysql.cursors.DictCursor,
+)
+try:
+    cur = conn.cursor()
+    try:
+        cur.execute('INSERT INTO user (name, score) VALUES (%s, %s)', ('Bob', 90))
+        conn.commit()
+        cur.execute('SELECT id, name FROM user WHERE score >= %s', (60,))
+        print(cur.fetchall())
+    finally:
+        cur.close()
+finally:
+    conn.close()
+```
+
+生产环境不要每个请求都新建连接，用连接池（如 SQLAlchemy 的 `pool_size` / `max_overflow` 或 `DBUtils.PooledDB`）。
+
+### SQLAlchemy
+
+SQLAlchemy 是 Python 生态最常用的 ORM（Object-Relational Mapping，对象关系映射）和数据库工具包：把类和表、对象和行对应起来，写业务代码时不用手拼 SQL（Structured Query Language，结构化查询语言），同时支持直接执行 SQL。以 2.x 写法为例：
+
+```python
+from sqlalchemy import String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+class Base(DeclarativeBase):
+    pass
+
+class User(Base):
+    __tablename__ = 'user'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(32))
+    score: Mapped[int] = mapped_column(default=0)
+
+engine = create_engine('sqlite:///test.db')
+Base.metadata.create_all(engine)
+
+with Session(engine) as session:
+    session.add(User(name='Bob', score=90))
+    session.commit()
+    users = session.scalars(select(User)).all()
+    print(users)
+```
+
+事务、索引、隔离级别和连接池的详细内容见 [Python 与数据库](/docs/Python与计算机基础/数据库.html)。
+
+## Web 开发
+
+### HTTP 协议简介
+
+HTTP（HyperText Transfer Protocol，超文本传输协议）是请求-响应协议：客户端发请求（方法、路径、请求头、可选的请求体），服务端返回响应（状态码、响应头、响应体）。常见方法：`GET` 查询、`POST` 提交、`PUT` 整体替换、`PATCH` 局部更新、`DELETE` 删除；状态码 `2xx` 成功、`3xx` 重定向、`4xx` 客户端错误、`5xx` 服务端错误。
+
+### HTML 与 WSGI
+
+HTML（HyperText Markup Language，超文本标记语言）描述网页结构。Web 框架要遵守 WSGI（Web Server Gateway Interface，Web 服务器网关接口）规范，才能被 Gunicorn 等服务器加载。一个最小 WSGI 应用：
+
+```python
+from wsgiref.simple_server import make_server
+
+def app(environ, start_response):
+    path = environ.get('PATH_INFO', '/')
+    body = f'<h1>Hello, {path}</h1>'.encode('utf-8')
+    start_response('200 OK', [('Content-Type', 'text/html; charset=utf-8')])
+    return [body]
+
+with make_server('127.0.0.1', 8000, app) as server:
+    server.serve_forever()
+```
+
+### 使用 Web 框架
+
+Flask 适合快速搭小项目和 API；Django 自带 ORM、Admin、表单等全套；FastAPI 原生支持异步和自动 API 文档。
+
+```python
+# app.py
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    return '<h1>Hello, Flask!</h1>'
+
+@app.route('/hello/<name>')
+def hello(name):
+    return f'Hello, {name}!'
+
+@app.route('/search')
+def search():
+    q = request.args.get('q', '')
+    return f'搜索: {q}'
+
+if __name__ == '__main__':
+    app.run(debug=True)          # 仅开发用，生产用 gunicorn 等启动
+```
+
+### 模板
+
+模板把 HTML 和动态数据分开，Flask 用 Jinja2，模板文件放在 `templates/` 目录：
+
+```html
+<!-- templates/hello.html -->
+<h1>Hello, {{ name }}!</h1>
+<ul>
+  {% for item in items %}
+    <li>{{ item }}</li>
+  {% endfor %}
+</ul>
+```
+
+```python
+from flask import render_template
+
+@app.route('/page')
+def page():
+    return render_template('hello.html', name='Bob', items=['a', 'b'])
+```
+
+更多框架用法见站内的 [Flask 基础](/docs/后端/语言与框架/Flask基础.html)、[Django 基础](/docs/后端/语言与框架/Django基础.html) 和 [FastAPI 基础](/docs/后端/语言与框架/FastAPI基础.html)。
+
+## 异步 IO
+
+### 协程
+
+`async def` 定义的函数调用后返回协程对象，不会立即执行；要等 `await` 或交给事件循环调度。`await` 后面只能是可等待对象（协程、任务、`asyncio.sleep()` 等），它会在等待期间把控制权交回事件循环，让其他协程运行。
+
+```python
+import asyncio
+
+async def say_after(delay, what):
+    await asyncio.sleep(delay)
+    print(what)
+
+async def main():
+    await say_after(1, 'hello')
+    await say_after(1, 'world')
+
+asyncio.run(main())
+```
+
+`asyncio.run()` 创建事件循环并运行传入的协程，退出时关闭循环，只能调用一次。3.4–3.10 的旧教程里还有 `@asyncio.coroutine` 和 `yield from` 写法，现代 Python 用 `async` / `await` 即可。
+
+### 使用 asyncio
+
+要并发执行多个协程，不能一个个 `await`，而要用 `asyncio.create_task()` 或 `asyncio.gather()`：
+
+```python
+import asyncio
+
+async def work(name, seconds):
+    print(f'{name} start')
+    await asyncio.sleep(seconds)
+    print(f'{name} done')
+    return name
+
+async def main():
+    t1 = asyncio.create_task(work('A', 1))
+    t2 = asyncio.create_task(work('B', 2))
+    results = await asyncio.gather(t1, t2)
+    print(results)                 # ['A', 'B']
+
+asyncio.run(main())
+```
+
+Python 3.11+ 可以用 `async with asyncio.TaskGroup() as tg:` 管理一组任务，其中任一任务失败时其余任务会被取消。注意：在协程里不要调用会阻塞事件循环的同步操作（如 `time.sleep()`、同步 `requests.get()`），要么换成异步库（`asyncio.sleep()` / `aiohttp`），要么用 `await asyncio.to_thread(func, ...)` 丢到线程里执行。
+
+### 使用 aiohttp
+
+`aiohttp` 是异步 HTTP 客户端/服务端库，配合 `async with` 使用：
+
+```python
+import asyncio
+import aiohttp
+
+async def fetch(session, url):
+    async with session.get(url, timeout=5) as resp:
+        return resp.status, await resp.text()
+
+async def main():
+    async with aiohttp.ClientSession() as session:
+        result = await fetch(session, 'https://example.com')
+        print(result[0])
+
+asyncio.run(main())
+```
+
+异步并发适合网络请求、爬虫、Web 服务这类 I/O 密集场景；CPU 密集任务仍要用多进程，或把计算部分放到进程池。更多网络细节见 [Python 与计算机网络](/docs/Python与计算机基础/计算机网络.html)。
 
 ## Numpy
 
