@@ -238,20 +238,17 @@ React root 里：
 - 那三套「计算机基础」是刻意的：通用篇讲概念，Java/Python 篇讲同一概念在运行时里
   长什么样。侧边栏标题已经标了视角，正文靠 `docs/计算机基础/导读.md` 的互链表互联。
   写新内容默认进通用篇（结论对任何语言都成立）；只有平台特有行为（虚拟线程、GIL、
-  GC 算法、对象头、字节码指令）才进语言篇；不要为了对齐目录复制一份，三套之间靠互链。
-  版本口径：Java 系列以 17/21/25 LTS 为基线、JVM 以 HotSpot 为准（虚拟线程 21 正式
-  JEP 444；`synchronized` pinning 21–23、24 起 JEP 491 改善；分代 ZGC 21 需
-  `-XX:+ZGenerational`、23 起默认；`ScopedValue` 21 预览、25 转正 JEP 506；FFM API
-  22 正式 JEP 454；默认 GC G1，JDK 9+）。Python 系列以 3.11+ 为基线、解释器限定
-  CPython（GC 默认阈值 3.11/3.12 常见 `(700, 10, 10)`、3.13 常见 `(2000, 10, 10)`；
-  pymalloc arena/pool 64 位 3.11+ 实测 1 MiB / 16 KiB；不朽对象 3.12+；
-  `multiprocessing` 默认 start method 3.14 起 POSIX `forkserver`（macOS 仍 `spawn`）；
-  free-threaded 3.13 实验性、3.14 起官方支持；`os.process_cpu_count()` 3.13+）。
-  不要把某一次实测当永久常量；21+/22+ 等新特性在文中标注最低版本。
-  写/改这两套文档时，先读 `.agents/skills/doc-writing/exemplars/tutorial/`（12 篇 JavaGuide 范文）
-  并 `pnpm javaguide:fetch <topic>` 抓同主题参考（落在 `.javaguide-refs/`，已 gitignore，不入库）；
-  保留旧稿的章节覆盖、表格、列表、结构图与实验，不要把知识梳理写成通篇问句标题的散文墙；
-  参考篇目和官方核对源在 `scripts/javaguide-topics.mjs`。
+  GC 算法、对象头、字节码指令）才进语言篇；不要为了对齐目录复制一份，三套之间的分工
+  由导读页说明，正文不靠不必要的互链串联。
+  写作口径：Java 系列按 Java 21、Python 系列按 Python 3.12 写，但版本口径是隐含的，
+  正文不写 JDK/CPython 小版本、发行版、内核版本和实测环境，也不做多版本差异对照。
+  两套面向面试所需的基础深度：讲清主线模型、常见追问、取舍和常见坑，不展开源码级
+  实现、调优参数和长篇排障/实验。每篇前言压到一段两三句，正文删除不必要的内部链接和
+  表格，表格只保留必要的短对照；每篇至少保留 2 张能讲清核心机制的 draw.io 图，内容
+  确实需要时可增加，源文件在 `static/diagrams/src/`，导出 PNG 在 `static/diagrams/`。
+  写/改这两套文档时，先读 `.agents/skills/doc-writing/exemplars/tutorial/`（12 篇 JavaGuide 范文），
+  参考篇目和官方核对源在 `scripts/javaguide-topics.mjs`；用词和图表服从上面的基础定位，
+  不要为了“覆盖全”把速查手册内容搬回正文。
 
 ### 练习模式（全部带 Python 实现的题解）
 
